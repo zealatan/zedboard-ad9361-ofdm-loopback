@@ -36,13 +36,14 @@ def main():
     cfg = run_demo.read_ofdm_config()
     nsc, cp = cfg["nsc"], cfg["cp_len"]
     sym_len = nsc + cp
-    fs = 30.72e6  # AD9361 hardware sample rate (confirmed via iio_info sampling_frequency)
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--label", default="empty_room")
     ap.add_argument("--frames", type=int, default=1024, help=">=1000 recommended")
     ap.add_argument("--settle", type=int, default=6, help="countdown seconds to leave the room")
+    ap.add_argument("--fs", type=float, default=30.72e6, help="actual AD9361 sampling_frequency [Hz]")
     a = ap.parse_args()
+    fs = a.fs
     nsamp = a.frames * sym_len
     grab_ms = nsamp / fs * 1e3
 
