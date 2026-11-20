@@ -1,0 +1,10 @@
+
+===== baud 115200  ascii-score 0.00 =====
+VERSION -> b''
+PRINT   -> b''  (len=0)
+
+===== baud 921600  ascii-score 0.00 =====
+VERSION -> b''
+PRINT   -> b''  (len=0)
+
+Best baud guess: 115200 (score 0.00)

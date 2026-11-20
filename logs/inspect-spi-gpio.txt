@@ -1,0 +1,32 @@
+Open On-Chip Debugger 0.12.0
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : clock speed 1000 kHz
+Info : JTAG tap: zynq_pl.bs tap/device found: 0x23727093 (mfg: 0x049 (Xilinx), part: 0x3727, ver: 0x2)
+Info : JTAG tap: zynq.cpu tap/device found: 0x4ba00477 (mfg: 0x23b (ARM Ltd), part: 0xba00, ver: 0x4)
+Info : zynq.cpu0: hardware has 6 breakpoints, 4 watchpoints
+Info : zynq.cpu0: MPIDR level2 0, cluster 0, core 0, multi core, no SMT
+Info : gdb port disabled
+--- SPI0 controller (0xE0006000) ---
+  CR(0x00)=0x0002782d  SR/ISR(0x04)=0x00000000  ER(0x14)=0x00000001
+  DR(0x08)=0x00000000  RXD(0x20)=0x00000000  SICR(0x24)=0x000000ff  TXTH(0x28)=0x00000001 RXTH(0x2C)=0x00000001
+--- SPI0 clock + APER ---
+  SPI_CLK_CTRL(0xF8000158)=0x00000603  APER_CLK(0xF800012C)=0x01ecc44d
+--- SPI0 MIO muxing (pins 40-45 region) 0xF80007xx ---
+  MIO_PIN_40 (0xf80007a0) = 0x00000380
+  MIO_PIN_41 (0xf80007a4) = 0x00000380
+  MIO_PIN_42 (0xf80007a8) = 0x00000380
+  MIO_PIN_43 (0xf80007ac) = 0x00000380
+  MIO_PIN_44 (0xf80007b0) = 0x00000380
+  MIO_PIN_45 (0xf80007b4) = 0x00000380
+  MIO_PIN_46 (0xf80007b8) = 0x00000201
+  MIO_PIN_47 (0xf80007bc) = 0x00000201
+  MIO_PIN_48 (0xf80007c0) = 0x000002e0
+  MIO_PIN_49 (0xf80007c4) = 0x000002e1
+--- PS GPIO: data-out + direction, all 4 banks (EMIO = banks 2/3) ---
+  DATA0(0x40)=0x0000fe01 DATA1(0x44)=0x0000c000 DATA2/EMIO(0x48)=0xf8000e00 DATA3/EMIO(0x4C)=0x00065018
+  DIRM0(0x204)=0x00000000 OEN0(0x208)=0x00000000
+  DIRM2(0x284)=0x00000000 OEN2(0x288)=0x00000000  DIRM3(0x2C4)=0x00004000 OEN3(0x2C8)=0x00004000
+  DATA_RO2(0x68)=0xf8000e00 DATA_RO3(0x6C)=0x00065018 (actual pin readback, EMIO)
+shutdown command invoked

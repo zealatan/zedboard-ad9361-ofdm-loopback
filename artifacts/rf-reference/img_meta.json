@@ -1,0 +1,1 @@
+{"width": 64, "height": 64, "frame_id": 0, "num_chunks": 8, "slot_capacity_bits": 4420, "payload_bits_per_chunk": 4348, "total_tx_samples": 16384, "data_modulation": "16qam", "guard_edges": 0, "nsc": 256, "total_slot_len": 2048, "qam16_mapping": "c_natural"}

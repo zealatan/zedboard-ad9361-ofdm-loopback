@@ -1,0 +1,19 @@
+[10:24:29] widen RF bandwidth to 30 MHz (RX in + TX out), set TX atten -5dB
+30000000
+error No such file or directory (2) while writing 'rf_bandwidth' with '30000000'
+-5.000000 dB
+[10:24:34] readback:
+30000000
+30000000
+[10:24:38] re-capture OFDM
+TX buf 131072 bytes, loaded 131072
+ERROR: sp_blocking_read_next has timedout
+ERROR: READ LINE: -110
+tx push=-110 (cyclic running)
+rx refill 0 = 65536
+rx refill 1 = 65536
+rbytes=65536 rs=0xad16ec37fe50
+RX wrote 65536 bytes to /bringup/logs/rx_ofdm_bw.bin
+[10:26:01] capture exit 0
+-rw-r--r-- 1 root root 65536 11월 20 10:26 logs/rx_ofdm_bw.bin
+[10:26:01] DONE

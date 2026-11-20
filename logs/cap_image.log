@@ -1,0 +1,13 @@
+[10:58:06] fresh load 1
+[10:59:37] fresh load 2
+[11:00:14] IIOD up
+[11:00:14] image OFDM capture: TX 16384 cyclic, RX 32768
+TX buf 65536 bytes, loaded 65536
+tx push=65536 (cyclic running)
+rx refill 0 = 131072
+rx refill 1 = 131072
+rbytes=131072 rs=0xb6af87678e60
+RX wrote 131072 bytes to /bringup/logs/rx_img16.bin
+[11:00:44] capture exit 0
+-rw-r--r-- 1 root root 131072 11월 20 11:00 logs/rx_img16.bin
+[11:00:44] DONE

@@ -1,0 +1,7 @@
+[10:33:49] fresh load 1
+[10:34:26] IIOD up
+[10:34:26] timing iio_readdev of 32768 samples (2 ch, 4B/sample = 131072 bytes) over serial
+tools/measure_throughput.sh: 줄 17: /bringup/logs/tput_rx.bin: 그런 파일이나 디렉터리가 없습니다
+[10:34:26] read 0 bytes in .001987405s
+[rate] 0.0 KB/s = 0.0 kbps raw samples; payload ~ 0.0 kbps (16QAM 6.7% eff)
+[10:34:26] DONE

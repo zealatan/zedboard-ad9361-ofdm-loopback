@@ -1,0 +1,24 @@
+# Vendor source tree (ADI no-OS; has its own .git, fetch per README)
+upstream/
+
+# Large vendor binaries (ADI no-OS release assets; see README asset IDs/SHA)
+artifacts/ad9361.zip
+artifacts/demo/
+artifacts/iio/
+
+# Staged/built binaries & runtime libs (reproducible; not source)
+tools/libiio-stage/
+tools/root/
+tools/packages/
+tools/openfpgaloader/
+tools/txrx_loopback
+tools/reattach-ftdi
+
+# Binary IQ captures (regenerated at runtime)
+logs/*.bin
+*.bin
+!artifacts/rf-reference/*.bin
+
+# scratch
+__pycache__/
+*.pyc

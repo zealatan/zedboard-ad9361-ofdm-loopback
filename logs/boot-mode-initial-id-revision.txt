@@ -1,0 +1,14 @@
+Open On-Chip Debugger 0.12.0
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : clock speed 1000 kHz
+Info : JTAG tap: zynq_pl.bs tap/device found: 0x23727093 (mfg: 0x049 (Xilinx), part: 0x3727, ver: 0x2)
+Warn : JTAG tap: zynq_pl.bs       UNEXPECTED: 0x23727093 (mfg: 0x049 (Xilinx), part: 0x3727, ver: 0x2)
+Error: JTAG tap: zynq_pl.bs  expected 1 of 1: 0x03727093 (mfg: 0x049 (Xilinx), part: 0x3727, ver: 0x0)
+Info : JTAG tap: zynq.cpu tap/device found: 0x4ba00477 (mfg: 0x23b (ARM Ltd), part: 0xba00, ver: 0x4)
+Error: Trying to use configured scan chain anyway...
+Warn : Bypassing JTAG setup events due to errors
+Info : gdb port disabled
+ZED_BOOT_MODE=0x00000000
+shutdown command invoked

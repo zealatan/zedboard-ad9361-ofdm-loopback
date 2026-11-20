@@ -1,0 +1,13 @@
+[10:18:17] load attempt 1: soft-reset + reprogram PL + resume
+[10:18:46] resumed; polling IIOD
+[10:18:54] IIOD ready ~5s
+[10:18:54] OFDM capture: TX 32768 cyclic (+-2000, 16 slots), RX 16384
+TX buf 131072 bytes, loaded 131072
+tx push=131072 (cyclic running)
+rx refill 0 = 65536
+rx refill 1 = 65536
+rbytes=65536 rs=0xb9b973fdfe90
+RX wrote 65536 bytes to /bringup/logs/rx_ofdm16.bin
+[10:19:19] capture exit 0 ; file:
+-rw-r--r-- 1 root root 65536 11월 20 10:19 logs/rx_ofdm16.bin
+[10:19:19] DONE

@@ -1,0 +1,10 @@
+[11:04:29] fresh load 1
+[11:05:06] IIOD up
+[11:05:06] starting reference OFDM cyclic TX (16-slot) + priming RX
+TX buf 131072 bytes, loaded 131072
+tx push=131072 (cyclic running)
+rx refill 0 = 32768
+rx refill 1 = 32768
+rbytes=32768 rs=0xb01c1a36f940
+RX wrote 32768 bytes to /bringup/logs/rx_live.bin
+[11:05:25] reference TX cyclic now running; RX-only captures OK. DONE

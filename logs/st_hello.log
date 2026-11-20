@@ -1,0 +1,9 @@
+2026-11-20 11:09:44.752 Uvicorn server started on 0.0.0.0:8502
+
+  You can now view your Streamlit app in your browser.
+
+  Local URL: http://localhost:8502
+  Network URL: http://192.168.2.153:8502
+  External URL: http://79.254.218.217:8502
+
+  Stopping...
