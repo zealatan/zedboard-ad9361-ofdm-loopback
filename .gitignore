@@ -22,3 +22,4 @@ logs/*.bin
 # scratch
 __pycache__/
 *.pyc
+!artifacts/isac/*.bin
