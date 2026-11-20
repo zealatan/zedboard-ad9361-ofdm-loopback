@@ -1,8 +1,16 @@
-# ISAC step 1 — OFDM Range-Doppler (sim / offline validation)
+# ISAC — OFDM Range-Doppler → real human-motion sensing
 
-Reuse this repo's OFDM loopback waveform **as a radar**: push it through a
-synthetic channel and recover a **Range-Doppler (RD) map**. This step is
-algorithm validation on synthetic/offline IQ — **no hardware, no GUI, no RTL**.
+**JTAG bring-up → OFDM RF loopback → ISAC human sensing.** The same communication
+OFDM waveform that gives the BER-0 loopback (see top-level `README.md`) is reused
+**unchanged as a radar**: reciprocal filtering divides out the data symbols, a 2-D
+FFT forms a Range-Doppler (RD) map. Two phases:
+
+1. **Algorithm validation (synthetic IQ)** — targets recovered at offset-0 RD bins,
+   verified at 20 MHz and 30.72 MSPS.
+2. **Real hardware (AD9361)** — antennas on TX1A/RX1A; empty-room leakage
+   characterized, then a **live walking human detected at +15.9 dB** over a static
+   control.
+
 OFDM parameters and the active-subcarrier set are read from the same config the
 loopback uses (`py_ofdm_sim.config` / `py_ofdm_sim.subcarrier`), not hardcoded.
 
@@ -37,8 +45,12 @@ e^{-j2\pi k\,\Delta f\,\tau_p}\,
 e^{+j2\pi m\,T_{\mathrm{sym}}\,f_{D,p}} .
 $$
 
-The data $X_{m,k}$ cancels, leaving a **pure 2-D linear phase** in $(k,m)$. This is
-the exact point where a *communication* signal becomes a *radar* signal.
+Substituting $Y_{m,k}=\sum_p \alpha_p X_{m,k}\,e^{-j2\pi k\Delta f\tau_p}e^{+j2\pi m T_{\mathrm{sym}}f_{D,p}}$ and noting
+$\dfrac{X_{m,k}X_{m,k}^{*}}{\lvert X_{m,k}\rvert^{2}}=1$, the **data $X_{m,k}$ cancels exactly** (the $+\varepsilon$
+only regularizes null/guard subcarriers), leaving a **pure 2-D linear phase** in
+$(k,m)$ — subcarrier-linear (range) $\times$ frame-linear (Doppler). This is the exact
+point where a *communication* signal becomes a *radar* signal. The RD map (§3)
+is then the 2-D FFT of that phase.
 
 **3. Range-Doppler map** — a 2-D FFT of that linear phase:
 
@@ -126,13 +138,46 @@ Files: `chan_sim.py` (delay/Doppler/atten/AWGN channel), `rd_processing.py`
 (stabilized reciprocal filter `Y·conj(X)/(|X|²+eps)` + active-bin mask → range
 IFFT → Doppler FFT), `run_demo.py` (config read, frame gen, verification, plots).
 
-## Results
+## Results (synthetic)
 ![RD map 20 MHz](../results/rd_map.png)
 ![RD map 30.72 MSPS (HW rate)](../results/rd_map_fs30p72MSPS.png)
 
-## Next steps (roadmap — NOT done yet)
-1. Feed real captured antenna IQ (reuse the loopback RX path) instead of synthetic.
-2. Measure the direct TX→RX leakage.
-3. Reference-based leakage cancellation + MTI clutter removal.
-4. Human-motion RD (micro-Doppler).
-5. Real-time pipeline.
+## Hardware measurement (real AD9361)
+
+Antennas on TX1A/RX1A (physically isolated). The radar OFDM waveform is transmitted
+cyclically (`tools/isac_setup_tx.sh`) and the RX captured RX-only (`isac_rd/capture.py`);
+analysis reuses `mti_analysis.py`. For slow walking the sample rate is dropped to
+**3.84 MSPS** — Doppler resolution is set by the *aperture time* $N\,T_{\mathrm{sym}}$, so a
+lower $F_S$ gives $8\times$ finer $\Delta v$ (0.81 m/s) for the **same buffer/transfer**.
+
+| measurement | result |
+|---|---|
+| 16-QAM OFDM RF loopback (TX1A→cable→RX1A) | **BER 0/4420**, link EVM 1.8% (34.8 dB SNR) |
+| empty-room leakage stationarity | **σ = 0.0058 rad**, CFO ≈ 0 (LO-coherent) |
+| MTI residual floor (leakage cancellation) | **−54.6 dB** (0-Doppler column −96.7 dB) |
+| body effect (sitting next to antenna vs next room) | only **−1.1 dB** (leakage dominates) |
+| **walking human — reference subtraction vs 4-static control** | **+15.9 dB @ +1.6 m/s (approaching) → (A)** |
+| walking human — MTI only | **+4.7 dB** (marginal) |
+
+**Key finding.** It is monostatic with a **shared LO** → CFO ≈ 0, so the direct TX→RX
+leakage sits in a **deep 0-Doppler null**. That means leakage is removed by a *simple
+empty-room reference subtraction* — **no adaptive SIC required** — and a real walking
+human is then isolated at **+15.9 dB** over a 4-capture static-static control.
+A 1st-order **MTI alone is *not* the robust detector** (only +4.7 dB): its high-pass
+response $|1-e^{-j2\pi f_D T_{\mathrm{sym}}}| = 2\lvert\sin(\pi f_D T_{\mathrm{sym}})\rvert$ nulls the slow
+walker together with the leakage. The original hypothesis was "SIC will be needed";
+the measurement refined it: *adaptive* SIC is unnecessary, but **reference
+subtraction (a simple static SIC), not MTI, is what detects the human.** Validation
+discipline matters — a slow walk gave only +4 dB at ±1 bin (ambiguous, retracted);
+the brisk walk gives +15.9 dB across multiple bins, cleared against a static control.
+
+![walking detection vs static control](../results/walking_detection.png)
+
+## Next steps
+Done: real antenna IQ capture, leakage measured (−54.6 dB after cancellation), MTI
+characterized, human-motion RD detection (+15.9 dB). Remaining:
+1. Reference-based *adaptive* SIC to push the floor lower (slow movers, longer range).
+2. Better TX/RX antenna isolation / higher dynamic range (leakage currently dominates).
+3. Longer aperture (or higher $f_c$) to separate slow micro-Doppler cleanly.
+4. Ethernet + ADI Linux (≥10 Mbps) for real-time streaming sensing.
+5. Camera ground-truth overlay (no webcam on the host yet).
