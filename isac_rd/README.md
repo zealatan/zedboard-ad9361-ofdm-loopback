@@ -6,6 +6,81 @@ algorithm validation on synthetic/offline IQ — **no hardware, no GUI, no RTL**
 OFDM parameters and the active-subcarrier set are read from the same config the
 loopback uses (`py_ofdm_sim.config` / `py_ofdm_sim.subcarrier`), not hardcoded.
 
+## Signal Model
+
+The communication OFDM waveform is reused **unchanged** as the radar illuminator.
+Let $X_{m,k}$ be the transmitted frequency-domain symbol on subcarrier $k$ of
+OFDM frame $m$ (slow time).
+
+**1. Synthetic channel (frequency domain), $P$ targets.** Each target $p$ adds a
+delayed, Doppler-shifted, attenuated copy plus AWGN $W_{m,k}$:
+
+$$
+Y_{m,k} \;=\; \sum_{p=1}^{P} \alpha_p\, X_{m,k}\,
+\underbrace{e^{-j2\pi k\,\Delta f\,\tau_p}}_{\text{delay}\to\text{range}}\,
+\underbrace{e^{+j2\pi m\,T_{\mathrm{sym}}\,f_{D,p}}}_{\text{Doppler}\to\text{velocity}}
+\;+\; W_{m,k},
+\qquad \tau_p=\frac{2R_p}{c},\quad f_{D,p}=\frac{2 v_p f_c}{c}.
+$$
+
+The term $e^{-j2\pi k\,\Delta f\,\tau_p}$ is a **linear phase across subcarriers**
+(delay/range); $e^{+j2\pi m\,T_{\mathrm{sym}} f_{D,p}}$ is a **linear phase across
+frames** (Doppler/velocity). The factor $2$ in $\tau_p,f_{D,p}$ is the two-way
+(there-and-back) propagation.
+
+**2. Reciprocal filtering** divides the data symbols out (numerically stabilized):
+
+$$
+H_{m,k} \;=\; \frac{Y_{m,k}\,X_{m,k}^{*}}{\lvert X_{m,k}\rvert^{2}+\varepsilon}
+\;\approx\; \sum_{p=1}^{P}\alpha_p\,
+e^{-j2\pi k\,\Delta f\,\tau_p}\,
+e^{+j2\pi m\,T_{\mathrm{sym}}\,f_{D,p}} .
+$$
+
+The data $X_{m,k}$ cancels, leaving a **pure 2-D linear phase** in $(k,m)$. This is
+the exact point where a *communication* signal becomes a *radar* signal.
+
+**3. Range-Doppler map** — a 2-D FFT of that linear phase:
+
+$$
+\mathrm{RD}(n,l) \;=\; \Big\lvert\, \mathrm{FFT}_{m}\!\big[\, \mathrm{IFFT}_{k}\!\big[\, H_{m,k}\,\big]\big]\,\Big\rvert^{2},
+$$
+
+subcarrier-axis IFFT $\to$ range, frame-axis FFT $\to$ Doppler.
+
+**4. Bin $\to$ physical (the numbers to check):**
+
+$$
+\Delta R=\frac{c}{2B},\ B=N_{SC}\Delta f;\quad
+\Delta v=\frac{c}{2 f_c N_{\mathrm{frame}} T_{\mathrm{sym}}};\quad
+v_{\max}=\pm\frac{c}{4 f_c T_{\mathrm{sym}}};\quad
+R_{\text{ISI-free}}=\frac{\mathrm{CP}\cdot c}{2 F_S}.
+$$
+
+The denominator in $v_{\max}$ is **4, not 2**: $f_{D}$ already carries the two-way
+factor $2$, and the unambiguous span is $\pm \mathrm{PRF}/2=\pm 1/(2T_{\mathrm{sym}})$.
+
+| symbol | meaning |
+|---|---|
+| $X_{m,k},\,Y_{m,k}$ | transmitted / received freq-domain symbol, frame $m$, subcarrier $k$ |
+| $\alpha_p,\ \tau_p,\ f_{D,p}$ | target $p$ complex amplitude, round-trip delay, Doppler shift |
+| $R_p,\ v_p$ | target $p$ range [m], radial velocity [m/s] |
+| $\Delta f$ | subcarrier spacing $=F_S/N_{SC}$ |
+| $T_{\mathrm{sym}}$ | CP-inclusive OFDM frame period $=(N_{SC}+\mathrm{CP})/F_S$ |
+| $N_{SC},\ N_{\mathrm{frame}}$ | FFT size (subcarriers), number of frames (slow-time aperture) |
+| $f_c,\ B,\ F_S$ | RF carrier, occupied bandwidth, sample rate |
+| $\varepsilon$ | reciprocal-filter regularization (guards $\lvert X\rvert\to0$ bins) |
+
+**Honesty — what this is and is not:**
+- This runs on a **cable loopback**. There is **no physical reflector / real target**.
+- Targets are **synthetic**: injected in `chan_sim` with *known* $\tau_p,\,f_{D,p},\,\alpha_p$.
+- The purpose of this stage is to **validate the RD algorithm against ground truth**,
+  not to detect real objects.
+- Because ground truth is known, detected peaks were confirmed at **offset-0 bins**
+  (both range and Doppler), **correct Doppler sign**, **PASS at SNR 20 and 10 dB**.
+- Real over-the-air targets — self-interference, clutter, MTI cancellation — are the
+  **next stage** (see roadmap below).
+
 ## Physics
 - `dR = c / (2·B)` — **range resolution**. `B = NSC·Δf = FS` (occupied band). Smaller dR = finer range.
 - `dV = (1 / (N_frame·T_sym)) · c/(2·fc)` — **velocity resolution**. Longer coherent aperture `N_frame·T_sym` = finer.
