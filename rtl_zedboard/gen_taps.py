@@ -64,6 +64,13 @@ def write_rom(t):
         for re, im in zip(t["tap_re"], t["tap_im"]):
             word = ((int(im) & 0xFFFF) << 16) | (int(re) & 0xFFFF)
             f.write(f"{word:08x}\n")
+    # split 16-bit hex files for direct $readmemh into signed [15:0] arrays
+    with open(os.path.join(HERE, "tap_re.mem"), "w") as f:
+        for re in t["tap_re"]:
+            f.write(f"{int(re) & 0xFFFF:04x}\n")
+    with open(os.path.join(HERE, "tap_im.mem"), "w") as f:
+        for im in t["tap_im"]:
+            f.write(f"{int(im) & 0xFFFF:04x}\n")
     meta = {k: v for k, v in t.items() if k not in ("tap_re", "tap_im")}
     meta["note"] = "taps = conj(window) of generate_sync_blocks(cfg)[0]; {Im,Re} S16 Q15"
     with open(os.path.join(HERE, "taps_meta.json"), "w") as f:

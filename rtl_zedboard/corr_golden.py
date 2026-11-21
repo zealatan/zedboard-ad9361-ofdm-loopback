@@ -115,11 +115,38 @@ def load_framed_int():
     return t[0::2], t[1::2]
 
 
+def dump_vector(prefix, xr, xi, taps):
+    """Write TB reference: <prefix>_in.bin (int16 I,Q interleaved), _metric.bin
+    (int64 LE metric stream), _meta.txt (m_start_argmax m_start_stream n_metric)."""
+    r = run(xr, xi, taps, verbose=False)
+    tb = os.path.join(REPO, "rtl_zedboard", "tb")
+    os.makedirs(tb, exist_ok=True)
+    inter = np.empty(xr.size * 2, dtype="<i2")
+    inter[0::2] = xr.astype("<i2"); inter[1::2] = xi.astype("<i2")
+    inter.tofile(os.path.join(tb, f"{prefix}_in.bin"))
+    r["metric"].astype("<i8").tofile(os.path.join(tb, f"{prefix}_metric.bin"))
+    with open(os.path.join(tb, f"{prefix}_meta.txt"), "w") as f:
+        f.write(f"{r['m_start_argmax']} {r['m_start_stream']} {r['metric'].size}\n")
+    print(f"  dumped tb/{prefix}_* : m_start(argmax)={r['m_start_argmax']} "
+          f"stream={r['m_start_stream']} n_metric={r['metric'].size}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--synth", action="store_true")
+    ap.add_argument("--dump", action="store_true", help="write TB reference vectors")
     ap.add_argument("--lcorr", type=int, default=64)
     a = ap.parse_args()
+
+    if a.dump:
+        taps = gen_taps.get_taps(lcorr=a.lcorr)
+        print("== dumping TB vectors ==")
+        xr, xi = load_real(); dump_vector("real", xr, xi, taps)
+        xr0, xi0 = load_framed_int()
+        xr2, xi2 = np.tile(xr0, 2), np.tile(xi0, 2)   # 2 periods -> a real period boundary
+        for D in [0, 137, 5003]:
+            dump_vector(f"synth_D{D}", np.roll(xr2, D), np.roll(xi2, D), taps)
+        sys.exit(0)
     taps = gen_taps.get_taps(lcorr=a.lcorr)
     print(f"== corr_golden (LCORR={a.lcorr}, cfg_hash={taps['cfg_hash']}) ==")
 

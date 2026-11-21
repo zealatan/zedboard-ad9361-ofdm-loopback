@@ -23,3 +23,8 @@ logs/*.bin
 __pycache__/
 *.pyc
 !artifacts/isac/*.bin
+
+# Verilator build + regenerable TB vectors
+rtl_zedboard/obj_dir/
+rtl_zedboard/tb/*.bin
+rtl_zedboard/tb/*_meta.txt
