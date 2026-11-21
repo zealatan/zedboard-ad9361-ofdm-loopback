@@ -31,3 +31,12 @@ rtl_zedboard/tb/*_meta.txt
 
 # Vivado OOC stray
 rtl_zedboard/clockInfo.txt
+rtl_zedboard/xsim.dir/
+rtl_zedboard/.Xil/
+rtl_zedboard/*.jou
+rtl_zedboard/*.pb
+rtl_zedboard/xvlog.log
+rtl_zedboard/xelab.log
+rtl_zedboard/xsim.log
+rtl_zedboard/webtalk*
+rtl_zedboard/xsim*.log

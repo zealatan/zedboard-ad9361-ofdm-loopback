@@ -1,0 +1,13 @@
+########## preamble_corr_pipe @ period=10.0ns ##########
+route_design completed successfully
+# puts "ZZZ_IMPL tag=$TAG period=$PERIOD lcorr=$LCORR ffold=$FFOLD post_route_wns_ns=$wns"
+ZZZ_IMPL tag=pipe_p10.0 period=10.0 lcorr=64 ffold=4 post_route_wns_ns=0.829
+########## preamble_corr_pipe @ period=8.130ns ##########
+route_design completed successfully
+# puts "ZZZ_IMPL tag=$TAG period=$PERIOD lcorr=$LCORR ffold=$FFOLD post_route_wns_ns=$wns"
+ZZZ_IMPL tag=pipe_p8.130 period=8.130 lcorr=64 ffold=4 post_route_wns_ns=0.078
+########## preamble_corr_pipe @ period=6.667ns ##########
+route_design completed successfully
+# puts "ZZZ_IMPL tag=$TAG period=$PERIOD lcorr=$LCORR ffold=$FFOLD post_route_wns_ns=$wns"
+ZZZ_IMPL tag=pipe_p6.667 period=6.667 lcorr=64 ffold=4 post_route_wns_ns=-0.496
+=== PIPE SWEEP DONE ===

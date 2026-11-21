@@ -1,0 +1,26 @@
+Synthesis finished with 0 errors, 0 critical warnings and 8 warnings.
+Starting Placer Task
+Phase 1 Placer Initialization
+Phase 1.1 Placer Initialization Netlist Sorting
+Phase 1.1 Placer Initialization Netlist Sorting | Checksum: 77ce0257
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: 9156a8e0
+Phase 1.3 Build Placer Netlist Model
+Phase 1.3 Build Placer Netlist Model | Checksum: d4304d32
+Phase 1 Placer Initialization | Checksum: d4304d32
+Phase 2.5.2 Physical Synthesis In Placer
+Phase 2.5.2 Physical Synthesis In Placer | Checksum: 279dad4db
+Phase 4.3 Placer Reporting
+Phase 4.3 Placer Reporting | Checksum: bcb64710
+Ending Placer Task | Checksum: 1472592d3
+Phase 2 Router Initialization
+Router Utilization Summary
+Phase 2 Router Initialization | Checksum: 1d6d9aa2e
+Router Utilization Summary
+Phase 12 Post Router Timing
+Phase 12 Post Router Timing | Checksum: 1f0036767
+INFO: [Route 35-16] Router Completed Successfully
+route_design completed successfully
+# puts "ZZZ_IMPL tag=$TAG period=$PERIOD lcorr=$LCORR ffold=$FFOLD post_route_wns_ns=$wns"
+ZZZ_IMPL tag=pipe_ff4 period=10.0 lcorr=64 ffold=4 post_route_wns_ns=0.150
+=== DONE rc=0 ===

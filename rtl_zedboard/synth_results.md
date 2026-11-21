@@ -138,6 +138,57 @@ well within the part. **Next step: a pipelined `preamble_corr` revision, then re
 `impl_corr_ooc.tcl` to confirm WNS ≥ 0 at 100 MHz.**
 
 ---
+
+## 6. Pipelined revision — 100 MHz met (measured + equivalence-checked)
+
+`preamble_corr_pipe.v` applies the fix from §5 and is **verified bit-exact to the
+golden-checked original** (`preamble_corr.v` @ d320cf8) by a two-DUT equivalence TB
+(`tb/tb_equiv.v`, xsim): the same input stream is fed to each at its own `tready` pace
+and the `m_metric` value streams are compared — **1138/1138 metrics identical**. Because
+the accumulation is integer two's-complement (associative), registering the multiply,
+the 16-way reduction (binary tree, 4 registered levels), the accumulate, and the
+magnitude (2 stages) changes only latency, not the result. Verilator is absent on this
+host, so equivalence-to-original (itself golden-verified) is the transitive proof.
+
+**What changed:** P_MAC=16 kept (DSP budget and throughput unchanged); the single-cycle
+MAC→reduce→accumulate→magnitude cloud is split into pipeline stages
+(`MUL → CMB → TREE×4 → ACC`, then `MAG1 → MAG2`), each one operation deep.
+
+### Measured (post-route, xc7z020clg484-1)
+
+| metric | original | **pipelined** |
+|---|---:|---:|
+| DSP48E1 | 64 (29.1 %) | **64 (29.1 %)** |
+| LUT | 2082 (3.9 %) | 2249 (4.2 %) |
+| FF | 2355 (2.2 %) | 4819 (4.5 %) |
+| BRAM | 0 | 0 |
+| WNS @ 100 MHz | −52.868 ns | **+0.829 ns ✅** |
+| fmax | **15.9 MHz** | **≈ 124–140 MHz** |
+
+Clock sweep (post-route WNS): **100 MHz +0.829 ns ✅ · 123 MHz +0.078 ns ✅ ·
+150 MHz −0.496 ns ❌**. Real ceiling ≈ 140 MHz. The 100 MHz margin went from +0.15 ns
+(MAC-only pipeline, magnitude still combinational — that path then dominated at
+CARRY4=20) to +0.83 ns after splitting the α-max-β-min magnitude into two stages.
+
+**Remaining limiter (at 150 MHz):** `pcnt → tap-ROM address → DSP operand`, which is
+**83 % routing, 1 logic level** — a ROM-mux fanout/placement path, not deep logic. The
+next lever if >140 MHz is wanted is registering the tap-ROM outputs; not needed for the
+30.72 MSPS / 100 MHz target.
+
+**Cost of the fix:** FF 2.2 % → 4.5 % (pipeline registers); DSP, LUT, BRAM essentially
+unchanged. The part is still < 5 % full on everything except DSP (29 %).
+
+### Verdict (updated)
+The pre-RTL claim *"scalable sync block fits a commodity Zynq-7020 **and** runs at
+100 MHz+"* is now **measured true for a pipelined implementation**: bit-exact to golden,
+100 MHz with comfortable margin, headroom to ~124 MHz. The original RTL fit but did not
+meet timing (15.9 MHz); the gap was datapath pipelining, exactly as §3–5 diagnosed.
+
+Reproduce: `vivado -mode batch -source impl_corr_ooc.tcl -tclargs preamble_corr_pipe 10.0 64 4 pipe`
+(timing) and `xvlog preamble_corr.v preamble_corr_pipe.v tb/tb_equiv.v && xelab tb_equiv -s eq && xsim eq -runall`
+(equivalence). Raw: `out_corr/impl_*_pipe_*.rpt`, `out_corr/impl_pipe_sweep.log`.
+
+---
 *Scope: all outputs land under `rtl_zedboard/`. The ZCU216/ISAC tree is untouched.
 LCORR=128 used a placeholder 128-entry tap ROM (`out_corr/taps128/`) purely to prevent
 zero-coefficient DSP pruning — area/timing structure is independent of tap values.*
