@@ -19,20 +19,15 @@
 
 set PART   xc7z020clg484-1
 set TOP    phase3_sync_axis_dma_wrapper
-# Read-only path to the ZCU216 RTL (adjust if the tree moves):
-set SRC     /home/messi/realtime-Gbps-OFDM-for-Wideband/RTL_SYNC_PHASE5/rtl
-set VECTORS /home/messi/realtime-Gbps-OFDM-for-Wideband/RTL_SYNC_PHASE5/vectors
 set HERE    [file normalize [file dirname [info script]]]
+# Self-contained: RTL is vendored next to this script (rtl_src/), so a bare laptop
+# clone needs nothing from the DGX / ZCU216 tree. See rtl_src/PROVENANCE.md.
+set SRC     $HERE/rtl_src
 set OUT     $HERE/out
 file mkdir  $OUT
 
-# bk_conj_fft512 ROM: meyr_Rm_dut.v does $readmemh("bk_conj_fft512_rom.txt").
-# Vivado resolves the bare name relative to the launch dir. A committed copy sits
-# next to this script; only refresh it from the (read-only) ZCU216 vectors if the
-# committed copy is missing, so a different VECTORS path on the build host is OK.
-if {![file exists $HERE/bk_conj_fft512_rom.txt]} {
-    file copy -force $VECTORS/bk_conj_fft512_rom.txt $HERE/bk_conj_fft512_rom.txt
-}
+# bk_conj_fft512 ROM ($readmemh in meyr_Rm_dut.v) is committed next to this script;
+# Vivado resolves the bare filename relative to the launch dir, so run from here.
 
 create_project -in_memory -part $PART
 
