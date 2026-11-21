@@ -1,0 +1,19 @@
+########## F_FOLD=16 (P_MAC=4) @100MHz ##########
+Synthesis finished with 0 errors, 0 critical warnings and 37 warnings.
+ZZZ_UTIL | Slice LUTs*             | 1451 |     0 |          0 |     53200 |  2.73 |
+ZZZ_UTIL |   Register as Flip Flop | 2359 |     0 |          0 |    106400 |  2.22 |
+# puts "ZZZ_WNS tag=$TAG wns_ns=$wns"
+ZZZ_WNS tag=c64_ff16 wns_ns=-12.677
+########## F_FOLD=32 (P_MAC=2) @100MHz ##########
+Synthesis finished with 0 errors, 0 critical warnings and 7 warnings.
+ZZZ_UTIL | Slice LUTs*             | 1345 |     0 |          0 |     53200 |  2.53 |
+ZZZ_UTIL |   Register as Flip Flop | 2336 |     0 |          0 |    106400 |  2.20 |
+# puts "ZZZ_WNS tag=$TAG wns_ns=$wns"
+ZZZ_WNS tag=c64_ff32 wns_ns=-6.730
+########## F_FOLD=64 (P_MAC=1) @100MHz ##########
+Synthesis finished with 0 errors, 0 critical warnings and 1 warnings.
+ZZZ_UTIL | Slice LUTs*             | 1168 |     0 |          0 |     53200 |  2.20 |
+ZZZ_UTIL |   Register as Flip Flop | 2342 |     0 |          0 |    106400 |  2.20 |
+# puts "ZZZ_WNS tag=$TAG wns_ns=$wns"
+ZZZ_WNS tag=c64_ff64 wns_ns=-3.235
+=== SWEEP COMPLETE ===

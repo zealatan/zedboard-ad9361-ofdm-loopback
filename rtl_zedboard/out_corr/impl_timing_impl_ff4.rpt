@@ -1,0 +1,1105 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
+| Date         : Sun Nov 22 04:27:23 2026
+| Host         : LAPTOP-7G1FKVMC running 64-bit Ubuntu 20.04.6 LTS
+| Command      : report_timing_summary -delay_type max -max_paths 5 -file /home/zealatan/zed-isac/rtl_zedboard/out_corr/impl_timing_impl_ff4.rpt
+| Design       : corr_top
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.12 2019-11-22
+| Design State : Routed
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Summary Report
+
+------------------------------------------------------------------------------------------------
+| Timer Settings
+| --------------
+------------------------------------------------------------------------------------------------
+
+  Enable Multi Corner Analysis               :  Yes
+  Enable Pessimism Removal                   :  Yes
+  Pessimism Removal Resolution               :  Nearest Common Node
+  Enable Input Delay Default Clock           :  No
+  Enable Preset / Clear Arcs                 :  No
+  Disable Flight Delays                      :  No
+  Ignore I/O Paths                           :  No
+  Timing Early Launch at Borrowing Latches   :  No
+  Borrow Time for Max Delay Exceptions       :  Yes
+  Merge Timing Exceptions                    :  Yes
+  Inter-SLR Compensation                     :  Conservative
+
+  Corner  Analyze    Analyze    
+  Name    Max Paths  Min Paths  
+  ------  ---------  ---------  
+  Slow    Yes        Yes        
+  Fast    Yes        Yes        
+
+
+------------------------------------------------------------------------------------------------
+| Report Methodology
+| ------------------
+------------------------------------------------------------------------------------------------
+
+No report available as report_methodology has not been run prior. Run report_methodology on the current design for the summary of methodology violations.
+
+
+
+check_timing report
+
+Table of Contents
+-----------------
+1. checking no_clock (0)
+2. checking constant_clock (0)
+3. checking pulse_width_clock (0)
+4. checking unconstrained_internal_endpoints (0)
+5. checking no_input_delay (34)
+6. checking no_output_delay (45)
+7. checking multiple_clock (0)
+8. checking generated_clocks (0)
+9. checking loops (0)
+10. checking partial_input_delay (0)
+11. checking partial_output_delay (0)
+12. checking latch_loops (0)
+
+1. checking no_clock (0)
+------------------------
+ There are 0 register/latch pins with no clock.
+
+
+2. checking constant_clock (0)
+------------------------------
+ There are 0 register/latch pins with constant_clock.
+
+
+3. checking pulse_width_clock (0)
+---------------------------------
+ There are 0 register/latch pins which need pulse_width check
+
+
+4. checking unconstrained_internal_endpoints (0)
+------------------------------------------------
+ There are 0 pins that are not constrained for maximum delay.
+
+ There are 0 pins that are not constrained for maximum delay due to constant clock.
+
+
+5. checking no_input_delay (34)
+-------------------------------
+ There are 34 input ports with no input delay specified. (HIGH)
+
+ There are 0 input ports with no input delay but user has a false path constraint.
+
+
+6. checking no_output_delay (45)
+--------------------------------
+ There are 45 ports with no output delay specified. (HIGH)
+
+ There are 0 ports with no output delay but user has a false path constraint
+
+ There are 0 ports with no output delay but with a timing clock defined on it or propagating through it
+
+
+7. checking multiple_clock (0)
+------------------------------
+ There are 0 register/latch pins with multiple clocks.
+
+
+8. checking generated_clocks (0)
+--------------------------------
+ There are 0 generated clocks that are not connected to a clock source.
+
+
+9. checking loops (0)
+---------------------
+ There are 0 combinational loops in the design.
+
+
+10. checking partial_input_delay (0)
+------------------------------------
+ There are 0 input ports with partial input delay specified.
+
+
+11. checking partial_output_delay (0)
+-------------------------------------
+ There are 0 ports with partial output delay specified.
+
+
+12. checking latch_loops (0)
+----------------------------
+ There are 0 combinational latch loops in the design through latch input
+
+
+
+------------------------------------------------------------------------------------------------
+| Design Timing Summary
+| ---------------------
+------------------------------------------------------------------------------------------------
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+    -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+    -52.868    -4760.609                    533                 4820        4.500        0.000                       0                  2399  
+
+
+Timing constraints are not met.
+
+
+------------------------------------------------------------------------------------------------
+| Clock Summary
+| -------------
+------------------------------------------------------------------------------------------------
+
+Clock  Waveform(ns)       Period(ns)      Frequency(MHz)
+-----  ------------       ----------      --------------
+clk    {0.000 5.000}      10.000          100.000         
+
+
+------------------------------------------------------------------------------------------------
+| Intra Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+-----             -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+clk               -52.868    -4760.609                    533                 4820        4.500        0.000                       0                  2399  
+
+
+------------------------------------------------------------------------------------------------
+| Inter Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints  
+----------    --------          -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| Other Path Groups Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints  
+----------    ----------    --------          -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| Timing Details
+| --------------
+------------------------------------------------------------------------------------------------
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  clk
+  To Clock:  clk
+
+Setup :          533  Failing Endpoints,  Worst Slack      -52.868ns,  Total Violation    -4760.609ns
+Hold  :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+PW    :            0  Failing Endpoints,  Worst Slack        4.500ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (VIOLATED) :        -52.868ns  (required time - arrival time)
+  Source:                 u_corr/sr_re_reg[16][0]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_corr/acc_im_reg[39]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)
+  Data Path Delay:        62.859ns  (logic 59.744ns (95.045%)  route 3.115ns (4.955%))
+  Logic Levels:           45  (CARRY4=10 DSP48E1=32 LUT2=2 LUT6=1)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=2398, unset)         0.973     0.973    u_corr/clk
+    SLICE_X97Y1          FDRE                                         r  u_corr/sr_re_reg[16][0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X97Y1          FDRE (Prop_fdre_C_Q)         0.456     1.429 r  u_corr/sr_re_reg[16][0]/Q
+                         net (fo=2, routed)           0.930     2.359    u_corr/sr_re_reg[16]_80[0]
+    SLICE_X97Y1          LUT6 (Prop_lut6_I1_O)        0.124     2.483 r  u_corr/acc_im3_i_21/O
+                         net (fo=2, routed)           0.567     3.050    u_corr/acc_im3_i_21_n_0
+    DSP48_X3Y0           DSP48E1 (Prop_dsp48e1_A[0]_PCOUT[47])
+                                                      4.036     7.086 r  u_corr/acc_im3/PCOUT[47]
+                         net (fo=1, routed)           0.002     7.088    u_corr/acc_im3_n_106
+    DSP48_X3Y1           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713     8.801 r  u_corr/acc_im0/PCOUT[47]
+                         net (fo=1, routed)           0.002     8.803    u_corr/acc_im0_n_106
+    DSP48_X3Y2           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    10.516 r  u_corr/acc_im0__0/PCOUT[47]
+                         net (fo=1, routed)           0.002    10.518    u_corr/acc_im0__0_n_106
+    DSP48_X3Y3           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    12.231 r  u_corr/acc_im0__1/PCOUT[47]
+                         net (fo=1, routed)           0.002    12.233    u_corr/acc_im0__1_n_106
+    DSP48_X3Y4           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    13.946 r  u_corr/acc_im0__2/PCOUT[47]
+                         net (fo=1, routed)           0.002    13.948    u_corr/acc_im0__2_n_106
+    DSP48_X3Y5           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    15.661 r  u_corr/acc_im0__3/PCOUT[47]
+                         net (fo=1, routed)           0.002    15.663    u_corr/acc_im0__3_n_106
+    DSP48_X3Y6           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    17.376 r  u_corr/acc_im0__4/PCOUT[47]
+                         net (fo=1, routed)           0.002    17.378    u_corr/acc_im0__4_n_106
+    DSP48_X3Y7           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    19.091 r  u_corr/acc_im0__5/PCOUT[47]
+                         net (fo=1, routed)           0.002    19.093    u_corr/acc_im0__5_n_106
+    DSP48_X3Y8           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    20.806 r  u_corr/acc_im0__6/PCOUT[47]
+                         net (fo=1, routed)           0.002    20.808    u_corr/acc_im0__6_n_106
+    DSP48_X3Y9           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    22.521 r  u_corr/acc_im0__7/PCOUT[47]
+                         net (fo=1, routed)           0.056    22.577    u_corr/acc_im0__7_n_106
+    DSP48_X3Y10          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    24.290 r  u_corr/acc_im0__8/PCOUT[47]
+                         net (fo=1, routed)           0.002    24.292    u_corr/acc_im0__8_n_106
+    DSP48_X3Y11          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    26.005 r  u_corr/acc_im0__9/PCOUT[47]
+                         net (fo=1, routed)           0.002    26.007    u_corr/acc_im0__9_n_106
+    DSP48_X3Y12          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    27.720 r  u_corr/acc_im0__10/PCOUT[47]
+                         net (fo=1, routed)           0.002    27.722    u_corr/acc_im0__10_n_106
+    DSP48_X3Y13          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    29.435 r  u_corr/acc_im0__11/PCOUT[47]
+                         net (fo=1, routed)           0.002    29.437    u_corr/acc_im0__11_n_106
+    DSP48_X3Y14          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    31.150 r  u_corr/acc_im0__12/PCOUT[47]
+                         net (fo=1, routed)           0.002    31.152    u_corr/acc_im0__12_n_106
+    DSP48_X3Y15          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    32.865 r  u_corr/acc_im0__13/PCOUT[47]
+                         net (fo=1, routed)           0.002    32.867    u_corr/acc_im0__13_n_106
+    DSP48_X3Y16          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    34.580 r  u_corr/acc_im0__14/PCOUT[47]
+                         net (fo=1, routed)           0.002    34.582    u_corr/acc_im0__14_n_106
+    DSP48_X3Y17          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    36.295 r  u_corr/acc_im0__15/PCOUT[47]
+                         net (fo=1, routed)           0.002    36.297    u_corr/acc_im0__15_n_106
+    DSP48_X3Y18          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    38.010 r  u_corr/acc_im0__16/PCOUT[47]
+                         net (fo=1, routed)           0.002    38.012    u_corr/acc_im0__16_n_106
+    DSP48_X3Y19          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    39.725 r  u_corr/acc_im0__17/PCOUT[47]
+                         net (fo=1, routed)           0.002    39.727    u_corr/acc_im0__17_n_106
+    DSP48_X3Y20          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    41.440 r  u_corr/acc_im0__18/PCOUT[47]
+                         net (fo=1, routed)           0.002    41.442    u_corr/acc_im0__18_n_106
+    DSP48_X3Y21          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    43.155 r  u_corr/acc_im0__19/PCOUT[47]
+                         net (fo=1, routed)           0.002    43.157    u_corr/acc_im0__19_n_106
+    DSP48_X3Y22          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    44.870 r  u_corr/acc_im0__20/PCOUT[47]
+                         net (fo=1, routed)           0.002    44.872    u_corr/acc_im0__20_n_106
+    DSP48_X3Y23          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    46.585 r  u_corr/acc_im0__21/PCOUT[47]
+                         net (fo=1, routed)           0.002    46.587    u_corr/acc_im0__21_n_106
+    DSP48_X3Y24          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    48.300 r  u_corr/acc_im0__22/PCOUT[47]
+                         net (fo=1, routed)           0.002    48.302    u_corr/acc_im0__22_n_106
+    DSP48_X3Y25          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    50.015 r  u_corr/acc_im0__23/PCOUT[47]
+                         net (fo=1, routed)           0.002    50.017    u_corr/acc_im0__23_n_106
+    DSP48_X3Y26          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    51.730 r  u_corr/acc_im0__24/PCOUT[47]
+                         net (fo=1, routed)           0.002    51.732    u_corr/acc_im0__24_n_106
+    DSP48_X3Y27          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    53.445 r  u_corr/acc_im0__25/PCOUT[47]
+                         net (fo=1, routed)           0.002    53.447    u_corr/acc_im0__25_n_106
+    DSP48_X3Y28          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    55.160 r  u_corr/acc_im0__26/PCOUT[47]
+                         net (fo=1, routed)           0.002    55.162    u_corr/acc_im0__26_n_106
+    DSP48_X3Y29          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    56.875 r  u_corr/acc_im0__27/PCOUT[47]
+                         net (fo=1, routed)           0.056    56.931    u_corr/acc_im0__27_n_106
+    DSP48_X3Y30          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    58.644 r  u_corr/acc_im0__28/PCOUT[47]
+                         net (fo=1, routed)           0.002    58.646    u_corr/acc_im0__28_n_106
+    DSP48_X3Y31          DSP48E1 (Prop_dsp48e1_PCIN[47]_P[0])
+                                                      1.518    60.164 r  u_corr/acc_im0__29/P[0]
+                         net (fo=1, routed)           0.814    60.977    u_corr/acc_im0__29_n_105
+    SLICE_X94Y73         LUT2 (Prop_lut2_I1_O)        0.124    61.101 r  u_corr/acc_im[3]_i_6/O
+                         net (fo=1, routed)           0.000    61.101    u_corr/acc_im[3]_i_6_n_0
+    SLICE_X94Y73         CARRY4 (Prop_carry4_S[0]_CO[3])
+                                                      0.513    61.614 r  u_corr/acc_im_reg[3]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    61.614    u_corr/acc_im_reg[3]_i_2_n_0
+    SLICE_X94Y74         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    61.731 r  u_corr/acc_im_reg[7]_i_2/CO[3]
+                         net (fo=1, routed)           0.009    61.740    u_corr/acc_im_reg[7]_i_2_n_0
+    SLICE_X94Y75         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    61.857 r  u_corr/acc_im_reg[11]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    61.857    u_corr/acc_im_reg[11]_i_2_n_0
+    SLICE_X94Y76         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    61.974 r  u_corr/acc_im_reg[15]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    61.974    u_corr/acc_im_reg[15]_i_2_n_0
+    SLICE_X94Y77         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.091 r  u_corr/acc_im_reg[17]_i_3/CO[3]
+                         net (fo=1, routed)           0.000    62.091    u_corr/acc_im_reg[17]_i_3_n_0
+    SLICE_X94Y78         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.208 r  u_corr/acc_im_reg[20]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    62.208    u_corr/acc_im_reg[20]_i_2_n_0
+    SLICE_X94Y79         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.325 r  u_corr/acc_im_reg[24]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    62.325    u_corr/acc_im_reg[24]_i_2_n_0
+    SLICE_X94Y80         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.442 r  u_corr/acc_im_reg[28]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    62.442    u_corr/acc_im_reg[28]_i_2_n_0
+    SLICE_X94Y81         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.559 r  u_corr/acc_im_reg[32]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    62.559    u_corr/acc_im_reg[32]_i_2_n_0
+    SLICE_X94Y82         CARRY4 (Prop_carry4_CI_O[3])
+                                                      0.315    62.874 r  u_corr/acc_im_reg[39]_i_2/O[3]
+                         net (fo=1, routed)           0.626    63.500    u_corr/acc_im_reg[39]_i_2_n_4
+    SLICE_X95Y82         LUT2 (Prop_lut2_I1_O)        0.332    63.832 r  u_corr/acc_im[39]_i_1/O
+                         net (fo=1, routed)           0.000    63.832    u_corr/acc_im[39]_i_1_n_0
+    SLICE_X95Y82         FDRE                                         r  u_corr/acc_im_reg[39]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)       10.000    10.000 r  
+                                                      0.000    10.000 r  clk (IN)
+                         net (fo=2398, unset)         0.924    10.924    u_corr/clk
+    SLICE_X95Y82         FDRE                                         r  u_corr/acc_im_reg[39]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X95Y82         FDRE (Setup_fdre_C_D)        0.075    10.964    u_corr/acc_im_reg[39]
+  -------------------------------------------------------------------
+                         required time                         10.964    
+                         arrival time                         -63.832    
+  -------------------------------------------------------------------
+                         slack                                -52.868    
+
+Slack (VIOLATED) :        -52.757ns  (required time - arrival time)
+  Source:                 u_corr/sr_re_reg[16][0]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_corr/acc_im_reg[35]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)
+  Data Path Delay:        62.748ns  (logic 59.628ns (95.028%)  route 3.120ns (4.972%))
+  Logic Levels:           44  (CARRY4=9 DSP48E1=32 LUT2=2 LUT6=1)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=2398, unset)         0.973     0.973    u_corr/clk
+    SLICE_X97Y1          FDRE                                         r  u_corr/sr_re_reg[16][0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X97Y1          FDRE (Prop_fdre_C_Q)         0.456     1.429 r  u_corr/sr_re_reg[16][0]/Q
+                         net (fo=2, routed)           0.930     2.359    u_corr/sr_re_reg[16]_80[0]
+    SLICE_X97Y1          LUT6 (Prop_lut6_I1_O)        0.124     2.483 r  u_corr/acc_im3_i_21/O
+                         net (fo=2, routed)           0.567     3.050    u_corr/acc_im3_i_21_n_0
+    DSP48_X3Y0           DSP48E1 (Prop_dsp48e1_A[0]_PCOUT[47])
+                                                      4.036     7.086 r  u_corr/acc_im3/PCOUT[47]
+                         net (fo=1, routed)           0.002     7.088    u_corr/acc_im3_n_106
+    DSP48_X3Y1           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713     8.801 r  u_corr/acc_im0/PCOUT[47]
+                         net (fo=1, routed)           0.002     8.803    u_corr/acc_im0_n_106
+    DSP48_X3Y2           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    10.516 r  u_corr/acc_im0__0/PCOUT[47]
+                         net (fo=1, routed)           0.002    10.518    u_corr/acc_im0__0_n_106
+    DSP48_X3Y3           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    12.231 r  u_corr/acc_im0__1/PCOUT[47]
+                         net (fo=1, routed)           0.002    12.233    u_corr/acc_im0__1_n_106
+    DSP48_X3Y4           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    13.946 r  u_corr/acc_im0__2/PCOUT[47]
+                         net (fo=1, routed)           0.002    13.948    u_corr/acc_im0__2_n_106
+    DSP48_X3Y5           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    15.661 r  u_corr/acc_im0__3/PCOUT[47]
+                         net (fo=1, routed)           0.002    15.663    u_corr/acc_im0__3_n_106
+    DSP48_X3Y6           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    17.376 r  u_corr/acc_im0__4/PCOUT[47]
+                         net (fo=1, routed)           0.002    17.378    u_corr/acc_im0__4_n_106
+    DSP48_X3Y7           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    19.091 r  u_corr/acc_im0__5/PCOUT[47]
+                         net (fo=1, routed)           0.002    19.093    u_corr/acc_im0__5_n_106
+    DSP48_X3Y8           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    20.806 r  u_corr/acc_im0__6/PCOUT[47]
+                         net (fo=1, routed)           0.002    20.808    u_corr/acc_im0__6_n_106
+    DSP48_X3Y9           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    22.521 r  u_corr/acc_im0__7/PCOUT[47]
+                         net (fo=1, routed)           0.056    22.577    u_corr/acc_im0__7_n_106
+    DSP48_X3Y10          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    24.290 r  u_corr/acc_im0__8/PCOUT[47]
+                         net (fo=1, routed)           0.002    24.292    u_corr/acc_im0__8_n_106
+    DSP48_X3Y11          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    26.005 r  u_corr/acc_im0__9/PCOUT[47]
+                         net (fo=1, routed)           0.002    26.007    u_corr/acc_im0__9_n_106
+    DSP48_X3Y12          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    27.720 r  u_corr/acc_im0__10/PCOUT[47]
+                         net (fo=1, routed)           0.002    27.722    u_corr/acc_im0__10_n_106
+    DSP48_X3Y13          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    29.435 r  u_corr/acc_im0__11/PCOUT[47]
+                         net (fo=1, routed)           0.002    29.437    u_corr/acc_im0__11_n_106
+    DSP48_X3Y14          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    31.150 r  u_corr/acc_im0__12/PCOUT[47]
+                         net (fo=1, routed)           0.002    31.152    u_corr/acc_im0__12_n_106
+    DSP48_X3Y15          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    32.865 r  u_corr/acc_im0__13/PCOUT[47]
+                         net (fo=1, routed)           0.002    32.867    u_corr/acc_im0__13_n_106
+    DSP48_X3Y16          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    34.580 r  u_corr/acc_im0__14/PCOUT[47]
+                         net (fo=1, routed)           0.002    34.582    u_corr/acc_im0__14_n_106
+    DSP48_X3Y17          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    36.295 r  u_corr/acc_im0__15/PCOUT[47]
+                         net (fo=1, routed)           0.002    36.297    u_corr/acc_im0__15_n_106
+    DSP48_X3Y18          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    38.010 r  u_corr/acc_im0__16/PCOUT[47]
+                         net (fo=1, routed)           0.002    38.012    u_corr/acc_im0__16_n_106
+    DSP48_X3Y19          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    39.725 r  u_corr/acc_im0__17/PCOUT[47]
+                         net (fo=1, routed)           0.002    39.727    u_corr/acc_im0__17_n_106
+    DSP48_X3Y20          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    41.440 r  u_corr/acc_im0__18/PCOUT[47]
+                         net (fo=1, routed)           0.002    41.442    u_corr/acc_im0__18_n_106
+    DSP48_X3Y21          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    43.155 r  u_corr/acc_im0__19/PCOUT[47]
+                         net (fo=1, routed)           0.002    43.157    u_corr/acc_im0__19_n_106
+    DSP48_X3Y22          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    44.870 r  u_corr/acc_im0__20/PCOUT[47]
+                         net (fo=1, routed)           0.002    44.872    u_corr/acc_im0__20_n_106
+    DSP48_X3Y23          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    46.585 r  u_corr/acc_im0__21/PCOUT[47]
+                         net (fo=1, routed)           0.002    46.587    u_corr/acc_im0__21_n_106
+    DSP48_X3Y24          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    48.300 r  u_corr/acc_im0__22/PCOUT[47]
+                         net (fo=1, routed)           0.002    48.302    u_corr/acc_im0__22_n_106
+    DSP48_X3Y25          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    50.015 r  u_corr/acc_im0__23/PCOUT[47]
+                         net (fo=1, routed)           0.002    50.017    u_corr/acc_im0__23_n_106
+    DSP48_X3Y26          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    51.730 r  u_corr/acc_im0__24/PCOUT[47]
+                         net (fo=1, routed)           0.002    51.732    u_corr/acc_im0__24_n_106
+    DSP48_X3Y27          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    53.445 r  u_corr/acc_im0__25/PCOUT[47]
+                         net (fo=1, routed)           0.002    53.447    u_corr/acc_im0__25_n_106
+    DSP48_X3Y28          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    55.160 r  u_corr/acc_im0__26/PCOUT[47]
+                         net (fo=1, routed)           0.002    55.162    u_corr/acc_im0__26_n_106
+    DSP48_X3Y29          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    56.875 r  u_corr/acc_im0__27/PCOUT[47]
+                         net (fo=1, routed)           0.056    56.931    u_corr/acc_im0__27_n_106
+    DSP48_X3Y30          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    58.644 r  u_corr/acc_im0__28/PCOUT[47]
+                         net (fo=1, routed)           0.002    58.646    u_corr/acc_im0__28_n_106
+    DSP48_X3Y31          DSP48E1 (Prop_dsp48e1_PCIN[47]_P[0])
+                                                      1.518    60.164 r  u_corr/acc_im0__29/P[0]
+                         net (fo=1, routed)           0.814    60.977    u_corr/acc_im0__29_n_105
+    SLICE_X94Y73         LUT2 (Prop_lut2_I1_O)        0.124    61.101 r  u_corr/acc_im[3]_i_6/O
+                         net (fo=1, routed)           0.000    61.101    u_corr/acc_im[3]_i_6_n_0
+    SLICE_X94Y73         CARRY4 (Prop_carry4_S[0]_CO[3])
+                                                      0.513    61.614 r  u_corr/acc_im_reg[3]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    61.614    u_corr/acc_im_reg[3]_i_2_n_0
+    SLICE_X94Y74         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    61.731 r  u_corr/acc_im_reg[7]_i_2/CO[3]
+                         net (fo=1, routed)           0.009    61.740    u_corr/acc_im_reg[7]_i_2_n_0
+    SLICE_X94Y75         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    61.857 r  u_corr/acc_im_reg[11]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    61.857    u_corr/acc_im_reg[11]_i_2_n_0
+    SLICE_X94Y76         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    61.974 r  u_corr/acc_im_reg[15]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    61.974    u_corr/acc_im_reg[15]_i_2_n_0
+    SLICE_X94Y77         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.091 r  u_corr/acc_im_reg[17]_i_3/CO[3]
+                         net (fo=1, routed)           0.000    62.091    u_corr/acc_im_reg[17]_i_3_n_0
+    SLICE_X94Y78         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.208 r  u_corr/acc_im_reg[20]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    62.208    u_corr/acc_im_reg[20]_i_2_n_0
+    SLICE_X94Y79         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.325 r  u_corr/acc_im_reg[24]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    62.325    u_corr/acc_im_reg[24]_i_2_n_0
+    SLICE_X94Y80         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.442 r  u_corr/acc_im_reg[28]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    62.442    u_corr/acc_im_reg[28]_i_2_n_0
+    SLICE_X94Y81         CARRY4 (Prop_carry4_CI_O[3])
+                                                      0.315    62.757 r  u_corr/acc_im_reg[32]_i_2/O[3]
+                         net (fo=1, routed)           0.631    63.388    u_corr/acc_im_reg[32]_i_2_n_4
+    SLICE_X97Y81         LUT2 (Prop_lut2_I1_O)        0.333    63.721 r  u_corr/acc_im[35]_i_1/O
+                         net (fo=1, routed)           0.000    63.721    u_corr/acc_im[35]_i_1_n_0
+    SLICE_X97Y81         FDRE                                         r  u_corr/acc_im_reg[35]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)       10.000    10.000 r  
+                                                      0.000    10.000 r  clk (IN)
+                         net (fo=2398, unset)         0.924    10.924    u_corr/clk
+    SLICE_X97Y81         FDRE                                         r  u_corr/acc_im_reg[35]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X97Y81         FDRE (Setup_fdre_C_D)        0.075    10.964    u_corr/acc_im_reg[35]
+  -------------------------------------------------------------------
+                         required time                         10.964    
+                         arrival time                         -63.721    
+  -------------------------------------------------------------------
+                         slack                                -52.757    
+
+Slack (VIOLATED) :        -52.757ns  (required time - arrival time)
+  Source:                 u_corr/sr_re_reg[16][0]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_corr/acc_im_reg[37]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)
+  Data Path Delay:        62.748ns  (logic 59.755ns (95.230%)  route 2.993ns (4.770%))
+  Logic Levels:           45  (CARRY4=10 DSP48E1=32 LUT2=2 LUT6=1)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=2398, unset)         0.973     0.973    u_corr/clk
+    SLICE_X97Y1          FDRE                                         r  u_corr/sr_re_reg[16][0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X97Y1          FDRE (Prop_fdre_C_Q)         0.456     1.429 r  u_corr/sr_re_reg[16][0]/Q
+                         net (fo=2, routed)           0.930     2.359    u_corr/sr_re_reg[16]_80[0]
+    SLICE_X97Y1          LUT6 (Prop_lut6_I1_O)        0.124     2.483 r  u_corr/acc_im3_i_21/O
+                         net (fo=2, routed)           0.567     3.050    u_corr/acc_im3_i_21_n_0
+    DSP48_X3Y0           DSP48E1 (Prop_dsp48e1_A[0]_PCOUT[47])
+                                                      4.036     7.086 r  u_corr/acc_im3/PCOUT[47]
+                         net (fo=1, routed)           0.002     7.088    u_corr/acc_im3_n_106
+    DSP48_X3Y1           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713     8.801 r  u_corr/acc_im0/PCOUT[47]
+                         net (fo=1, routed)           0.002     8.803    u_corr/acc_im0_n_106
+    DSP48_X3Y2           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    10.516 r  u_corr/acc_im0__0/PCOUT[47]
+                         net (fo=1, routed)           0.002    10.518    u_corr/acc_im0__0_n_106
+    DSP48_X3Y3           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    12.231 r  u_corr/acc_im0__1/PCOUT[47]
+                         net (fo=1, routed)           0.002    12.233    u_corr/acc_im0__1_n_106
+    DSP48_X3Y4           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    13.946 r  u_corr/acc_im0__2/PCOUT[47]
+                         net (fo=1, routed)           0.002    13.948    u_corr/acc_im0__2_n_106
+    DSP48_X3Y5           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    15.661 r  u_corr/acc_im0__3/PCOUT[47]
+                         net (fo=1, routed)           0.002    15.663    u_corr/acc_im0__3_n_106
+    DSP48_X3Y6           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    17.376 r  u_corr/acc_im0__4/PCOUT[47]
+                         net (fo=1, routed)           0.002    17.378    u_corr/acc_im0__4_n_106
+    DSP48_X3Y7           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    19.091 r  u_corr/acc_im0__5/PCOUT[47]
+                         net (fo=1, routed)           0.002    19.093    u_corr/acc_im0__5_n_106
+    DSP48_X3Y8           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    20.806 r  u_corr/acc_im0__6/PCOUT[47]
+                         net (fo=1, routed)           0.002    20.808    u_corr/acc_im0__6_n_106
+    DSP48_X3Y9           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    22.521 r  u_corr/acc_im0__7/PCOUT[47]
+                         net (fo=1, routed)           0.056    22.577    u_corr/acc_im0__7_n_106
+    DSP48_X3Y10          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    24.290 r  u_corr/acc_im0__8/PCOUT[47]
+                         net (fo=1, routed)           0.002    24.292    u_corr/acc_im0__8_n_106
+    DSP48_X3Y11          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    26.005 r  u_corr/acc_im0__9/PCOUT[47]
+                         net (fo=1, routed)           0.002    26.007    u_corr/acc_im0__9_n_106
+    DSP48_X3Y12          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    27.720 r  u_corr/acc_im0__10/PCOUT[47]
+                         net (fo=1, routed)           0.002    27.722    u_corr/acc_im0__10_n_106
+    DSP48_X3Y13          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    29.435 r  u_corr/acc_im0__11/PCOUT[47]
+                         net (fo=1, routed)           0.002    29.437    u_corr/acc_im0__11_n_106
+    DSP48_X3Y14          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    31.150 r  u_corr/acc_im0__12/PCOUT[47]
+                         net (fo=1, routed)           0.002    31.152    u_corr/acc_im0__12_n_106
+    DSP48_X3Y15          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    32.865 r  u_corr/acc_im0__13/PCOUT[47]
+                         net (fo=1, routed)           0.002    32.867    u_corr/acc_im0__13_n_106
+    DSP48_X3Y16          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    34.580 r  u_corr/acc_im0__14/PCOUT[47]
+                         net (fo=1, routed)           0.002    34.582    u_corr/acc_im0__14_n_106
+    DSP48_X3Y17          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    36.295 r  u_corr/acc_im0__15/PCOUT[47]
+                         net (fo=1, routed)           0.002    36.297    u_corr/acc_im0__15_n_106
+    DSP48_X3Y18          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    38.010 r  u_corr/acc_im0__16/PCOUT[47]
+                         net (fo=1, routed)           0.002    38.012    u_corr/acc_im0__16_n_106
+    DSP48_X3Y19          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    39.725 r  u_corr/acc_im0__17/PCOUT[47]
+                         net (fo=1, routed)           0.002    39.727    u_corr/acc_im0__17_n_106
+    DSP48_X3Y20          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    41.440 r  u_corr/acc_im0__18/PCOUT[47]
+                         net (fo=1, routed)           0.002    41.442    u_corr/acc_im0__18_n_106
+    DSP48_X3Y21          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    43.155 r  u_corr/acc_im0__19/PCOUT[47]
+                         net (fo=1, routed)           0.002    43.157    u_corr/acc_im0__19_n_106
+    DSP48_X3Y22          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    44.870 r  u_corr/acc_im0__20/PCOUT[47]
+                         net (fo=1, routed)           0.002    44.872    u_corr/acc_im0__20_n_106
+    DSP48_X3Y23          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    46.585 r  u_corr/acc_im0__21/PCOUT[47]
+                         net (fo=1, routed)           0.002    46.587    u_corr/acc_im0__21_n_106
+    DSP48_X3Y24          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    48.300 r  u_corr/acc_im0__22/PCOUT[47]
+                         net (fo=1, routed)           0.002    48.302    u_corr/acc_im0__22_n_106
+    DSP48_X3Y25          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    50.015 r  u_corr/acc_im0__23/PCOUT[47]
+                         net (fo=1, routed)           0.002    50.017    u_corr/acc_im0__23_n_106
+    DSP48_X3Y26          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    51.730 r  u_corr/acc_im0__24/PCOUT[47]
+                         net (fo=1, routed)           0.002    51.732    u_corr/acc_im0__24_n_106
+    DSP48_X3Y27          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    53.445 r  u_corr/acc_im0__25/PCOUT[47]
+                         net (fo=1, routed)           0.002    53.447    u_corr/acc_im0__25_n_106
+    DSP48_X3Y28          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    55.160 r  u_corr/acc_im0__26/PCOUT[47]
+                         net (fo=1, routed)           0.002    55.162    u_corr/acc_im0__26_n_106
+    DSP48_X3Y29          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    56.875 r  u_corr/acc_im0__27/PCOUT[47]
+                         net (fo=1, routed)           0.056    56.931    u_corr/acc_im0__27_n_106
+    DSP48_X3Y30          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    58.644 r  u_corr/acc_im0__28/PCOUT[47]
+                         net (fo=1, routed)           0.002    58.646    u_corr/acc_im0__28_n_106
+    DSP48_X3Y31          DSP48E1 (Prop_dsp48e1_PCIN[47]_P[0])
+                                                      1.518    60.164 r  u_corr/acc_im0__29/P[0]
+                         net (fo=1, routed)           0.814    60.977    u_corr/acc_im0__29_n_105
+    SLICE_X94Y73         LUT2 (Prop_lut2_I1_O)        0.124    61.101 r  u_corr/acc_im[3]_i_6/O
+                         net (fo=1, routed)           0.000    61.101    u_corr/acc_im[3]_i_6_n_0
+    SLICE_X94Y73         CARRY4 (Prop_carry4_S[0]_CO[3])
+                                                      0.513    61.614 r  u_corr/acc_im_reg[3]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    61.614    u_corr/acc_im_reg[3]_i_2_n_0
+    SLICE_X94Y74         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    61.731 r  u_corr/acc_im_reg[7]_i_2/CO[3]
+                         net (fo=1, routed)           0.009    61.740    u_corr/acc_im_reg[7]_i_2_n_0
+    SLICE_X94Y75         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    61.857 r  u_corr/acc_im_reg[11]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    61.857    u_corr/acc_im_reg[11]_i_2_n_0
+    SLICE_X94Y76         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    61.974 r  u_corr/acc_im_reg[15]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    61.974    u_corr/acc_im_reg[15]_i_2_n_0
+    SLICE_X94Y77         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.091 r  u_corr/acc_im_reg[17]_i_3/CO[3]
+                         net (fo=1, routed)           0.000    62.091    u_corr/acc_im_reg[17]_i_3_n_0
+    SLICE_X94Y78         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.208 r  u_corr/acc_im_reg[20]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    62.208    u_corr/acc_im_reg[20]_i_2_n_0
+    SLICE_X94Y79         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.325 r  u_corr/acc_im_reg[24]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    62.325    u_corr/acc_im_reg[24]_i_2_n_0
+    SLICE_X94Y80         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.442 r  u_corr/acc_im_reg[28]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    62.442    u_corr/acc_im_reg[28]_i_2_n_0
+    SLICE_X94Y81         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.559 r  u_corr/acc_im_reg[32]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    62.559    u_corr/acc_im_reg[32]_i_2_n_0
+    SLICE_X94Y82         CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.323    62.882 r  u_corr/acc_im_reg[39]_i_2/O[1]
+                         net (fo=1, routed)           0.504    63.386    u_corr/acc_im_reg[39]_i_2_n_6
+    SLICE_X95Y82         LUT2 (Prop_lut2_I1_O)        0.335    63.721 r  u_corr/acc_im[37]_i_1/O
+                         net (fo=1, routed)           0.000    63.721    u_corr/acc_im[37]_i_1_n_0
+    SLICE_X95Y82         FDRE                                         r  u_corr/acc_im_reg[37]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)       10.000    10.000 r  
+                                                      0.000    10.000 r  clk (IN)
+                         net (fo=2398, unset)         0.924    10.924    u_corr/clk
+    SLICE_X95Y82         FDRE                                         r  u_corr/acc_im_reg[37]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X95Y82         FDRE (Setup_fdre_C_D)        0.075    10.964    u_corr/acc_im_reg[37]
+  -------------------------------------------------------------------
+                         required time                         10.964    
+                         arrival time                         -63.721    
+  -------------------------------------------------------------------
+                         slack                                -52.757    
+
+Slack (VIOLATED) :        -52.640ns  (required time - arrival time)
+  Source:                 u_corr/sr_re_reg[16][0]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_corr/acc_im_reg[31]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)
+  Data Path Delay:        62.631ns  (logic 59.511ns (95.018%)  route 3.120ns (4.982%))
+  Logic Levels:           43  (CARRY4=8 DSP48E1=32 LUT2=2 LUT6=1)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=2398, unset)         0.973     0.973    u_corr/clk
+    SLICE_X97Y1          FDRE                                         r  u_corr/sr_re_reg[16][0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X97Y1          FDRE (Prop_fdre_C_Q)         0.456     1.429 r  u_corr/sr_re_reg[16][0]/Q
+                         net (fo=2, routed)           0.930     2.359    u_corr/sr_re_reg[16]_80[0]
+    SLICE_X97Y1          LUT6 (Prop_lut6_I1_O)        0.124     2.483 r  u_corr/acc_im3_i_21/O
+                         net (fo=2, routed)           0.567     3.050    u_corr/acc_im3_i_21_n_0
+    DSP48_X3Y0           DSP48E1 (Prop_dsp48e1_A[0]_PCOUT[47])
+                                                      4.036     7.086 r  u_corr/acc_im3/PCOUT[47]
+                         net (fo=1, routed)           0.002     7.088    u_corr/acc_im3_n_106
+    DSP48_X3Y1           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713     8.801 r  u_corr/acc_im0/PCOUT[47]
+                         net (fo=1, routed)           0.002     8.803    u_corr/acc_im0_n_106
+    DSP48_X3Y2           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    10.516 r  u_corr/acc_im0__0/PCOUT[47]
+                         net (fo=1, routed)           0.002    10.518    u_corr/acc_im0__0_n_106
+    DSP48_X3Y3           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    12.231 r  u_corr/acc_im0__1/PCOUT[47]
+                         net (fo=1, routed)           0.002    12.233    u_corr/acc_im0__1_n_106
+    DSP48_X3Y4           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    13.946 r  u_corr/acc_im0__2/PCOUT[47]
+                         net (fo=1, routed)           0.002    13.948    u_corr/acc_im0__2_n_106
+    DSP48_X3Y5           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    15.661 r  u_corr/acc_im0__3/PCOUT[47]
+                         net (fo=1, routed)           0.002    15.663    u_corr/acc_im0__3_n_106
+    DSP48_X3Y6           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    17.376 r  u_corr/acc_im0__4/PCOUT[47]
+                         net (fo=1, routed)           0.002    17.378    u_corr/acc_im0__4_n_106
+    DSP48_X3Y7           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    19.091 r  u_corr/acc_im0__5/PCOUT[47]
+                         net (fo=1, routed)           0.002    19.093    u_corr/acc_im0__5_n_106
+    DSP48_X3Y8           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    20.806 r  u_corr/acc_im0__6/PCOUT[47]
+                         net (fo=1, routed)           0.002    20.808    u_corr/acc_im0__6_n_106
+    DSP48_X3Y9           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    22.521 r  u_corr/acc_im0__7/PCOUT[47]
+                         net (fo=1, routed)           0.056    22.577    u_corr/acc_im0__7_n_106
+    DSP48_X3Y10          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    24.290 r  u_corr/acc_im0__8/PCOUT[47]
+                         net (fo=1, routed)           0.002    24.292    u_corr/acc_im0__8_n_106
+    DSP48_X3Y11          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    26.005 r  u_corr/acc_im0__9/PCOUT[47]
+                         net (fo=1, routed)           0.002    26.007    u_corr/acc_im0__9_n_106
+    DSP48_X3Y12          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    27.720 r  u_corr/acc_im0__10/PCOUT[47]
+                         net (fo=1, routed)           0.002    27.722    u_corr/acc_im0__10_n_106
+    DSP48_X3Y13          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    29.435 r  u_corr/acc_im0__11/PCOUT[47]
+                         net (fo=1, routed)           0.002    29.437    u_corr/acc_im0__11_n_106
+    DSP48_X3Y14          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    31.150 r  u_corr/acc_im0__12/PCOUT[47]
+                         net (fo=1, routed)           0.002    31.152    u_corr/acc_im0__12_n_106
+    DSP48_X3Y15          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    32.865 r  u_corr/acc_im0__13/PCOUT[47]
+                         net (fo=1, routed)           0.002    32.867    u_corr/acc_im0__13_n_106
+    DSP48_X3Y16          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    34.580 r  u_corr/acc_im0__14/PCOUT[47]
+                         net (fo=1, routed)           0.002    34.582    u_corr/acc_im0__14_n_106
+    DSP48_X3Y17          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    36.295 r  u_corr/acc_im0__15/PCOUT[47]
+                         net (fo=1, routed)           0.002    36.297    u_corr/acc_im0__15_n_106
+    DSP48_X3Y18          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    38.010 r  u_corr/acc_im0__16/PCOUT[47]
+                         net (fo=1, routed)           0.002    38.012    u_corr/acc_im0__16_n_106
+    DSP48_X3Y19          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    39.725 r  u_corr/acc_im0__17/PCOUT[47]
+                         net (fo=1, routed)           0.002    39.727    u_corr/acc_im0__17_n_106
+    DSP48_X3Y20          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    41.440 r  u_corr/acc_im0__18/PCOUT[47]
+                         net (fo=1, routed)           0.002    41.442    u_corr/acc_im0__18_n_106
+    DSP48_X3Y21          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    43.155 r  u_corr/acc_im0__19/PCOUT[47]
+                         net (fo=1, routed)           0.002    43.157    u_corr/acc_im0__19_n_106
+    DSP48_X3Y22          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    44.870 r  u_corr/acc_im0__20/PCOUT[47]
+                         net (fo=1, routed)           0.002    44.872    u_corr/acc_im0__20_n_106
+    DSP48_X3Y23          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    46.585 r  u_corr/acc_im0__21/PCOUT[47]
+                         net (fo=1, routed)           0.002    46.587    u_corr/acc_im0__21_n_106
+    DSP48_X3Y24          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    48.300 r  u_corr/acc_im0__22/PCOUT[47]
+                         net (fo=1, routed)           0.002    48.302    u_corr/acc_im0__22_n_106
+    DSP48_X3Y25          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    50.015 r  u_corr/acc_im0__23/PCOUT[47]
+                         net (fo=1, routed)           0.002    50.017    u_corr/acc_im0__23_n_106
+    DSP48_X3Y26          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    51.730 r  u_corr/acc_im0__24/PCOUT[47]
+                         net (fo=1, routed)           0.002    51.732    u_corr/acc_im0__24_n_106
+    DSP48_X3Y27          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    53.445 r  u_corr/acc_im0__25/PCOUT[47]
+                         net (fo=1, routed)           0.002    53.447    u_corr/acc_im0__25_n_106
+    DSP48_X3Y28          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    55.160 r  u_corr/acc_im0__26/PCOUT[47]
+                         net (fo=1, routed)           0.002    55.162    u_corr/acc_im0__26_n_106
+    DSP48_X3Y29          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    56.875 r  u_corr/acc_im0__27/PCOUT[47]
+                         net (fo=1, routed)           0.056    56.931    u_corr/acc_im0__27_n_106
+    DSP48_X3Y30          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    58.644 r  u_corr/acc_im0__28/PCOUT[47]
+                         net (fo=1, routed)           0.002    58.646    u_corr/acc_im0__28_n_106
+    DSP48_X3Y31          DSP48E1 (Prop_dsp48e1_PCIN[47]_P[0])
+                                                      1.518    60.164 r  u_corr/acc_im0__29/P[0]
+                         net (fo=1, routed)           0.814    60.977    u_corr/acc_im0__29_n_105
+    SLICE_X94Y73         LUT2 (Prop_lut2_I1_O)        0.124    61.101 r  u_corr/acc_im[3]_i_6/O
+                         net (fo=1, routed)           0.000    61.101    u_corr/acc_im[3]_i_6_n_0
+    SLICE_X94Y73         CARRY4 (Prop_carry4_S[0]_CO[3])
+                                                      0.513    61.614 r  u_corr/acc_im_reg[3]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    61.614    u_corr/acc_im_reg[3]_i_2_n_0
+    SLICE_X94Y74         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    61.731 r  u_corr/acc_im_reg[7]_i_2/CO[3]
+                         net (fo=1, routed)           0.009    61.740    u_corr/acc_im_reg[7]_i_2_n_0
+    SLICE_X94Y75         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    61.857 r  u_corr/acc_im_reg[11]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    61.857    u_corr/acc_im_reg[11]_i_2_n_0
+    SLICE_X94Y76         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    61.974 r  u_corr/acc_im_reg[15]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    61.974    u_corr/acc_im_reg[15]_i_2_n_0
+    SLICE_X94Y77         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.091 r  u_corr/acc_im_reg[17]_i_3/CO[3]
+                         net (fo=1, routed)           0.000    62.091    u_corr/acc_im_reg[17]_i_3_n_0
+    SLICE_X94Y78         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.208 r  u_corr/acc_im_reg[20]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    62.208    u_corr/acc_im_reg[20]_i_2_n_0
+    SLICE_X94Y79         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.325 r  u_corr/acc_im_reg[24]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    62.325    u_corr/acc_im_reg[24]_i_2_n_0
+    SLICE_X94Y80         CARRY4 (Prop_carry4_CI_O[3])
+                                                      0.315    62.640 r  u_corr/acc_im_reg[28]_i_2/O[3]
+                         net (fo=1, routed)           0.631    63.271    u_corr/acc_im_reg[28]_i_2_n_4
+    SLICE_X97Y80         LUT2 (Prop_lut2_I1_O)        0.333    63.604 r  u_corr/acc_im[31]_i_1/O
+                         net (fo=1, routed)           0.000    63.604    u_corr/acc_im[31]_i_1_n_0
+    SLICE_X97Y80         FDRE                                         r  u_corr/acc_im_reg[31]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)       10.000    10.000 r  
+                                                      0.000    10.000 r  clk (IN)
+                         net (fo=2398, unset)         0.924    10.924    u_corr/clk
+    SLICE_X97Y80         FDRE                                         r  u_corr/acc_im_reg[31]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X97Y80         FDRE (Setup_fdre_C_D)        0.075    10.964    u_corr/acc_im_reg[31]
+  -------------------------------------------------------------------
+                         required time                         10.964    
+                         arrival time                         -63.604    
+  -------------------------------------------------------------------
+                         slack                                -52.640    
+
+Slack (VIOLATED) :        -52.631ns  (required time - arrival time)
+  Source:                 u_corr/sr_re_reg[16][0]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_corr/acc_im_reg[33]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)
+  Data Path Delay:        62.622ns  (logic 59.634ns (95.228%)  route 2.988ns (4.772%))
+  Logic Levels:           44  (CARRY4=9 DSP48E1=32 LUT2=2 LUT6=1)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=2398, unset)         0.973     0.973    u_corr/clk
+    SLICE_X97Y1          FDRE                                         r  u_corr/sr_re_reg[16][0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X97Y1          FDRE (Prop_fdre_C_Q)         0.456     1.429 r  u_corr/sr_re_reg[16][0]/Q
+                         net (fo=2, routed)           0.930     2.359    u_corr/sr_re_reg[16]_80[0]
+    SLICE_X97Y1          LUT6 (Prop_lut6_I1_O)        0.124     2.483 r  u_corr/acc_im3_i_21/O
+                         net (fo=2, routed)           0.567     3.050    u_corr/acc_im3_i_21_n_0
+    DSP48_X3Y0           DSP48E1 (Prop_dsp48e1_A[0]_PCOUT[47])
+                                                      4.036     7.086 r  u_corr/acc_im3/PCOUT[47]
+                         net (fo=1, routed)           0.002     7.088    u_corr/acc_im3_n_106
+    DSP48_X3Y1           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713     8.801 r  u_corr/acc_im0/PCOUT[47]
+                         net (fo=1, routed)           0.002     8.803    u_corr/acc_im0_n_106
+    DSP48_X3Y2           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    10.516 r  u_corr/acc_im0__0/PCOUT[47]
+                         net (fo=1, routed)           0.002    10.518    u_corr/acc_im0__0_n_106
+    DSP48_X3Y3           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    12.231 r  u_corr/acc_im0__1/PCOUT[47]
+                         net (fo=1, routed)           0.002    12.233    u_corr/acc_im0__1_n_106
+    DSP48_X3Y4           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    13.946 r  u_corr/acc_im0__2/PCOUT[47]
+                         net (fo=1, routed)           0.002    13.948    u_corr/acc_im0__2_n_106
+    DSP48_X3Y5           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    15.661 r  u_corr/acc_im0__3/PCOUT[47]
+                         net (fo=1, routed)           0.002    15.663    u_corr/acc_im0__3_n_106
+    DSP48_X3Y6           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    17.376 r  u_corr/acc_im0__4/PCOUT[47]
+                         net (fo=1, routed)           0.002    17.378    u_corr/acc_im0__4_n_106
+    DSP48_X3Y7           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    19.091 r  u_corr/acc_im0__5/PCOUT[47]
+                         net (fo=1, routed)           0.002    19.093    u_corr/acc_im0__5_n_106
+    DSP48_X3Y8           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    20.806 r  u_corr/acc_im0__6/PCOUT[47]
+                         net (fo=1, routed)           0.002    20.808    u_corr/acc_im0__6_n_106
+    DSP48_X3Y9           DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    22.521 r  u_corr/acc_im0__7/PCOUT[47]
+                         net (fo=1, routed)           0.056    22.577    u_corr/acc_im0__7_n_106
+    DSP48_X3Y10          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    24.290 r  u_corr/acc_im0__8/PCOUT[47]
+                         net (fo=1, routed)           0.002    24.292    u_corr/acc_im0__8_n_106
+    DSP48_X3Y11          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    26.005 r  u_corr/acc_im0__9/PCOUT[47]
+                         net (fo=1, routed)           0.002    26.007    u_corr/acc_im0__9_n_106
+    DSP48_X3Y12          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    27.720 r  u_corr/acc_im0__10/PCOUT[47]
+                         net (fo=1, routed)           0.002    27.722    u_corr/acc_im0__10_n_106
+    DSP48_X3Y13          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    29.435 r  u_corr/acc_im0__11/PCOUT[47]
+                         net (fo=1, routed)           0.002    29.437    u_corr/acc_im0__11_n_106
+    DSP48_X3Y14          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    31.150 r  u_corr/acc_im0__12/PCOUT[47]
+                         net (fo=1, routed)           0.002    31.152    u_corr/acc_im0__12_n_106
+    DSP48_X3Y15          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    32.865 r  u_corr/acc_im0__13/PCOUT[47]
+                         net (fo=1, routed)           0.002    32.867    u_corr/acc_im0__13_n_106
+    DSP48_X3Y16          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    34.580 r  u_corr/acc_im0__14/PCOUT[47]
+                         net (fo=1, routed)           0.002    34.582    u_corr/acc_im0__14_n_106
+    DSP48_X3Y17          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    36.295 r  u_corr/acc_im0__15/PCOUT[47]
+                         net (fo=1, routed)           0.002    36.297    u_corr/acc_im0__15_n_106
+    DSP48_X3Y18          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    38.010 r  u_corr/acc_im0__16/PCOUT[47]
+                         net (fo=1, routed)           0.002    38.012    u_corr/acc_im0__16_n_106
+    DSP48_X3Y19          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    39.725 r  u_corr/acc_im0__17/PCOUT[47]
+                         net (fo=1, routed)           0.002    39.727    u_corr/acc_im0__17_n_106
+    DSP48_X3Y20          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    41.440 r  u_corr/acc_im0__18/PCOUT[47]
+                         net (fo=1, routed)           0.002    41.442    u_corr/acc_im0__18_n_106
+    DSP48_X3Y21          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    43.155 r  u_corr/acc_im0__19/PCOUT[47]
+                         net (fo=1, routed)           0.002    43.157    u_corr/acc_im0__19_n_106
+    DSP48_X3Y22          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    44.870 r  u_corr/acc_im0__20/PCOUT[47]
+                         net (fo=1, routed)           0.002    44.872    u_corr/acc_im0__20_n_106
+    DSP48_X3Y23          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    46.585 r  u_corr/acc_im0__21/PCOUT[47]
+                         net (fo=1, routed)           0.002    46.587    u_corr/acc_im0__21_n_106
+    DSP48_X3Y24          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    48.300 r  u_corr/acc_im0__22/PCOUT[47]
+                         net (fo=1, routed)           0.002    48.302    u_corr/acc_im0__22_n_106
+    DSP48_X3Y25          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    50.015 r  u_corr/acc_im0__23/PCOUT[47]
+                         net (fo=1, routed)           0.002    50.017    u_corr/acc_im0__23_n_106
+    DSP48_X3Y26          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    51.730 r  u_corr/acc_im0__24/PCOUT[47]
+                         net (fo=1, routed)           0.002    51.732    u_corr/acc_im0__24_n_106
+    DSP48_X3Y27          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    53.445 r  u_corr/acc_im0__25/PCOUT[47]
+                         net (fo=1, routed)           0.002    53.447    u_corr/acc_im0__25_n_106
+    DSP48_X3Y28          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    55.160 r  u_corr/acc_im0__26/PCOUT[47]
+                         net (fo=1, routed)           0.002    55.162    u_corr/acc_im0__26_n_106
+    DSP48_X3Y29          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    56.875 r  u_corr/acc_im0__27/PCOUT[47]
+                         net (fo=1, routed)           0.056    56.931    u_corr/acc_im0__27_n_106
+    DSP48_X3Y30          DSP48E1 (Prop_dsp48e1_PCIN[47]_PCOUT[47])
+                                                      1.713    58.644 r  u_corr/acc_im0__28/PCOUT[47]
+                         net (fo=1, routed)           0.002    58.646    u_corr/acc_im0__28_n_106
+    DSP48_X3Y31          DSP48E1 (Prop_dsp48e1_PCIN[47]_P[0])
+                                                      1.518    60.164 r  u_corr/acc_im0__29/P[0]
+                         net (fo=1, routed)           0.814    60.977    u_corr/acc_im0__29_n_105
+    SLICE_X94Y73         LUT2 (Prop_lut2_I1_O)        0.124    61.101 r  u_corr/acc_im[3]_i_6/O
+                         net (fo=1, routed)           0.000    61.101    u_corr/acc_im[3]_i_6_n_0
+    SLICE_X94Y73         CARRY4 (Prop_carry4_S[0]_CO[3])
+                                                      0.513    61.614 r  u_corr/acc_im_reg[3]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    61.614    u_corr/acc_im_reg[3]_i_2_n_0
+    SLICE_X94Y74         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    61.731 r  u_corr/acc_im_reg[7]_i_2/CO[3]
+                         net (fo=1, routed)           0.009    61.740    u_corr/acc_im_reg[7]_i_2_n_0
+    SLICE_X94Y75         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    61.857 r  u_corr/acc_im_reg[11]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    61.857    u_corr/acc_im_reg[11]_i_2_n_0
+    SLICE_X94Y76         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    61.974 r  u_corr/acc_im_reg[15]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    61.974    u_corr/acc_im_reg[15]_i_2_n_0
+    SLICE_X94Y77         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.091 r  u_corr/acc_im_reg[17]_i_3/CO[3]
+                         net (fo=1, routed)           0.000    62.091    u_corr/acc_im_reg[17]_i_3_n_0
+    SLICE_X94Y78         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.208 r  u_corr/acc_im_reg[20]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    62.208    u_corr/acc_im_reg[20]_i_2_n_0
+    SLICE_X94Y79         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.325 r  u_corr/acc_im_reg[24]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    62.325    u_corr/acc_im_reg[24]_i_2_n_0
+    SLICE_X94Y80         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    62.442 r  u_corr/acc_im_reg[28]_i_2/CO[3]
+                         net (fo=1, routed)           0.000    62.442    u_corr/acc_im_reg[28]_i_2_n_0
+    SLICE_X94Y81         CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.323    62.765 r  u_corr/acc_im_reg[32]_i_2/O[1]
+                         net (fo=1, routed)           0.499    63.264    u_corr/acc_im_reg[32]_i_2_n_6
+    SLICE_X95Y81         LUT2 (Prop_lut2_I1_O)        0.331    63.595 r  u_corr/acc_im[33]_i_1/O
+                         net (fo=1, routed)           0.000    63.595    u_corr/acc_im[33]_i_1_n_0
+    SLICE_X95Y81         FDRE                                         r  u_corr/acc_im_reg[33]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)       10.000    10.000 r  
+                                                      0.000    10.000 r  clk (IN)
+                         net (fo=2398, unset)         0.924    10.924    u_corr/clk
+    SLICE_X95Y81         FDRE                                         r  u_corr/acc_im_reg[33]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X95Y81         FDRE (Setup_fdre_C_D)        0.075    10.964    u_corr/acc_im_reg[33]
+  -------------------------------------------------------------------
+                         required time                         10.964    
+                         arrival time                         -63.595    
+  -------------------------------------------------------------------
+                         slack                                -52.631    
+
+
+
+
+
+Pulse Width Checks
+--------------------------------------------------------------------------------------
+Clock Name:         clk
+Waveform(ns):       { 0.000 5.000 }
+Period(ns):         10.000
+Sources:            { clk }
+
+Check Type        Corner  Lib Pin  Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location      Pin
+Min Period        n/a     FDRE/C   n/a            1.000         10.000      9.000      SLICE_X42Y64  u_corr/FSM_onehot_state_reg[0]/C
+Min Period        n/a     FDRE/C   n/a            1.000         10.000      9.000      SLICE_X46Y63  u_corr/FSM_onehot_state_reg[1]/C
+Min Period        n/a     FDRE/C   n/a            1.000         10.000      9.000      SLICE_X46Y63  u_corr/FSM_onehot_state_reg[2]/C
+Min Period        n/a     FDRE/C   n/a            1.000         10.000      9.000      SLICE_X38Y51  u_corr/acc_cnt_reg[0]/C
+Min Period        n/a     FDRE/C   n/a            1.000         10.000      9.000      SLICE_X38Y53  u_corr/acc_cnt_reg[10]/C
+Low Pulse Width   Slow    FDRE/C   n/a            0.500         5.000       4.500      SLICE_X42Y64  u_corr/FSM_onehot_state_reg[0]/C
+Low Pulse Width   Fast    FDRE/C   n/a            0.500         5.000       4.500      SLICE_X42Y64  u_corr/FSM_onehot_state_reg[0]/C
+Low Pulse Width   Slow    FDRE/C   n/a            0.500         5.000       4.500      SLICE_X46Y63  u_corr/FSM_onehot_state_reg[1]/C
+Low Pulse Width   Fast    FDRE/C   n/a            0.500         5.000       4.500      SLICE_X46Y63  u_corr/FSM_onehot_state_reg[1]/C
+Low Pulse Width   Slow    FDRE/C   n/a            0.500         5.000       4.500      SLICE_X46Y63  u_corr/FSM_onehot_state_reg[2]/C
+High Pulse Width  Slow    FDRE/C   n/a            0.500         5.000       4.500      SLICE_X42Y64  u_corr/FSM_onehot_state_reg[0]/C
+High Pulse Width  Fast    FDRE/C   n/a            0.500         5.000       4.500      SLICE_X42Y64  u_corr/FSM_onehot_state_reg[0]/C
+High Pulse Width  Slow    FDRE/C   n/a            0.500         5.000       4.500      SLICE_X46Y63  u_corr/FSM_onehot_state_reg[1]/C
+High Pulse Width  Fast    FDRE/C   n/a            0.500         5.000       4.500      SLICE_X46Y63  u_corr/FSM_onehot_state_reg[1]/C
+High Pulse Width  Slow    FDRE/C   n/a            0.500         5.000       4.500      SLICE_X46Y63  u_corr/FSM_onehot_state_reg[2]/C
+
+
+

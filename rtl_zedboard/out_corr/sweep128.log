@@ -1,0 +1,15 @@
+########## LCORR=128 F_FOLD=4 (P_MAC=32) @100MHz top=preamble_corr ##########
+Synthesis finished with 0 errors, 0 critical warnings and 12 warnings.
+146 Infos, 13 Warnings, 1 Critical Warnings and 0 Errors encountered.
+ZZZ_UTIL | Slice LUTs*             | 3254 |     0 |          0 |     53200 |  6.12 |
+ZZZ_UTIL |   Register as Flip Flop | 4366 |     0 |          0 |    106400 |  4.10 |
+# puts "ZZZ_WNS tag=$TAG wns_ns=$wns"
+ZZZ_WNS tag=L128_ff4 wns_ns=-158.388
+########## LCORR=128 F_FOLD=8 (P_MAC=16) @100MHz top=preamble_corr ##########
+Synthesis finished with 0 errors, 0 critical warnings and 14 warnings.
+18 Infos, 15 Warnings, 0 Critical Warnings and 0 Errors encountered.
+ZZZ_UTIL | Slice LUTs*             | 2569 |     0 |          0 |     53200 |  4.83 |
+ZZZ_UTIL |   Register as Flip Flop | 4321 |     0 |          0 |    106400 |  4.06 |
+# puts "ZZZ_WNS tag=$TAG wns_ns=$wns"
+ZZZ_WNS tag=L128_ff8 wns_ns=-53.720
+=== SWEEP128 COMPLETE ===

@@ -28,3 +28,6 @@ __pycache__/
 rtl_zedboard/obj_dir/
 rtl_zedboard/tb/*.bin
 rtl_zedboard/tb/*_meta.txt
+
+# Vivado OOC stray
+rtl_zedboard/clockInfo.txt
