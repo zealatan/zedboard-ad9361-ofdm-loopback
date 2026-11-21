@@ -173,9 +173,53 @@ the brisk walk gives +15.9 dB across multiple bins, cleared against a static con
 
 ![walking detection vs static control](../results/walking_detection.png)
 
+## Timebase — unified on the communication preamble correlator
+
+ISAC now rides on **one** timebase: the same **(가) PHY preamble correlator** the
+communication link uses for frame sync (m-sequence + gold-sequence blocks,
+`py_ofdm_sim.sync`, the verified port of the `RTL_SYNC_PHASE5/ref` C golden). The
+framed radar waveform (`artifacts/isac/tx_radar_framed.bin`, built by `tx_framed.py`)
+prepends those two sync blocks to the identical data frames; `align.py` detects the
+m-block, and ISAC slices the data frames (`data_start_frame=2`) from there.
+
+The earlier **(A) full-buffer circular cross-correlation** (`analyze_empty_room.frame_align`)
+matched the *entire* known TX — it needed no preamble, which is exactly why it existed
+before the waveform was framed: a **crutch** for the pre-framing era. It is **kept, not
+deleted**, behind `--use-legacy-align`, because it is the independent **equivalence
+reference**: both methods reduce to one integer `m_start`, so a regression simply checks
+`m_start_가 == m_start_A`.
+
+Equivalence is verified end-to-end:
+- **Offline** (`verify_timebase.py`): for every circular shift the two correlators report
+  the frame-0 sample identically; robust to 0 dB SNR.
+- **Hardware** (`verify_timebase_hw.py`, `analyze_framed.py`): on a real empty-room
+  capture (가) locks at **peak/med 18.9** (3 periods, 0-sample spread) and **(가)==(A) at
+  sample 44097**; the preamble does not disturb RD (leakage at 0 m/0 Hz, σ = 0.0053 rad,
+  1st-order MTI floor −51.3 dB — same regime as the pre-framing empty room 0.0058 / −54.6).
+
+Run the main (가)-based analysis (add `--use-legacy-align` to cross-check against A,
+`--synth` for the 2-target offset-0 regression):
+```bash
+python isac_rd/analyze_framed.py data/framed_empty_*.npz      # (가) default
+python isac_rd/analyze_framed.py data/framed_empty_*.npz --use-legacy-align   # (A) reference
+python isac_rd/analyze_framed.py --synth                       # synthetic 2-target offset-0
+```
+
+### Hardware troubleshooting — RF calibration
+If frame correlation suddenly collapses (frame_align peak/med 304 → ~4) and the RX
+spectrum goes **one-sided** (e.g. −15..+0.4 MHz instead of the full ±13 MHz) while all
+settings read correct (fs 30.72, BW 30 MHz, LO 2.4 GHz, gain OK), the AD9361 **RF
+quadrature / image calibration** has been corrupted by **repeated fresh JTAG reloads**
+(several in a row without a cold boot). JTAG/soft reset does **not** reset the chip's RF
+cal — only a **full cold power cycle** does. Recovery check: reload the original
+`tx_radar.bin` and confirm `frame_align` peak/med ≈ 304 with a full-band spectrum. A
+single clean load after the cold boot keeps cal good.
+
 ## Next steps
 Done: real antenna IQ capture, leakage measured (−54.6 dB after cancellation), MTI
-characterized, human-motion RD detection (+15.9 dB). Remaining:
+characterized, human-motion RD detection (+15.9 dB), **timebase unified on the (가)
+preamble correlator** (A retired to `--use-legacy-align` as the equivalence reference).
+Remaining:
 1. Reference-based *adaptive* SIC to push the floor lower (slow movers, longer range).
 2. Better TX/RX antenna isolation / higher dynamic range (leakage currently dominates).
 3. Longer aperture (or higher $f_c$) to separate slow micro-Doppler cleanly.
