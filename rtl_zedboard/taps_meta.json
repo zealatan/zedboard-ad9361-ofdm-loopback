@@ -1,0 +1,14 @@
+{
+  "lcorr": 64,
+  "wc": 16,
+  "tap_offset": 41,
+  "scale": 18351.684140408743,
+  "p_pre": 288,
+  "nsc": 256,
+  "cp": 32,
+  "sym_len": 288,
+  "seq_len": 127,
+  "sync_sig_start": 55,
+  "cfg_hash": "1b4d318f69ecfa0c",
+  "note": "taps = conj(window) of generate_sync_blocks(cfg)[0]; {Im,Re} S16 Q15"
+}
