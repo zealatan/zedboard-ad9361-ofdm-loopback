@@ -38,7 +38,11 @@ create_project -in_memory -part $PART
 
 # --- 1. re-generate the three xfft IPs for xc7z020 (faithful to the .xci cfg) ---
 proc mk_xfft {name len width} {
-    create_ip -name xfft -vendor xilinx.com -library ip -version 9.1 -module_name $name
+    # try the pinned version first; fall back to whatever xfft your Vivado ships
+    if {[catch {create_ip -name xfft -vendor xilinx.com -library ip -version 9.1 -module_name $name}]} {
+        puts "NOTE: xfft 9.1 not found; using default xfft version in this Vivado"
+        create_ip -name xfft -vendor xilinx.com -library ip -module_name $name
+    }
     set_property -dict [list \
         CONFIG.transform_length           $len \
         CONFIG.implementation_options     pipelined_streaming_io \
