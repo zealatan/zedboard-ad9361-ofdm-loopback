@@ -189,6 +189,63 @@ Reproduce: `vivado -mode batch -source impl_corr_ooc.tcl -tclargs preamble_corr_
 (equivalence). Raw: `out_corr/impl_*_pipe_*.rpt`, `out_corr/impl_pipe_sweep.log`.
 
 ---
+
+## 7. Streaming revision — real-time 30.72 MSPS confirmed (4 gates)
+
+§6 fixed *latency* (fmax) but not *throughput*: the single-shot FSM (`preamble_corr`,
+`preamble_corr_pipe`) only accepts a sample in one FSM state, so measured II is **6**
+(original) / **14** (pipelined) cycles/sample — `tready` pulses 1-in-6 / 1-in-14, never
+steady. At 123 MHz that is 8.8–20 MSPS, far under the 30.72 MSPS line rate (fs). A FIFO
+cannot fix a sustained-rate deficit. The pipeline helped fmax but hurt II.
+
+`preamble_corr_stream.v` removes the accept→compute→finish FSM: a free-running `pcnt`
+issues one fold-group every cycle (MAC busy continuously), a sample is accepted every
+`F_FOLD` cycles (`tready` steady 1-in-F_FOLD), and a `{valid,grp,warm}` tag rides the
+reduction pipeline so per-sample accumulation/magnitude are separated as results stream
+out. **II = F_FOLD.** Built at **F_FOLD=2 → P_MAC=32 (128 DSP) → II=2.**
+
+### Four gates (all measured)
+
+| # | gate | target | measured | |
+|---|---|---|---|---|
+| ① | bit-exact to golden | m_start = 44097 | **44097** (argmax of metric stream on the real `framed_empty` capture, 294 912 samples; K = N−L+1 = 294 849 metrics, golden count) | ✅ |
+| ② | initiation interval | II = 2, tready steady | **II = 2.000**, tready duty 1/2 steady (`tb/tb_tput_stream.v`) | ✅ |
+| ③ | sustained rate | ≥ 30.72 MSPS | **61.5 MSPS** @123 MHz = fmax/II (2× margin); 50 MSPS even @100 MHz | ✅ |
+| ④ | timing | 123 MHz MET | **WNS +0.179 ns** @123 MHz (100 MHz +0.911 ns); fmax ≈ 126 MHz | ✅ |
+
+### Resources (post-route, F_FOLD=2)
+
+| | DSP48E1 | LUT | FF | BRAM |
+|---|---:|---:|---:|---:|
+| stream (II=2) | **128 (58.2 %)** | 3536 (6.6 %) | 7442 (7.0 %) | 0 |
+
+DSP doubles vs the F_FOLD=4 cores (P_MAC 16→32) as expected; LUT/FF still < 7 %.
+
+### Verification notes
+- bit-exactness uses the real `data/framed_empty_*.npz` capture (fs = 30.72 MHz,
+  294 912 int16 I/Q samples) fed through the core; the metric-stream argmax reproduces
+  `corr_golden.py`'s `m_start_argmax` constant **44097** exactly. `corr_golden.py` itself
+  can't run on this host (its `py_ofdm_sim` dep is absent), so the committed golden
+  *constant* + the real capture are the reference. Reproduce the capture vector:
+  `python3 -c "import numpy as np;z=np.load('data/framed_empty_20261121_000753.npz');iq=z['iq'];I=(np.round(iq.real).astype('int64').astype('uint32'))&0xFFFF;Q=(np.round(iq.imag).astype('int64').astype('uint32'))&0xFFFF;open('rtl_zedboard/tb/cap.hex','w').write('\n'.join('%08x'%int((q<<np.uint32(16))|i) for i,q in zip(I,Q))+'\n')"`
+- **Observation (flag, not acted on):** in the same argmax harness the *original*
+  `preamble_corr` lands at m_start **44098** and emits **K+1** metrics — one leading
+  output before the window is full. The streaming core is the one aligned to golden
+  (44097 / K) here. The original's own `peak_detector` flow may compensate via
+  `TAP_OFFSET`; worth a separate check, out of scope for this task.
+
+### Verdict
+The pre-RTL claim — *scalable sync block fits a commodity Zynq-7020 **and** sustains
+30.72 MSPS real-time* — is now **measured true**: bit-exact to golden, II=2, 61.5 MSPS
+at 123 MHz (50 MSPS even at 100 MHz), timing met, 128 DSP / < 7 % LUT·FF. Cost of
+real-time vs the F_FOLD=4 pipelined core is DSP 64→128 (29 %→58 %). The `preamble_corr`
+(bit-exact ref) and `preamble_corr_pipe` (fmax-only) cores are retained for comparison.
+
+Reproduce timing: `vivado -mode batch -source impl_corr_ooc.tcl -tclargs preamble_corr_stream 8.130 64 2 strm`.
+Verify: `xvlog preamble_corr.v preamble_corr_stream.v tb/tb_real.v && xelab tb_real -s rl && xsim rl -runall`.
+Raw: `out_corr/impl_*_strm_*.rpt`, `out_corr/real_gate.log`, `out_corr/impl_stream.log`.
+
+---
 *Scope: all outputs land under `rtl_zedboard/`. The ZCU216/ISAC tree is untouched.
 LCORR=128 used a placeholder 128-entry tap ROM (`out_corr/taps128/`) purely to prevent
 zero-coefficient DSP pruning — area/timing structure is independent of tap values.*

@@ -12,7 +12,7 @@ set OUT $HERE/out_corr
 file mkdir $OUT
 
 create_project -in_memory -part $PART
-read_verilog [list $HERE/preamble_corr.v $HERE/preamble_corr_pipe.v $HERE/peak_detector.v $HERE/corr_top.v]
+read_verilog [list $HERE/preamble_corr.v $HERE/preamble_corr_pipe.v $HERE/preamble_corr_stream.v $HERE/peak_detector.v $HERE/corr_top.v]
 set gens [list LCORR=$LCORR F_FOLD=$FFOLD]
 set TAPRE [lindex $argv 5]; set TAPIM [lindex $argv 6]
 if {$TAPRE ne ""} { lappend gens TAP_RE_MEM=$TAPRE TAP_IM_MEM=$TAPIM }

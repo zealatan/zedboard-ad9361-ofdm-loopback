@@ -1,0 +1,27 @@
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/zealatan/zed-isac/rtl_zedboard/preamble_corr.v" into library work
+INFO: [VRFC 10-311] analyzing module preamble_corr
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/zealatan/zed-isac/rtl_zedboard/preamble_corr_stream.v" into library work
+INFO: [VRFC 10-311] analyzing module preamble_corr_stream
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/zealatan/zed-isac/rtl_zedboard/tb/tb_real.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_real
+Vivado Simulator v2024.2.0
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: /home/zealatan/Xilinx/Vivado/2024.2/bin/unwrapped/lnx64.o/xelab tb_real -s rl -timescale 1ns/1ps 
+Multi-threading is on. Using 2 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.preamble_corr_default
+Compiling module work.preamble_corr_stream_default
+Compiling module work.tb_real
+Built simulation snapshot rl
+REF   : metrics=294850  argmax_idx=44139  max=7511  m_start=44098
+STREAM: metrics=294849  argmax_idx=44138  max=7511  m_start=44097
+GOLDEN m_start = 44097
+REF   FAIL
+STREAM PASS
+=== REAL GATE DONE rc=0 ===

@@ -1,0 +1,11 @@
+########## preamble_corr_stream F_FOLD=2 @ period=8.130ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 3 warnings.
+route_design completed successfully
+# puts "ZZZ_IMPL tag=$TAG period=$PERIOD lcorr=$LCORR ffold=$FFOLD post_route_wns_ns=$wns"
+ZZZ_IMPL tag=strm_p8.130 period=8.130 lcorr=64 ffold=2 post_route_wns_ns=0.179
+########## preamble_corr_stream F_FOLD=2 @ period=10.0ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 3 warnings.
+route_design completed successfully
+# puts "ZZZ_IMPL tag=$TAG period=$PERIOD lcorr=$LCORR ffold=$FFOLD post_route_wns_ns=$wns"
+ZZZ_IMPL tag=strm_p10.0 period=10.0 lcorr=64 ffold=2 post_route_wns_ns=0.911
+=== STREAM IMPL DONE ===
