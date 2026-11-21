@@ -1,5 +1,18 @@
 # ISAC — OFDM Range-Doppler → real human-motion sensing
 
+> ## Status: ISAC baseline complete ✅
+> End-to-end, on real ZedBoard + FMCOMMS3(AD9361) hardware. The communication OFDM
+> waveform doubles as the radar illuminator; this track is now closed as a baseline
+> (next: FPGA correlator track).
+>
+> | milestone | result | commit |
+> |---|---|---|
+> | JTAG bring-up + OFDM RF **loopback BER 0**/4420 | 16-QAM, 34.8 dB link SNR | [`e5f76a7`](https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/commit/e5f76a7) |
+> | **Range-Doppler** pipeline validated (synthetic, offset-0) | 20 MHz + 30.72 MSPS | [`34be38a`](https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/commit/34be38a) · [`5373b09`](https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/commit/5373b09) |
+> | **MTI** residual-floor characterization | −54.6 dB empty-room floor | [`6c53eb6`](https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/commit/6c53eb6) |
+> | **Real human detection** (brisk walk, control-validated) | **+15.9 dB** @ +1.6 m/s | [`82d42ae`](https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/commit/82d42ae) · [`e651372`](https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/commit/e651372) |
+> | **Timebase unified** on the (가) preamble correlator | HW (가)==(A) @ sample 44097 | [`a2131e3`](https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/commit/a2131e3) · [`fff7a08`](https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/commit/fff7a08) |
+
 **JTAG bring-up → OFDM RF loopback → ISAC human sensing.** The same communication
 OFDM waveform that gives the BER-0 loopback (see top-level `README.md`) is reused
 **unchanged as a radar**: reciprocal filtering divides out the data symbols, a 2-D
@@ -215,13 +228,16 @@ cal — only a **full cold power cycle** does. Recovery check: reload the origin
 `tx_radar.bin` and confirm `frame_align` peak/med ≈ 304 with a full-band spectrum. A
 single clean load after the cold boot keeps cal good.
 
-## Next steps
-Done: real antenna IQ capture, leakage measured (−54.6 dB after cancellation), MTI
-characterized, human-motion RD detection (+15.9 dB), **timebase unified on the (가)
-preamble correlator** (A retired to `--use-legacy-align` as the equivalence reference).
-Remaining:
-1. Reference-based *adaptive* SIC to push the floor lower (slow movers, longer range).
-2. Better TX/RX antenna isolation / higher dynamic range (leakage currently dominates).
-3. Longer aperture (or higher $f_c$) to separate slow micro-Doppler cleanly.
-4. Ethernet + ADI Linux (≥10 Mbps) for real-time streaming sensing.
-5. Camera ground-truth overlay (no webcam on the host yet).
+## Future work (not blocking)
+The ISAC baseline above is **complete and frozen**; none of the following is required
+for it and **none is being pursued now** (the project is moving to the FPGA correlator
+track). Listed for the record:
+1. **Framed walking re-verification** — re-run the +15.9 dB human detection on the
+   preamble-framed waveform through the unified (가) timebase (baseline used the
+   legacy path; equivalence is already proven, so this is confirmation, not a gap).
+2. **NN-based interference cancellation** — learned self-interference / clutter removal
+   to push the residual floor below the −54.6 dB static-SIC level.
+3. **Super-resolution (SSR)** — sub-bin range/Doppler (MUSIC/ESPRIT or compressed
+   sensing) beyond the FFT grid.
+4. (background, previously noted) adaptive SIC, better TX/RX antenna isolation, longer
+   aperture / higher $f_c$, Ethernet + ADI Linux for streaming, camera ground-truth.
