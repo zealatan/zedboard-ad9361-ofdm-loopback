@@ -49,3 +49,8 @@ rtl_zedboard/obj_orig/
 rtl_zedboard/obj_stream/
 rtl_zedboard/obj_corr/
 rtl_zedboard/obj_*_err.txt
+rtl_zedboard/obj_tr/
+rtl_zedboard/obj_rand/
+rtl_zedboard/obj_orand/
+rtl_zedboard/obj_s_err.txt
+rtl_zedboard/stream.vcd

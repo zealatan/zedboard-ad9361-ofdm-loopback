@@ -91,10 +91,13 @@ module preamble_corr_stream #(
     reg signed [2*WD-1:0] aa [0:P_MAC-1], bb [0:P_MAC-1], cc [0:P_MAC-1], dd [0:P_MAC-1];
     reg [GW-1:0] mul_grp; reg mul_v, mul_warm, mul_last;
     always @(posedge clk) begin
-        mul_v    <= win_valid;                 // this round backs a real sample
-        mul_grp  <= pcnt;
-        mul_last <= (pcnt == F_FOLD-1);
-        mul_warm <= win_warm;
+        if (!rst_n) begin mul_v<=1'b0; mul_warm<=1'b0; mul_grp<=0; mul_last<=1'b0; end
+        else begin
+            mul_v    <= win_valid;             // this round backs a real sample
+            mul_grp  <= pcnt;
+            mul_last <= (pcnt == F_FOLD-1);
+            mul_warm <= win_warm;
+        end
         for (j=0;j<P_MAC;j=j+1) begin
             t = pcnt*P_MAC + j; sidx = LCORR-1 - t;
             aa[j] <= sr_re[sidx]*tap_re[t];
@@ -109,7 +112,8 @@ module preamble_corr_stream #(
     reg [GW-1:0] cmb_grp; reg cmb_v, cmb_warm, cmb_last;
     integer m2;
     always @(posedge clk) begin
-        cmb_v<=mul_v; cmb_grp<=mul_grp; cmb_last<=mul_last; cmb_warm<=mul_warm;
+        if (!rst_n) begin cmb_v<=1'b0; cmb_warm<=1'b0; cmb_grp<=0; cmb_last<=1'b0; end
+        else begin cmb_v<=mul_v; cmb_grp<=mul_grp; cmb_last<=mul_last; cmb_warm<=mul_warm; end
         for (m2=0;m2<P_MAC;m2=m2+1) begin
             pr[m2] <= $signed(aa[m2]) - $signed(bb[m2]);
             pi[m2] <= $signed(cc[m2]) + $signed(dd[m2]);
@@ -123,7 +127,8 @@ module preamble_corr_stream #(
     reg          tg_v  [0:TREE_LVL], tg_last [0:TREE_LVL], tg_warm [0:TREE_LVL];
     integer m;
     always @(posedge clk) begin
-        tg_v[0]<=cmb_v; tg_grp[0]<=cmb_grp; tg_last[0]<=cmb_last; tg_warm[0]<=cmb_warm;
+        if (!rst_n) begin tg_v[0]<=1'b0; tg_warm[0]<=1'b0; tg_grp[0]<=0; tg_last[0]<=1'b0; end
+        else begin tg_v[0]<=cmb_v; tg_grp[0]<=cmb_grp; tg_last[0]<=cmb_last; tg_warm[0]<=cmb_warm; end
         for (m=0;m<P_MAC;m=m+1) begin tre[0][m]<=pr[m]; tim[0][m]<=pi[m]; end
     end
     genvar L;
@@ -131,8 +136,11 @@ module preamble_corr_stream #(
         for (L=0; L<TREE_LVL; L=L+1) begin : TREEG
             localparam integer NOUT = (P_MAC >> L) >> 1;
             always @(posedge clk) begin
-                tg_v[L+1]<=tg_v[L]; tg_grp[L+1]<=tg_grp[L];
-                tg_last[L+1]<=tg_last[L]; tg_warm[L+1]<=tg_warm[L];
+                if (!rst_n) begin tg_v[L+1]<=1'b0; tg_warm[L+1]<=1'b0; tg_grp[L+1]<=0; tg_last[L+1]<=1'b0; end
+                else begin
+                    tg_v[L+1]<=tg_v[L]; tg_grp[L+1]<=tg_grp[L];
+                    tg_last[L+1]<=tg_last[L]; tg_warm[L+1]<=tg_warm[L];
+                end
                 for (m=0;m<NOUT;m=m+1) begin
                     tre[L+1][m] <= tre[L][2*m] + tre[L][2*m+1];
                     tim[L+1][m] <= tim[L][2*m] + tim[L][2*m+1];

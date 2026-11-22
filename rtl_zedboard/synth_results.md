@@ -372,6 +372,51 @@ alignment (it suppresses the first "warm" group).
 *(Measured via `tb/tb_body.h` + `tb/drv_{orig,stream}.cpp`, `tb/tb_corr.cpp`, and
 `diag_dump.py`; Verilator 5.044, xc7z020 unchanged.)*
 
+### STEP 4 — fix attempt (stream drop-first) + simulator-disagreement root cause
+
+RTL edits **confined to `preamble_corr_stream.v`**; `preamble_corr`/`corr_top` untouched.
+
+**(a) Drop-first root cause — pinned to the cycle, NOT a simple threshold.** Cycle-level
+VCD on the real/N=70 inputs shows the stream **never computes the k=0 full window**: the
+ungated completed-window magnitude stream contains golden[1],golden[2],… but **no
+golden[0]** (1169). At the partial→full transition the warm tag `win_warm` flips 0→1
+*between the two groups* of the first full window (group 0 tagged warm=0, group 1 warm=1,
+a 1-cycle tag-vs-data lag), and that window's **data** is corrupted (group 0 reads the SR
+one cycle before the new sample's shift lands) — so the k=0 metric is both mis-valued and
+mis-tagged. Net: stream emits `golden[k+1]` for output k (K−1 metrics, m_start = D−1).
+
+**Fix attempts (both FAIL bit-exact):** (1) advance the warm threshold `>= LCORR` →
+`>= LCORR−1`: makes count = K and m_start = 44097, but `metric[0]` is a garbage partial
+(1355/845), not golden[0] — proves k=0 is structurally absent, not merely gated.
+(2) 1-accept input delay: the drop is at the transition regardless. **Both reverted.**
+Verdict: **the drop-first is a scheduler phase bug (first-full-window group-0 SR/tag
+timing), not a one-line fix — it needs a scheduler rework (align whole-window valid/warm
+tags + ensure group-0 reads the post-shift SR).** Left UNFIXED and reported as-is. (It
+affects only the very first correlation, far from the preamble; sync `m_start` on real
+data is found correctly as 44096 off-by-one, i.e. the preamble peak itself is intact.)
+
+**(b) Simulator disagreement — root cause found and the register half FIXED.**
+`preamble_corr_stream`'s **valid/warm/control tag chain was unreset**: `mul_v, mul_warm,
+mul_grp, mul_last, cmb_*, tg_v[*], tg_warm[*], tg_grp[*], tg_last[*]`. Proof via Verilator
+`--x-initial unique +verilator+rand+reset+2`: the **metric count varied 6/7 across seeds**
+(nondeterministic startup) — exactly the X-propagation that gives xsim a spurious leading
+metric (the "+1"). The **original is robust** (K across all random seeds), so *its* xsim
++1 (44098) is **not a DUT bug** — it is the laptop xsim TB/4-state handling (`tb_real.v`
+argmax `rk` / `tb_corrtop_real.v`); the port-only Verilator run gives 44097.
+→ **FIX applied:** reset the tag chain to 0 in all pipeline stages (MUL/CMB/TREE). After
+the fix, random-init is **deterministic (count = 6 for every seed)** and the Verilator
+0-init result is **unchanged** (still drop-first 44096) — i.e. the two simulators now
+agree, exposing the *true* drop-first in both. Hardware (flops power up 0) already matched
+Verilator; the reset makes it robust regardless.
+
+**Judgement (part-3 question):** **BOTH** — unreset registers (stream, now fixed) AND a
+TB/xsim artifact (original's 44098). The drop-first scheduler bug is separate and remains
+open.
+
+*Status: `preamble_corr` CORRECT (44097, bit-exact). `preamble_corr_stream` — tag chain
+now reset (deterministic), but still drops the k=0 window (m_start −1); needs a scheduler
+rework before it can be canonical. Recommend `preamble_corr` as canonical meanwhile.*
+
 ---
 *Scope: all outputs land under `rtl_zedboard/`. The ZCU216/ISAC tree is untouched.
 LCORR=128 used a placeholder 128-entry tap ROM (`out_corr/taps128/`) purely to prevent
