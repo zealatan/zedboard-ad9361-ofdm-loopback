@@ -852,3 +852,22 @@ values.
 **vs `corr_top_tern` L=1 alone** (§11.4: 9.0 % LUT / 9.4 % FF, 0 DSP, 123 MHz +0.134): the CFO
 chain adds ≈ +1.6 k LUT, +1.9 k FF, +8 DSP, +2 RAMB18, and drops fmax 125 → 72 MHz — the new
 bottleneck is entirely the `cfo_corrector` FIFO-read→rotate path, not the timing core.
+
+### 12.2 `cfo_corrector` pipelined for 100 MHz (timing fix — laptop re-measure pending)
+
+The §12.1 bottleneck (`waddr → distributed-RAM FIFO read → rotate+saturate`, 13.894 ns,
+unpipelined) is addressed in `cfo_corrector.v`: the delay FIFO is now **BRAM**
+(`ram_style="block"`, synchronous registered read) and the read → NCO sin/cos ROM → rotator
+multiply → sum → saturate cloud is **one register per stage** (multiply gets input+output regs
+→ DSP48 `MREG`/`PREG`). Cycle-alignment table in `microarch_cfo.md §2.1`. `corr_top_tern`,
+`cfo_estimator`, and `rtl_src/` are untouched.
+
+**Behaviour unchanged, latency only.** Verilator (`rtl_cfo_gates.py`, FULL length) vs the
+pre-pipeline version — **ALL PASS, corrected samples bit-exact** (output delay differs by the
+added pipeline depth only): 11 CFO vectors + 8 existing + real capture (ε, m_start/lock,
+corrected samples bit-exact to `cfo_golden`); forced full-scale saturation (clamps, no wrap);
+6 random-init seeds invariant; mid-stream reset → re-lock + re-estimate; 1 sample/clock,
+`tready` steady. Output latency = `DEPTH(2048)` + 4 pipeline stages.
+
+**LAPTOP ACTION: re-run `sync_top_l1` OOC P&R on this revision** to confirm the corrector path
+now closes ≥ 100 MHz (the §12.1 −3.947 ns row is pre-pipeline and should be superseded).

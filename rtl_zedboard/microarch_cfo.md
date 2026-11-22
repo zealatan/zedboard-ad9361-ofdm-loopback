@@ -145,6 +145,30 @@ dithering) would push floor (2) down if ever needed — not required here.
 signal must restore the matched-filter peak toward its CFO=0 value (the ternary correlator's
 peak/median degrades with uncorrected CFO — §4).
 
+### 2.1 `cfo_corrector` pipeline — cycle alignment (timing fix)
+
+The single-cycle corrector missed 100 MHz on laptop P&R (−3.947 ns, fmax ~72 MHz): the path was
+`waddr → distributed-RAM FIFO read (RAMS64E+MUXF7/F8, fanout ~1047) → saturating rotator (2 DSP)
+→ output`, 13.894 ns, unpipelined. The FIFO is now a **BRAM** (`ram_style="block"`, synchronous
+registered read) and the read→rotate→saturate cloud is split one register per stage (the multiply
+gets input+output regs → DSP48 `MREG`/`PREG`). **Values unchanged; output latency grows by the
+pipeline depth.** The NCO phase for an output sample must meet that sample at the multiply, so the
+phase index computed at the address stage is pipelined alongside the sample:
+
+| stage | reg | datapath | phase/control carried |
+|---|---|---|---|
+| S0 | — | `out_idx = scnt − DEPTH`; present FIFO read addr `= waddr`; advance `phase_acc` (+=step if correcting; 0 at `fstart`) | compute `idx0 = phase_acc[31:24]`, `do_rot0` for `out_idx` |
+| S1 | `rd_data` | BRAM registered read → `x[out_idx]` | `idx1 ← idx0`, `do_rot1`, `ov1 ← full` |
+| S2 | `cos2/sin2`, `byp2` | ROM lookup `cos/sin = ROM[idx1]`; carry sample | `do_rot2`, `ov2` |
+| S3 | `pII/pQQ/pQC/pIS` | four products `I·cos, Q·sin, Q·cos, I·sin` (DSP `MREG`) | `byp3`, `do_rot3`, `ov3` |
+| S4 | `m_axis_tdata` | `(ΣI)>>>15`, `(ΣQ)>>>15` → `sat16`; mux bypass (`do_rot3?rot:byp3`) (DSP `PREG`/out reg) | `m_axis_tvalid ← ov3` |
+
+So the sample at `out_idx` is rotated by `phase = (out_idx − fstart)·step` because `idx0` (computed
+from `phase_acc` at S0 for `out_idx`) travels with `x[out_idx]` (read at S1) and meets its `cos/sin`
+at S2 — the phase origin stays pinned to `fstart` regardless of the added latency. Total output
+latency = `DEPTH` (FIFO) + 4 (pipeline). `DEPTH=2048` still covers the estimation latency (~1765)
++ the 4 extra stages. All valid/tag regs reset; `tvalid` ignored in reset.
+
 ---
 
 ## 3. Fixed-point table (I verify these)
