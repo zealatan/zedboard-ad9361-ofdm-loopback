@@ -49,9 +49,17 @@ def _asr(v, s):
 
 
 def _wrap16(v):
-    """truncate to 16-bit two's-complement (wrap, no saturation)."""
+    """truncate to 16-bit two's-complement (wrap, no saturation) — MEYR rotator convention."""
     v &= 0xFFFF
     return v - 0x10000 if v & 0x8000 else v
+
+
+def _sat16(v):
+    """SATURATE to signed 16-bit [-32768, 32767]. ZedBoard rotator diverges from the MEYR
+    copy here: a full-scale S16 input at 45 deg to the NCO phase rotates to a component up to
+    round(32768*sqrt2)=46340, which overflows S16 — wrap would flip the sign catastrophically,
+    so we clamp. (No effect below ~-3 dBFS input; identical to wrap when no overflow.)"""
+    return -32768 if v < -32768 else (32767 if v > 32767 else v)
 
 
 # ---------------------------------------------------------------------------
@@ -140,28 +148,31 @@ def step_word_of(frac_phase):
     return _sx((_sx(int(frac_phase), 16) << 8) & 0xFFFFFFFF, 32)
 
 
-def nco_rotate_int(xr, xi, frac_phase, start_index=0):
-    """Rotate each sample by exp(-j*phase_acc); phase_acc = (n+start_index)*step (u32 wrap)."""
+def correct_frame(xr, xi, m_start, frac_phase):
+    """Policy (A): correct the WHOLE frame from its start. Samples n < m_start pass through
+    un-rotated (delay-buffer prefix / pre-lock); samples n >= m_start are rotated by
+    exp(-j*phase_acc) with phase_acc = (n - m_start)*step (u32 wrap) — one phase origin per
+    frame (needed for ISAC RD coherence). Output saturates to S16 (not wrap)."""
     xr = np.asarray(xr, dtype=np.int64); xi = np.asarray(xi, dtype=np.int64)
     step = step_word_of(frac_phase) & 0xFFFFFFFF
     N = xr.size
-    yr = np.empty(N, dtype=np.int64); yi = np.empty(N, dtype=np.int64)
-    for n in range(N):
-        acc = ((n + start_index) * step) & 0xFFFFFFFF
+    yr = xr.copy(); yi = xi.copy()                     # pass-through prefix (n < m_start)
+    for n in range(max(0, m_start), N):
+        acc = ((n - m_start) * step) & 0xFFFFFFFF
         idx = acc >> 24
         c = COS_ROM[idx]; s = SIN_ROM[idx]
         I = int(xr[n]); Q = int(xi[n])
-        yr[n] = _wrap16(_asr(I * c + Q * s, 15))      # (I*cos + Q*sin) >>> 15
-        yi[n] = _wrap16(_asr(Q * c - I * s, 15))      # (Q*cos - I*sin) >>> 15
+        yr[n] = _sat16(_asr(I * c + Q * s, 15))        # (I*cos + Q*sin) >>> 15, saturate
+        yi[n] = _sat16(_asr(Q * c - I * s, 15))        # (Q*cos - I*sin) >>> 15, saturate
     return yr, yi
 
 
 # ---------------------------------------------------------------------------
 # convenience: full estimate+correct+residual on a vector
 # ---------------------------------------------------------------------------
-def estimate_and_correct(xr, xi, m_start, M, start_index=0):
+def estimate_and_correct(xr, xi, m_start, M):
     frac_phase, eps_hat, Ri, Rq = estimate_frac_phase(xr, xi, m_start, M)
-    yr, yi = nco_rotate_int(xr, xi, frac_phase, start_index=start_index)
+    yr, yi = correct_frame(xr, xi, m_start, frac_phase)       # policy (A): origin = m_start
     # residual: re-estimate CFO on the corrected signal (frequency, reference-independent)
     rfp, reps, _, _ = estimate_frac_phase(yr, yi, m_start, M)
     return dict(frac_phase=int(frac_phase), eps_hat=float(eps_hat), Ri=Ri, Rq=Rq,
@@ -186,3 +197,30 @@ if __name__ == "__main__":
         err = r["eps_hat"] - eps
         print(f"  eps={eps:+.3f} -> frac_phase={r['frac_phase']:+6d} eps_hat={r['eps_hat']:+.5f} "
               f"err={err:+.2e} residual_eps={r['residual_eps']:+.2e}")
+
+    # edge #2: product component (-32768)^2 = +2^30 needs S32 (not S31). Build a signal whose
+    # CP window is all (-32768+j(-32768)) so every product component hits the +2^30 corner.
+    print("\n== edge: (-32768)^2 product corner (component is S32, not S31) ==")
+    N = 6 * SYM_LEN
+    xr = np.full(N, 0, np.int64); xi = np.full(N, 0, np.int64)
+    for j in range(4):
+        b = (2 + j) * SYM_LEN
+        xr[b:b + CP_LEN] = -32768; xi[b:b + CP_LEN] = -32768
+        xr[b + NSC:b + NSC + CP_LEN] = -32768; xi[b + NSC:b + NSC + CP_LEN] = -32768
+    Ri, Rq = cp_autocorr_int(xr, xi, 0, 4)
+    comp = 32768 * 32768
+    exp_Ri = 4 * CP_LEN * (comp + comp)              # Re = ar*br + ai*bi, both +2^30
+    print(f"  Ri={Ri} (expect {exp_Ri}={'2^'+str(exp_Ri.bit_length()-1) if (exp_Ri&(exp_Ri-1))==0 else exp_Ri}) "
+          f"Rq={Rq}  component +2^30={comp} needs {comp.bit_length()} bits (S32)")
+    assert Ri == exp_Ri and Rq == 0, "edge (-32768)^2 mismatch"
+    print(f"  ACC_W(M=4)={acc_w_for(4)} holds need={max(abs(Ri),abs(Rq)).bit_length()+1} bits  OK")
+
+    # edge #1: full-scale rotator saturation (component -> 46340 > S16, must clamp not wrap)
+    print("\n== edge: full-scale rotator saturation ==")
+    xr = np.array([-32768], np.int64); xi = np.array([-32768], np.int64)
+    # force NCO phase index 32 (45 deg): step so sample 1 lands there — just check the op directly
+    c = COS_ROM[32]; s = SIN_ROM[32]
+    raw = _asr(int(-32768) * c + int(-32768) * s, 15)
+    print(f"  I=Q=-32768, 45deg: raw (I*cos+Q*sin)>>15 = {raw}  -> wrap={_wrap16(raw)} sat={_sat16(raw)}")
+    assert _sat16(raw) == -32768 and abs(raw) > 32768, "saturation edge"
+    print("  saturation clamps to -32768 (wrap would give a wrong-sign garbage value)")

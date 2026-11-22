@@ -26,7 +26,7 @@ Source of truth read from `rtl_src/*.v` + `RTL_SYNC_PHASE5/ref/receiver.c` +
 | **CORDIC atan2** | `cordic_atan2.v` | vectoring CORDIC, `INPUT_WIDTH=32`, `PHASE_WIDTH=16` Q1.15 (`0x7FFF=+π`), `LATENCY=15`, `N_ITER=14`, `CORDIC_W=INPUT_WIDTH+2`; atan LUT Q1.15; **<1 LSB err** | ✔ copy verbatim (INPUT_WIDTH=32) |
 | **phase → NCO step** | `frac_cfo_frame_corrector_top.v:225` | `step_word = {{8{frac_phase[15]}},frac_phase,8'h00}` = `frac_phase<<8` (sign-ext, 32-bit); `=frac_phase·2^8` for NSC=256; generally `<<(16−log2 NSC)` | ✔ copy; **sign handled by the forward convention** (no negation) |
 | **NCO phase gen** | `nco_phase_gen.v` | 32-bit accumulator (`2^32=2π`), `+=step` per sample, ROM index `acc[31:24]`, 256-entry Q1.15 sin/cos ROM | ✔ copy verbatim (ROM table reused) |
-| **rotator** | `complex_rotator.v` → `complex_mult_iq.v` (`CONJ_B=1`, `SHIFT=15`) | `I_out=(I·cos+Q·sin)>>>15`, `Q_out=(Q·cos−I·sin)>>>15`; **arith `>>>15` (floor, truncate), 16-bit wrap, NO saturation** → `exp(−jθ)` | ✔ copy verbatim |
+| **rotator** | `complex_rotator.v` → `complex_mult_iq.v` (`CONJ_B=1`, `SHIFT=15`) | `I_out=(I·cos+Q·sin)>>>15`, `Q_out=(Q·cos−I·sin)>>>15`; arith `>>>15` (floor); MEYR **wraps** 16-bit, no sat | △ **copy arith, SATURATE instead of wrap** (new file; see §2/§3) |
 | **frac_cfo_estimator FSM** | `frac_cfo_estimator.v` | reads autocorr @ peak_lag, runs CORDIC, L+2 latency | △ trigger from our `m_start`/`lock` (not a RAM peak scan); drop `peak_lag` RAM addressing |
 | **timing/peak RAM scan** | `timing_frac_cfo_top.v` STREAM_OFFSET logic | blind Schmidl-Cox peak search | ✘ **not reused** — timing comes from `corr_top_tern` |
 
@@ -66,8 +66,22 @@ CORDIC output `frac_phase` is Q1.15 with `0x7FFF = +π`, i.e. `frac_phase = roun
 ε (subcarrier spacings) = angle/(2π) = frac_phase / 2^16        (frac_phase ∈ [−2^15, 2^15))
 ```
 **Resolution** = 1 LSB of `frac_phase` = `2π/2^16` rad = `1/2^16 = 1.526×10⁻⁵` subcarrier
-spacings (≈1.19 Hz). CORDIC adds <1 LSB of Q1.15 error (N_ITER=14; MEYR golden tolerance 64 LSB
-of the raw word, i.e. ≤ `64/2^16 ≈ 9.8×10⁻⁴` subcarrier spacings worst-case, far better typically).
+spacings (≈1.19 Hz).
+
+**"LSB" unit — reconciling gate (f) 54 LSB vs gate (a) ~1 LSB (NOT a contradiction).** Both are
+the *same* unit: 1 LSB of the Q1.15 `frac_phase` word = `1/2^16 = 1.526×10⁻⁵` subcarrier spacings.
+They differ only by **input conditioning**, because the CORDIC error grows for small-magnitude
+inputs (few significant bits survive the integer micro-rotations):
+- **Gate (f)** compares our integer CORDIC to the *exact* float `atan2` over MEYR's 30-case
+  **stress set**. The 54-LSB worst case is `(pi,pq)=(−95,130)`, magnitude `|r|≈161` — a
+  deliberately tiny input. `54 LSB = 8.24×10⁻⁴` subcarrier. MEYR's own tolerance is 64 LSB.
+- **Gate (a)** feeds *real OFDM autocorrelation* phasors: after the top-32 slice, `|R|≈5.7×10⁴`
+  (≈16 significant bits) — ~350× larger, so the CORDIC error is **1 LSB** (`1.5×10⁻⁵`), matching
+  the observed `|ε̂−ε| ≈ 1.8×10⁻⁵`.
+So gate (a)'s accuracy is the operating-point number; gate (f)'s 54 LSB is the adversarial
+small-signal bound. The autocorr slice is designed to keep `|R|` large (≫ the small-signal
+regime), so the estimator runs in the 1-LSB region. (If `|R|` were ever tiny, more CORDIC
+iterations or a wider slice would be needed — not the case here.)
 
 ### 1.3 Multi-symbol averaging (ZedBoard enhancement over MEYR)
 MEYR integrates a single CP window (M=1). We **sum the complex `r_j` over `M` consecutive data
@@ -106,9 +120,16 @@ step_word[31:0] = { {8{frac_phase[15]}}, frac_phase, 8'h00 }     // = frac_phase
                                                                  // general: << (16 − log2 NSC)
 phase_acc[31:0] += step_word      (per accepted sample; 2^32 = 2π; ROM index = phase_acc[31:24])
 (cos,sin) = ROM[phase_acc[31:24]]                                // 256-entry Q1.15, 0x7FFF=+1.0
-I_out = (I_in·cos + Q_in·sin) >>> 15     // arith shift, floor, 16-bit wrap, NO saturation
-Q_out = (Q_in·cos − I_in·sin) >>> 15     // = (I_in + jQ_in)·exp(−j·phase_acc)
+I_out = sat16( (I_in·cos + Q_in·sin) >>> 15 )   // arith shift, floor, then SATURATE to S16
+Q_out = sat16( (Q_in·cos − I_in·sin) >>> 15 )   // = (I_in + jQ_in)·exp(−j·phase_acc)
 ```
+**Divergence from MEYR (intentional):** `complex_mult_iq.v` *wraps* the 16-bit output. We
+**saturate** to `[−32768, 32767]` instead. The rotator preserves magnitude, so a full-scale
+S16 input at 45° to the NCO phase produces a component up to `round(32768·√2) = 46340` (verified)
+— 13573 beyond S16. Wrapping flips the sign (e.g. `−46340 → +19196`, catastrophic); saturation
+clamps. No effect for input ≲ −3 dBFS (our real capture is −12 dBFS → never overflows);
+identical to wrap when no overflow. Implemented in a **new copy** `cfo_rotator.v` /
+`complex_mult_iq_sat.v` (rtl_src/ untouched).
 θ[n] accumulates `2πεn/NSC` (derivation: `n·step/2^32·2π = n·(ε·2^16·2^8)/2^32·2π = 2πεn/NSC`),
 so `exp(−jθ[n])` cancels the injected `exp(+j2πεn/NSC)`. **No per-symbol reload** — a single
 `step_word`/`phase_reset` at frame start, then free-run per sample.
@@ -132,9 +153,9 @@ peak/median degrades with uncorrected CFO — §4).
 
 | stage | expression | format | width grows by |
 |---|---|---|---|
-| input sample | `x` (I,Q) | S16 | — |
-| product component | `xr·xr` etc. | S31 (|·|≤2³⁰) | — |
-| conj product `p_i,p_q` | `xr·xr+xi·xi`, `xr·xi−xi·xr` | **S33** (two S31 added, ≤2³¹) | +1 |
+| input sample | `x` (I,Q) | S16 ∈[−32768,32767] | — |
+| product component | `xr·xr` etc. | **S32** — the corner `(−32768)²=+2³⁰` needs 32-bit signed (S31 max is 2³⁰−1), so **not S31** | — |
+| conj product `p_i,p_q` | `xr·xr+xi·xi`, `xr·xi−xi·xr` | **S33** (two S32 components, |·|≤2³¹) | +1 |
 | CP-window + M-symbol acc `R` | `Σ_{CP_LEN·M} p` | **S(33+⌈log₂(CP_LEN·M)⌉)** | +⌈log₂(CP_LEN·M)⌉ |
 | → `ACC_W` | `33 + ⌈log₂(CP_LEN·M)⌉ + GUARD(1)` | M=1→39, **M=4→41**, M=8→42, M=16→43 | — |
 | CORDIC input | `R[ACC_W−1 −: 32]` (top 32, arith slice = truncate) | S32 (angle-preserving) | −(ACC_W−32) |
@@ -145,7 +166,7 @@ peak/median degrades with uncorrected CFO — §4).
 | sin/cos | ROM[acc[31:24]] | S16 Q1.15 (`0x7FFF=+1`) | — |
 | rotator product | `I·cos` etc. | S32 | — |
 | rotator sum | `I·cos+Q·sin` | S33 | +1 |
-| rotator out | `sum >>> 15` → low 16 | **S16** (wrap, no sat) | −15, trunc |
+| rotator out | `sum >>> 15` → **saturate** to S16 | **S16** (saturate [−32768,32767]) | −15, trunc, clamp |
 
 `ACC_W` chosen so the accumulator never overflows for full-scale S16 input over `CP_LEN·M`
 terms (golden asserts `need_bits ≤ ACC_W`). Default build **M=4 → ACC_W=41** (int64 golden).
@@ -156,11 +177,24 @@ terms (golden asserts `need_bits ≤ ACC_W`). Default build **M=4 → ACC_W=41**
 
 - **Trigger / validity.** Estimation starts when `corr_top_tern` raises `lock` with a valid
   `m_start`. The estimate is valid once `M` data-symbol CPs after `m_start` have streamed in:
-  first `frac_phase_valid` at sample `m_start + (2+M)·SYM_LEN + CORDIC_LATENCY(17)`. Before that,
-  `frac_phase_valid=0` and the corrector passes samples through **un-rotated** (step_word=0) or
-  holds them — the RTL turn fixes one policy; spec default: **pass-through until first valid
-  estimate, then apply from the next frame**. The estimate applies from the frame AFTER the one
-  it was measured on (one-frame latency) — do NOT retro-correct the measurement frame.
+  first `frac_phase_valid` at sample `m_start + (2+M)·SYM_LEN + CORDIC_LATENCY(17)`.
+
+- **Correction timing — policy (A): delay buffer, correct the WHOLE frame from its start.**
+  The input stream is delayed through a FIFO while the estimate is computed; once `frac_phase`
+  is ready, the NCO is `phase_reset` and run from the **buffered frame-start sample** (`m_start`),
+  so **every sample of the frame is rotated against one phase origin** `θ[n]=2πε(n−m_start)/NSC`.
+  - **Options rejected.** (B) *correct only post-estimate samples*: the preamble + first `M`
+    symbols exit un-rotated while the rest are rotated → **two phase references inside one frame**.
+    (C) *apply to the next frame*: uniform per-frame but assumes CFO is stationary frame-to-frame
+    and adds a full frame of latency.
+  - **Why (A) for ISAC RD.** Range-Doppler needs the entire frame coherent under a single CFO
+    phase origin; a mid-frame reference discontinuity (B) corrupts the slow-time/Doppler phase,
+    and (C)'s stationarity assumption fails under drift. (A) gives one clean origin per frame.
+  - **Cost.** Delay = estimation latency `D_est = (2+M)·SYM_LEN + CORDIC_LAT + pipe`
+    ≈ `6·288 + 17 + ~20 ≈ 1765` samples. FIFO depth rounded to **2048 × 32-bit** = 1 BRAM36
+    (or 2 BRAM18) of 140 — negligible. Output lags input by `D_est`; `m_start`/`lock`/`ε` status
+    is emitted alongside the corrected AXIS. Within a frame the NCO never reloads (one
+    `phase_reset`+`load_step` at frame start, then free-run).
 - **Reset.** All valid/tag/pipeline registers reset to 0 (CORDIC x/y/z/v pipes, NCO phase_acc
   and sin/cos pipes, rotator stage regs, estimator FSM). `phase_acc` clears on `phase_reset`.
 - **tvalid during reset.** Samples presented while `aresetn=0` are ignored (accumulators held in
@@ -195,8 +229,11 @@ Timing detection (`corr_top_tern`) uses **0 DSP**, so all **220 DSP48E1** are fr
 | CP autocorr complex_mult | **4** | S16×S16 ×4 (naive complex); 1 instance, L=1 |
 | CORDIC atan2 | **0** | shift-add only |
 | NCO phase gen | **0** | ROM + accumulator |
-| rotator (complex_mult_iq) | **4** | S16×S16 ×4 |
-| **total** | **≈ 8** | ~3.6 % of 220 — trivial; room for M-wide or L>1 later |
+| rotator (complex_mult_iq_sat) | **4** | S16×S16 ×4 (saturating) |
+| **total DSP** | **≈ 8** | ~3.6 % of 220 — trivial; room for M-wide or L>1 later |
+
+BRAM: the policy-(A) delay FIFO = **2048 × 32-bit = 1 BRAM36** (of 140); the NCO sin/cos ROM and
+sample shift absorb into LUTRAM. So ≈ **1 BRAM36, ~8 DSP** total for the whole CFO block.
 
 ---
 

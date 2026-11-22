@@ -60,23 +60,29 @@ def expected_std_eps(snr_db):
 def main():
     os.makedirs(VDIR, exist_ok=True)
     taps_t = gen_taps.get_taps(ternary=True)          # timing = corr_top_tern (ternary)
-    xr0, xi0 = corr_golden.load_framed_int()
-    base = (np.tile(xr0, 2) + 1j * np.tile(xi0, 2)).astype(np.complex128)
-    base *= TARGET_RMS / np.sqrt(np.mean(np.abs(base) ** 2))
+    xr0, xi0 = corr_golden.load_framed_int()          # ONE period (P samples)
+    one = (xr0 + 1j * xi0).astype(np.complex128)
+    one *= TARGET_RMS / np.sqrt(np.mean(np.abs(one) ** 2))
+    P = one.size
 
     entries = []
     print(f"== gen_cfo_vectors (M={M_SYM}, ACC_W={cfo_golden.acc_w_for(M_SYM)}, "
-          f"slice>>{cfo_golden.acc_w_for(M_SYM)-32}) ==")
+          f"slice>>{cfo_golden.acc_w_for(M_SYM)-32}; per-period build then tile x2 so periods "
+          f"are bit-identical -> golden(period0)==RTL(period1)) ==")
     for name, eps, D, snr, seed in VECS:
-        sig = np.roll(base, D)
+        # build ONE period (roll D, inject CFO over n=0..P-1, add noise), THEN tile x2 so the
+        # frame in period 0 and period 1 are bit-identical. corr_top_tern locks at the period
+        # boundary, so the CFO block processes period 1 -> this makes it match the golden.
+        p1 = np.roll(one, D)
         cfo_hz = eps * FS / NSC
-        sig = apply_cfo(sig, cfo_hz, FS)              # exp(j 2pi eps n / NSC)
+        p1 = apply_cfo(p1, cfo_hz, FS)                # exp(j 2pi eps n / NSC), n=0..P-1
         if snr is not None:
             rng = np.random.default_rng(seed)
-            sp = np.mean(np.abs(sig) ** 2)
+            sp = np.mean(np.abs(p1) ** 2)
             npow = sp / (10 ** (snr / 10))
-            sig = sig + np.sqrt(npow / 2) * (rng.standard_normal(sig.size)
-                                             + 1j * rng.standard_normal(sig.size))
+            p1 = p1 + np.sqrt(npow / 2) * (rng.standard_normal(p1.size)
+                                           + 1j * rng.standard_normal(p1.size))
+        sig = np.tile(p1, 2)                          # 2 bit-identical periods
         xr = np.clip(np.round(sig.real), -32768, 32767).astype(np.int64)
         xi = np.clip(np.round(sig.imag), -32768, 32767).astype(np.int64)
 

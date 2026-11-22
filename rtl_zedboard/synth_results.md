@@ -761,3 +761,41 @@ and `TAP_OFFSET < P` for the single mod-P wrap) is checked at **elaboration** (`
 Generality is Verilator-verified by a direct-detector sweep (`tb/tb_pdl2.cpp` +
 `tb/pdl2_sweep.py`) against the chained oracle for **even P (20, 100 → b0) and odd P
 (21, 101 → b1)**, spike at `0 / interior / P−2 / P−1` — **all bit-exact** (20/20 cases).
+
+---
+
+## 12. Fractional CFO estimation + correction RTL (`sync_top_l1`) — functional sign-off
+
+The L=1 sync chain's CFO block, built from `microarch_cfo.md` and verified bit-exact to
+`cfo_golden.py` (integer golden) on Verilator. **Functional only** (DGX, Verilator);
+LUT/FF/DSP/BRAM and fmax pending laptop Vivado OOC P&R (two-machine flow).
+
+**Modules** (new, under `rtl_zedboard/`; ZCU216 `rtl_src/` + ISAC untouched):
+`cfo_cp_autocorr.v` (m_start-triggered, M=4-symbol coherent CP autocorrelation),
+`cfo_estimator.v` (top-32 slice → **reused** `rtl_src/cordic_atan2.v` → `frac_phase`,
+`step_word=frac_phase<<8`), `cfo_corrector.v` (policy-A delay FIFO + NCO ROM `nco_cos/sin.mem`
+[emitted bit-for-bit from `rtl_src/nco_phase_gen.v`] + **saturating** rotator,
+`complex_mult_iq_sat.v`), `sync_top_l1.v` (= `corr_top_tern` timing + scheduler + estimator +
+corrector; AXIS in → corrected AXIS + `{m_start, lock, frac_phase/ε, est_valid}`).
+
+**Scheduler / timing note:** `corr_top_tern`'s peak detector commits at the period boundary,
+so `sync_top_l1` applies `m_start` to the frame in the *next* period (`fstart = m_start + P`).
+The policy-A FIFO (DEPTH=2048 ≥ estimation latency ~1765) then corrects that whole frame from
+its start under one phase origin. Test vectors are per-period-tiled (bit-identical periods) so
+the golden (period 0) and the RTL (period 1) match bit-for-bit.
+
+**Verilator gates (`rtl_cfo_gates.py`, output-ports only, FULL length) — ALL PASS:**
+
+| gate | result |
+|---|---|
+| (1) CFO vectors ×11 (ε 0/±0.05/±0.2/±0.45, (ε,D) combos, AWGN 20/10 dB) | `frac_phase` bit-exact, m_start=D, lock=1, **corrected samples bit-exact** to `cfo_golden.correct_frame`, 1 samp/clk |
+| (2) existing correlator vectors ×8 (CFO≈0) + **real capture** | m_start=D / 44097, lock=1, ε≈0 (real −0.00157), corrected samples bit-exact |
+| (3) forced full-scale saturation | rotator clamps: out[32] raw −46340 → **−32768** (wrap would be 19196); 1087 rail samples; bit-exact to saturating golden — **no wrap** |
+| (4) random-init ×6 seeds (`--x-initial unique +rand+reset+2`) | identical m_start / frac_phase / output-sha every seed |
+| (5) mid-stream reset → re-lock + re-estimate | after reset@10000: lock=1, re-estimates same ε (−0.00157); m_start shifts with the restarted counter phase (expected) |
+| throughput / backpressure | 1 sample/clock, `tready` steady (`trdy_low=0`); correction path never back-pressures |
+
+**ε accuracy** (gate 1): noiseless `|ε̂−ε| ≤ 1.8×10⁻⁵` (≈1 Q1.15 LSB); AWGN within 3σ
+(snr20 ≈1.7×10⁻³, snr10 ≈2.1×10⁻³). **Timing CFO-robustness** (finding): `corr_top_tern`
+holds m_start=D across the full tested ε∈[−0.45,+0.45]. **DSP estimate** ≈8 (4 autocorr + 4
+rotator; CORDIC/NCO 0) + **1 BRAM36** (delay FIFO) — to be confirmed by laptop P&R.
