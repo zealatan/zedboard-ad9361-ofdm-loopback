@@ -71,3 +71,6 @@ rtl_zedboard/ssr_err.txt
 rtl_zedboard/tb/*_ssr.bin
 rtl_zedboard/tb/tern_in.hex
 rtl_zedboard/tb/tern_gold.hex
+rtl_zedboard/tb/sync_in.hex
+rtl_zedboard/tb/sync_ep20.hex
+rtl_zedboard/tb/sync_d5003.hex

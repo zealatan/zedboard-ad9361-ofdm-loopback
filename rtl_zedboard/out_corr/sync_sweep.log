@@ -1,0 +1,16 @@
+########## sync_top_l1 period=10.0ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 168 warnings.
+route_design completed successfully
+# puts "ZZZ_SYNC tag=$TAG period=$PERIOD post_route_wns_ns=$wns"
+ZZZ_SYNC tag=p10.0 period=10.0 post_route_wns_ns=-3.947
+########## sync_top_l1 period=8.130ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 168 warnings.
+route_design completed successfully
+# puts "ZZZ_SYNC tag=$TAG period=$PERIOD post_route_wns_ns=$wns"
+ZZZ_SYNC tag=p8.130 period=8.130 post_route_wns_ns=-5.999
+########## sync_top_l1 period=6.667ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 168 warnings.
+route_design completed successfully
+# puts "ZZZ_SYNC tag=$TAG period=$PERIOD post_route_wns_ns=$wns"
+ZZZ_SYNC tag=p6.667 period=6.667 post_route_wns_ns=-7.536
+=== SYNC SWEEP DONE ===

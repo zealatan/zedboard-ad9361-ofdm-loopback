@@ -1,0 +1,38 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
+| Date         : Mon Nov 23 00:37:24 2026
+| Host         : LAPTOP-7G1FKVMC running 64-bit Ubuntu 20.04.6 LTS
+| Command      : report_utilization -hierarchical -hierarchical_depth 3 -file /home/zealatan/zed-isac/rtl_zedboard/out_corr/util_sync_hier_p10.0.rpt
+| Design       : sync_top_l1
+| Device       : xc7z020clg484-1
+| Speed File   : -1
+| Design State : Routed
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-----------------+--------------------+------------+------------+---------+------+-------+--------+--------+------------+
+|     Instance    |       Module       | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | DSP Blocks |
++-----------------+--------------------+------------+------------+---------+------+-------+--------+--------+------------+
+| sync_top_l1     |              (top) |       7840 |       6404 |    1024 |  412 | 11907 |      0 |      2 |          8 |
+|   (sync_top_l1) |              (top) |          0 |          0 |       0 |    0 |    37 |      0 |      2 |          0 |
+|   u_corr        |      corr_top_tern |       5020 |       4801 |       0 |  219 | 10089 |      0 |      0 |          0 |
+|     PD1.u_pd    |      peak_detector |        130 |        130 |       0 |    0 |   102 |      0 |      0 |          0 |
+|     u_corr      | preamble_corr_tern |       4890 |       4671 |       0 |  219 |  9987 |      0 |      0 |          0 |
+|   u_corr_rot    |      cfo_corrector |       1265 |        241 |    1024 |    0 |   115 |      0 |      0 |          4 |
+|   u_est         |      cfo_estimator |       1556 |       1363 |       0 |  193 |  1666 |      0 |      0 |          4 |
+|     (u_est)     |      cfo_estimator |          0 |          0 |       0 |    0 |    82 |      0 |      0 |          0 |
+|     u_ac        |    cfo_cp_autocorr |        443 |        251 |       0 |  192 |   465 |      0 |      0 |          4 |
+|     u_cordic    |       cordic_atan2 |       1113 |       1112 |       0 |    1 |  1119 |      0 |      0 |          0 |
++-----------------+--------------------+------------+------------+---------+------+-------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

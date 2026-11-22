@@ -767,8 +767,8 @@ Generality is Verilator-verified by a direct-detector sweep (`tb/tb_pdl2.cpp` +
 ## 12. Fractional CFO estimation + correction RTL (`sync_top_l1`) — functional sign-off
 
 The L=1 sync chain's CFO block, built from `microarch_cfo.md` and verified bit-exact to
-`cfo_golden.py` (integer golden) on Verilator. **Functional only** (DGX, Verilator);
-LUT/FF/DSP/BRAM and fmax pending laptop Vivado OOC P&R (two-machine flow).
+`cfo_golden.py` (integer golden) on Verilator. Functional sign-off below; **area/timing
+measured** (laptop Vivado OOC P&R) in **§12.1**.
 
 **Modules** (new, under `rtl_zedboard/`; ZCU216 `rtl_src/` + ISAC untouched):
 `cfo_cp_autocorr.v` (m_start-triggered, M=4-symbol coherent CP autocorrelation),
@@ -797,5 +797,58 @@ the golden (period 0) and the RTL (period 1) match bit-for-bit.
 
 **ε accuracy** (gate 1): noiseless `|ε̂−ε| ≤ 1.8×10⁻⁵` (≈1 Q1.15 LSB); AWGN within 3σ
 (snr20 ≈1.7×10⁻³, snr10 ≈2.1×10⁻³). **Timing CFO-robustness** (finding): `corr_top_tern`
-holds m_start=D across the full tested ε∈[−0.45,+0.45]. **DSP estimate** ≈8 (4 autocorr + 4
-rotator; CORDIC/NCO 0) + **1 BRAM36** (delay FIFO) — to be confirmed by laptop P&R.
+holds m_start=D across the full tested ε∈[−0.45,+0.45].
+
+### 12.1 Area/timing — **measured** (laptop OOC synth + P&R, Vivado 2024.2, xc7z020clg484-1)
+
+OOC `synth_design` + `opt/place/route_design`, top `sync_top_l1`.
+
+**Per-block utilization @100 MHz target** (hierarchical report):
+
+| block | module | LUT (logic) | FF | DSP | BRAM | dist-RAM |
+|---|---|---:|---:|---:|---:|---:|
+| `u_corr` | `corr_top_tern` (L=1, timing) | 4801 | 10089 | **0** | 0 | 0 |
+| `u_est` | `cfo_estimator` | 1363 | 1666 | **4** | 0 | 0 |
+| ↳ `u_ac` | `cfo_cp_autocorr` | 251 | 465 | 4 | 0 | 0 |
+| ↳ `u_cordic` | `cordic_atan2` | 1112 | 1119 | **0** | 0 | 0 |
+| `u_corr_rot` | `cfo_corrector` | 241 | 115 | **4** | 0 | **1024 LUTRAM** |
+| (top: NCO ROM) | `nco_cos/sin.mem` | — | — | 0 | **2×RAMB18** | 0 |
+| **`sync_top_l1` total** | | **6404 (12.0 %)** | **11907 (11.2 %)** | **8 (3.6 %)** | **2×RAMB18 (0.7 %)** | 1024 |
+
+**Answers to the specific questions:**
+- **DSP = 8**, matching the ≈8 estimate: 4 (`cfo_cp_autocorr` complex autocorr) + 4
+  (`cfo_corrector` saturating rotator). **CORDIC = 0 DSP** (shift-add), and the **timing
+  detector (`corr_top_tern` + peak) is still 0 DSP** — confirmed.
+- **BRAM / distributed-RAM inference (estimate was backwards):** the **delay FIFO
+  (DEPTH=2048×32) → distributed RAM (1024 LUTRAM)**, *not* BRAM; the **NCO cos/sin ROMs
+  (2×256×16) → 2×RAMB18 (BRAM)**. The pre-P&R note had guessed "1 BRAM36 = the FIFO" —
+  wrong both ways: the FIFO is LUTRAM and the BRAM is the NCO ROM.
+
+**Timing — 100 MHz NOT met:**
+
+| target | 100 MHz | 123 MHz | 150 MHz |
+|---|---:|---:|---:|
+| post-route WNS | **−3.947 ns ❌** | −5.999 ❌ | −7.536 ❌ |
+
+**fmax ≈ 72 MHz** (1000/13.9 ns). Per instruction, **no RTL change attempted** — critical
+path only:
+
+> **Critical path (13.894 ns, 12 levels, in `cfo_corrector`):**
+> `u_corr_rot/waddr_reg → [delay-FIFO distributed-RAM read: RAMS64E + MUXF7/MUXF8 output
+> mux, waddr fanout 1047] → [saturating rotator: DSP48E1 × 2] → m_axis_tdata_reg`.
+> The correction datapath does the **distributed-RAM FIFO read *and* the complex rotate +
+> saturate in one cycle**, unpipelined; the wide distributed-RAM output mux (big MUXF7/F8
+> tree, high-fanout write address) plus the 2-DSP rotator is the limiter. (Not the
+> correlator, not the CORDIC.) A register between the FIFO read and the rotator — and/or
+> mapping the FIFO to BRAM — would be the fix; left for a future revision.
+
+**Note:** 72 MHz still clears the **30.72 MSPS** ZedBoard line rate (1 sample/clock → 72 MSPS
+> 30.72) with >2× margin, so the chain is real-time-capable — it just misses the 100/123 MHz
+fabric-closure target. **xsim cross-check (output-ports only) vs Verilator §12:** ε=+0.2
+noiseless (`cfo_ep20_D0`) → m_start=0, lock=1, `frac_phase=13107` (ε̂=0.199997); `clean_D5003`
+→ m_start=5003, lock=1, `frac_phase=1` (ε̂≈1.5×10⁻⁵) — both identical to the Verilator/golden
+values.
+
+**vs `corr_top_tern` L=1 alone** (§11.4: 9.0 % LUT / 9.4 % FF, 0 DSP, 123 MHz +0.134): the CFO
+chain adds ≈ +1.6 k LUT, +1.9 k FF, +8 DSP, +2 RAMB18, and drops fmax 125 → 72 MHz — the new
+bottleneck is entirely the `cfo_corrector` FIFO-read→rotate path, not the timing core.

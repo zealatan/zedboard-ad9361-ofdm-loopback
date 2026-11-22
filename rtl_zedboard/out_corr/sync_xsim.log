@@ -1,0 +1,50 @@
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/zealatan/zed-isac/rtl_zedboard/preamble_corr_tern.v" into library work
+INFO: [VRFC 10-311] analyzing module preamble_corr_tern
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/zealatan/zed-isac/rtl_zedboard/peak_detector.v" into library work
+INFO: [VRFC 10-311] analyzing module peak_detector
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/zealatan/zed-isac/rtl_zedboard/peak_detect_l2.v" into library work
+INFO: [VRFC 10-311] analyzing module peak_detect_l2
+WARNING: [VRFC 10-9042] illegal elaboration system task error [/home/zealatan/zed-isac/rtl_zedboard/peak_detect_l2.v:57]
+WARNING: [VRFC 10-9042] illegal elaboration system task error [/home/zealatan/zed-isac/rtl_zedboard/peak_detect_l2.v:58]
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/zealatan/zed-isac/rtl_zedboard/corr_top_tern.v" into library work
+INFO: [VRFC 10-311] analyzing module corr_top_tern
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/zealatan/zed-isac/rtl_zedboard/cfo_cp_autocorr.v" into library work
+INFO: [VRFC 10-311] analyzing module cfo_cp_autocorr
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/zealatan/zed-isac/rtl_zedboard/rtl_src/cordic_atan2.v" into library work
+INFO: [VRFC 10-311] analyzing module cordic_atan2
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/zealatan/zed-isac/rtl_zedboard/cfo_estimator.v" into library work
+INFO: [VRFC 10-311] analyzing module cfo_estimator
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/zealatan/zed-isac/rtl_zedboard/complex_mult_iq_sat.v" into library work
+INFO: [VRFC 10-311] analyzing module complex_mult_iq_sat
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/zealatan/zed-isac/rtl_zedboard/cfo_corrector.v" into library work
+INFO: [VRFC 10-311] analyzing module cfo_corrector
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/zealatan/zed-isac/rtl_zedboard/sync_top_l1.v" into library work
+INFO: [VRFC 10-311] analyzing module sync_top_l1
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/zealatan/zed-isac/rtl_zedboard/tb/tb_sync.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_sync
+Vivado Simulator v2024.2.0
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: /home/zealatan/Xilinx/Vivado/2024.2/bin/unwrapped/lnx64.o/xelab tb_sync -s sy -timescale 1ns/1ps 
+Multi-threading is on. Using 2 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.preamble_corr_tern(L=1)
+Compiling module work.peak_detector_default
+Compiling module work.corr_top_tern(L=1)
+Compiling module work.cfo_cp_autocorr_default
+Compiling module work.cordic_atan2_default
+Compiling module work.cfo_estimator_default
+Compiling module work.cfo_corrector_default
+Compiling module work.sync_top_l1_default
+Compiling module work.tb_sync
+Built simulation snapshot sy
+### ep20 ###
+SYNC m_start=0 lock=1 frac_phase=13107 est_valid=1  eps_hat=0.199997
+### d5003 ###
+SYNC m_start=5003 lock=1 frac_phase=1 est_valid=1  eps_hat=0.000015
+=== xsim done ===
