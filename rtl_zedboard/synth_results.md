@@ -577,3 +577,83 @@ AWGN + 6 random seeds) surfaced **no** new discrepancy. (Unlike the L=1 `corr_to
 case in §8 STEP 3, where Verilator *inverted* an xsim finding, the SSR core is clean in
 both simulators — its valid/warm/emit registers are all reset, confirmed by random-init
 invariance.) Throughput (2.0 samples/clock) is as §10; not re-measured here. RTL unchanged.
+
+---
+
+## 11. Ternary (config C) correlator — `L`-parameterized L=1 / L=2, 0 DSP
+
+Config C from `ssr_design.md` ("xc7z020용 구성") built as RTL: a single `L`-parameterized
+correlator whose coefficients are ternary {−1, 0, +1}, so every tap product is a **sign-select**
+(`+x / 0 / −x`) summed in a registered adder tree — **no multipliers, 0 DSP**. `L=1` and `L=2`
+are the same module (`preamble_corr_tern.v`); only the lock detector differs.
+
+Modules: `preamble_corr_tern.v` (datapath), `peak_detect_l2.v` (L=2 lock path),
+`corr_top_tern.v` (`L=1`→scalar `peak_detector` IDX_START=0; `L=2`→`peak_detect_l2`).
+Taps: `gen_taps.py --ternary` → `taps_tern.vh` (compile-time packed localparams
+`TERN_RE`/`TERN_IM`, 2-bit codes 01/00/11). Golden: `corr_golden.py` (ternary path,
+`mag_shift=0`) via `gen_tern_golden.py` → `manifest_tern.json` + `tb/tern_*.bin`.
+
+### 11.1 Fixed-point / ACC_W derivation (ternary vs 16-bit)
+
+| term | 16-bit taps (`preamble_corr`) | ternary (`preamble_corr_tern`) |
+|---|---|---|
+| sample `x` | S16 | S16 |
+| tap | S16 (Q15) | ternary {−1,0,+1}, 2-bit code |
+| per-tap product | S16×S16 = **S31** | sign-select = ±x = **S17** (`[WD:0]`) |
+| `ACC_W` formula | `2·WD + clog2(LCORR) + GUARD` | **`WD + 1 + clog2(LCORR) + GUARD`** |
+| `ACC_W` (WD=16, LCORR=64, GUARD=1) | 40 | **24** |
+| `MAG_W = ACC_W+1` | 41 | **25** |
+| `MAG_SHIFT` | 16 (drop Q15·energy growth) | **0** (magnitude ≈ 2²², keep all bits) |
+| `MET_W = MAG_W − MAG_SHIFT` | 25 | **25** |
+| magnitude | α-max-β-min (`max + 3/8·min`) | same |
+
+`nnz = 69/128` nonzero coeffs (deadzone `thr = round(0.33·max) = 10813`); the 59 zero taps
+are compile-time constants, so synthesis constant-propagates and **prunes them from the tree**.
+
+### 11.2 Verilator gates (output-ports only, FULL length) — `L=1` and `L=2`
+
+Bit-exact target = ternary golden (`tb/tern_*.bin`); `m_start`/`lock` vs `manifest_tern.json`.
+TB `tb/tb_tern.cpp`, top `corr_top_tern` built at `-GL=1` and `-GL=2`.
+
+| gate | L=1 | L=2 |
+|---|---|---|
+| N=70 interleaved == golden (incl. metric[0]) | **7/7 bit-exact** | **7/7 bit-exact** |
+| real `framed_empty` FULL 294 912 → 294 849 metrics | **bit-exact**, m_start **44097**, lock 1 | **bit-exact**, m_start **44097**, lock 1 |
+| all 8 `vectors/` FULL (incl. AWGN 20/10/0 dB) | **bit-exact each**, m_start == D (0/137/1000/5003/37000; AWGN→5003), lock 1 | **same, bit-exact** |
+| metric sha256 (real) vs manifest `5129042bfc35c331…` | **match** | **match** |
+| random-init invariance (`--x-initial unique +rand+reset+2`, seeds 1/2/7/42/1234/99999) | identical sha + m_start=44097 **every seed** | identical sha + m_start=44097 **every seed** |
+| throughput, `tready` steady | **1.000 samp/clk**, tready_low=0 | **2.000 samp/clk**, tready_low=0 |
+| reset with `tvalid` high | **ignored** (see 11.3) — m_start 44097 | **ignored** — m_start 44097 |
+
+All gates **PASS**. peak/floor (per-period) from the golden: real 8.37, clean 8.99,
+AWGN 20 dB 8.96, 10 dB 8.4, 0 dB 6.46 — all ≥ THRESHOLD=4, so every vector locks.
+
+### 11.3 `L=2` lock path & the two subtle bugs found and fixed
+
+`peak_detect_l2.v` is the scalar `peak_detector` **step applied twice per clock** (lane0 then
+lane1, chained combinationally), because the SSR emits lane0 = earlier window, lane1 = later,
+and the **first beat emits only lane1** (warm-up) — so the metric index must advance **per
+valid lane**, not `+2`/beat. Two bugs surfaced in Verilator before it passed:
+
+1. **`+2`/beat index** (first attempt): assumed both lanes valid every beat → `m_start` = 44098
+   (off by one). Fixed by per-valid-lane `kcnt` increment (the chained-scalar formulation).
+2. **Floor runaway**: the leaky-floor `floor + (fd >>> K_FLOOR)` was folded into an *unsigned*
+   ternary (`v ? expr : floor`); because `floor` is unsigned the whole expression became
+   unsigned context, **demoting `>>>` to a logical shift** — when `mm < floor` the negative
+   `fd` shifted to a huge positive and `floor` blew up to ~2²⁵, so `valid_peak` never fired
+   (lock stuck 0). Fixed by computing the floor in a **fully-signed wire** (`fn`) and
+   truncating / v-gating separately, exactly like the scalar `peak_detector`. (Metric datapath
+   was bit-exact throughout — this was purely in the detector.)
+
+**Reset-with-`tvalid`-high convention:** samples presented while `rst_n=0` are **ignored**
+(the reset branch clears `scnt`/shift-reg/`beat_v` unconditionally; `accept` only acts in the
+non-reset branch). Correlation starts fresh from the first sample after `rst_n` deasserts —
+verified bit-identical to the `tvalid`-low-during-reset run. This is the adopted convention
+(no "tvalid must be low during reset" requirement on the upstream).
+
+### 11.4 Area/timing
+
+Functional only (DGX, Verilator). DSP = **0** (sign-select + adder tree). LUT/FF and fmax
+pending laptop Vivado P&R (the two-machine flow). Expected: `L=1` ternary ≈ 69 add terms →
+6-level tree; `L=2` = 2× lanes + the 2-step detector. Both target xc7z020 with 0 DSP, which
+was the whole point of config C (the 16-bit `L=2` needs 512 DSP > 220 available).

@@ -60,13 +60,20 @@ def magnitude(acc_re, acc_im):
     return hi + (lo >> 2) + (lo >> 3)            # U40
 
 
-def run(xr, xi, taps, verbose=True):
+def run(xr, xi, taps, verbose=True, mag_shift=None):
     tap_re, tap_im = taps["tap_re"], taps["tap_im"]
     L = tap_re.size; off = taps["tap_offset"]
-    acc_w = 2 * 16 + 1 + clog2(L) + GUARD
+    # ternary taps carry no 16-bit product, so the term width is Wd (not 2*Wd) and the
+    # magnitude is ~2^22 -> shifting by 16 would zero it. Pick mag_shift per tap kind
+    # (override explicitly, else 0 for ternary / MAG_SHIFT for 16-bit).
+    is_tern = bool(taps.get("ternary"))
+    if mag_shift is None:
+        mag_shift = 0 if is_tern else MAG_SHIFT
+    prod_w = 16 if is_tern else 2 * 16            # ternary term = +-x (Wd), else 16x16
+    acc_w = prod_w + 1 + clog2(L) + GUARD
     acc_re, acc_im = correlate_int(xr, xi, tap_re, tap_im)
     mag = magnitude(acc_re, acc_im)
-    metric = mag >> MAG_SHIFT
+    metric = mag >> mag_shift
 
     # overflow self-check
     need = int(np.abs(np.concatenate([acc_re, acc_im])).max()).bit_length() + 1

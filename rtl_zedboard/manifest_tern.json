@@ -1,0 +1,100 @@
+{
+  "mode": "ternary config C",
+  "tern_frac": 0.33,
+  "tern_thr": 10813,
+  "nnz": 69,
+  "lcorr": 64,
+  "tap_offset": 41,
+  "cfg_hash": "1b4d318f69ecfa0c",
+  "mag_shift": 0,
+  "acc_w": 24,
+  "real": {
+    "m_start": 44097,
+    "lock": 1,
+    "peak_med": 8.37,
+    "K": 294849,
+    "sha256": "5129042bfc35c331237b4fba5be4b6abfdc13160b876a4d99c68ff4fd3359f4d"
+  },
+  "vectors": [
+    {
+      "m_start": 0,
+      "lock": 1,
+      "peak_med": 8.99,
+      "K": 148545,
+      "sha256": "cc89dbf96e9ecb1a0f3c2f10e4f53c5ef7e47c0392f08db5db571a7e337d470b",
+      "file": "clean_D0.npz",
+      "D": 0,
+      "snr_db": null
+    },
+    {
+      "m_start": 137,
+      "lock": 1,
+      "peak_med": 8.99,
+      "K": 148545,
+      "sha256": "d8df4634eeaa8ad9284d6956e53e5cbb37feb88a98243be937f7f66acfef8428",
+      "file": "clean_D137.npz",
+      "D": 137,
+      "snr_db": null
+    },
+    {
+      "m_start": 1000,
+      "lock": 1,
+      "peak_med": 8.99,
+      "K": 148545,
+      "sha256": "ba5dc2d834621f59d8199063e75599888313064e6704a020389034c7c97d50e7",
+      "file": "clean_D1000.npz",
+      "D": 1000,
+      "snr_db": null
+    },
+    {
+      "m_start": 5003,
+      "lock": 1,
+      "peak_med": 8.99,
+      "K": 148545,
+      "sha256": "8925962bc4a9a50da3473fb9d3ed80d572e355f9277d7e1c0a89781b52486f5d",
+      "file": "clean_D5003.npz",
+      "D": 5003,
+      "snr_db": null
+    },
+    {
+      "m_start": 37000,
+      "lock": 1,
+      "peak_med": 8.99,
+      "K": 148545,
+      "sha256": "696226f7e9bb2e2ecc975983459819359ef93147f855a5acf032e1454129c96f",
+      "file": "clean_D37000.npz",
+      "D": 37000,
+      "snr_db": null
+    },
+    {
+      "m_start": 5003,
+      "lock": 1,
+      "peak_med": 8.96,
+      "K": 148545,
+      "sha256": "812117d45f7937530cf257671812c48e9301f01cfe882b434b0ac7c361af4e14",
+      "file": "awgn_D5003_snr20.npz",
+      "D": 5003,
+      "snr_db": 20
+    },
+    {
+      "m_start": 5003,
+      "lock": 1,
+      "peak_med": 8.4,
+      "K": 148545,
+      "sha256": "768ad3203059a0e55165c13c4bbed9aa39eaefa6b299e8754ae6f7b42ec9f8f2",
+      "file": "awgn_D5003_snr10.npz",
+      "D": 5003,
+      "snr_db": 10
+    },
+    {
+      "m_start": 5003,
+      "lock": 1,
+      "peak_med": 6.46,
+      "K": 148545,
+      "sha256": "923568d2546136442dda09117caeb2ae3a199bc2e82457a1c18b93337ae79a7b",
+      "file": "awgn_D5003_snr0.npz",
+      "D": 5003,
+      "snr_db": 0
+    }
+  ]
+}

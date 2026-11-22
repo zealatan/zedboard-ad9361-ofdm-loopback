@@ -1,0 +1,18 @@
+{
+  "lcorr": 64,
+  "wc": 2,
+  "tap_offset": 41,
+  "scale": 18351.684140408743,
+  "p_pre": 288,
+  "nsc": 256,
+  "cp": 32,
+  "sym_len": 288,
+  "seq_len": 127,
+  "sync_sig_start": 55,
+  "cfg_hash": "1b4d318f69ecfa0c",
+  "ternary": true,
+  "tern_frac": 0.33,
+  "tern_thr": 10813,
+  "nnz": 69,
+  "note": "ternary {-1,0,+1} taps (deadzone 0.33*max=10813); 2-bit codes 01/00/11; multiplier-free, ACC_W = 16+1+clog2(LCORR)+GUARD = 24"
+}

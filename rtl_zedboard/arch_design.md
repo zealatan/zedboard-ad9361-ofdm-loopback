@@ -124,8 +124,9 @@ or widened without touching its neighbours. The two grey slots (`rate_adapter`,
 
 | Param | Meaning | ZedBoard | RFSoC | Scales |
 |---|---|---|---|---|
-| `L` | samples/clock (SSR) | 1 | N (2/4/8) — **L=2 functionally verified** (`preamble_corr_ssr`, `synth_results.md §10`) | gearbox width + corr lanes + peak compare tree |
+| `L` | samples/clock (SSR) | 1 | N (2/4/8) — **L=1 & L=2 functionally verified**, 16-bit (`preamble_corr_ssr`, §10) and **ternary/0-DSP** (`preamble_corr_tern` + HW peak path, §11) | gearbox width + corr lanes + peak compare tree |
 | `LCORR` | correlator taps | 64 | up to P_PRE (full) | MAC array + tap ROM |
+| `taps` | 16-bit (DSP) **or ternary {−1,0,+1}** (sign-select, 0 DSP) | ternary fits xc7z020 at L=2 | 16-bit on RFSoC (DSP-rich) | MUL array vs adder tree |
 | `W` | IQ bit width | 16 | 16–18 | datapath width |
 | `NSC, CP, SYM_LEN` | OFDM geometry | 256, 32, 288 | same / reconfig | slicer + ref gen |
 | `P_PRE` | preamble block length | 288 | same | ref ROM depth |
@@ -144,9 +145,12 @@ Nothing is hardcoded; the ZedBoard build is `{L=1, LCORR=64, NRAT=1, rate 1:1}`.
    (and of the ZCU216 correlator's 1-spc limitation).
    **Status: L=2 lane datapath built and functionally verified** (`preamble_corr_ssr.v`,
    interleaved metric bit-exact to golden on N=70 / synthetic D / real capture; m_start
-   44097 / D; 2.0 samples/clock — `synth_results.md §10`). Full L=2 @ LCORR=64 is 512 DSP
-   (RFSoC-class); the N-wide HW peak-compare tree and OOC timing/area are the remaining
-   TODO. ZedBoard itself stays `L=1` (the `corr_top_stream` real-time path).
+   44097 / D; 2.0 samples/clock — `synth_results.md §10`). The 16-bit L=2 @ LCORR=64 is
+   512 DSP (RFSoC-class, > xc7z020's 220). **The HW N-wide peak-compare path is now built**
+   (`peak_detect_l2.v`, §11) — no longer SW serialization — and the **xc7z020-fit path is the
+   ternary config C** (`preamble_corr_tern.v`, **0 DSP**, L=1 & L=2 both bit-exact, m_start
+   44097/D, 1.0/2.0 spc, 6-seed invariant — §11). ZedBoard real-time stays `L=1`
+   (`corr_top_stream` for 16-bit, or `corr_top_tern` L=1 for the DSP-free variant).
 2. **Multi-rate (`rate_adapter`).** Reserved AXIS slot ahead of the correlator; identity
    on ZedBoard. On RFSoC insert a polyphase resampler (see `../multirate_arch/design.md`,
    Topic A) to feed the correlator at a chosen per-RAT rate — enabling the multi-rate
