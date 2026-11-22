@@ -54,9 +54,18 @@ def magnitude(acc_re, acc_im):
     return hi + (lo >> 2) + (lo >> 3)
 
 
-def run(xr, xi, tap_re, tap_im, off, P):
+def load_tern_taps():
+    """ternary {-1,0,+1} taps for the canonical corr_top_tern timing (mag_shift=0)."""
+    meta = json.load(open(os.path.join(HERE, "taps_tern_meta.json")))
+    dec = {"0": 0, "1": 1, "3": -1}
+    def rd(fn):
+        return np.array([dec[l.strip()] for l in open(os.path.join(HERE, fn)) if l.strip()], np.int64)
+    return rd("taps_tern_re.mem"), rd("taps_tern_im.mem"), meta["tap_offset"]
+
+
+def run(xr, xi, tap_re, tap_im, off, P, mag_shift=MAG_SHIFT):
     acc_re, acc_im = correlate_int(xr, xi, tap_re, tap_im)
-    metric = magnitude(acc_re, acc_im) >> MAG_SHIFT
+    metric = magnitude(acc_re, acc_im) >> mag_shift
     # streaming periodic max-hold (mirrors corr_golden peak_detector)
     floor = int(np.median(metric[:WINDOW])) or 1
     pk_m, pk_idx, locks = -1, -1, []
@@ -75,13 +84,54 @@ def run(xr, xi, tap_re, tap_im, off, P):
     return metric.astype("<i8"), (int(m_start) if m_start is not None else None), (1 if m_start is not None else 0)
 
 
+def cfo_mode():
+    """Re-verify fractional-CFO vectors vs manifest_cfo.json, numpy-only (imports cfo_golden,
+    which is py_ofdm_sim-free). Checks: m_start (ternary correlator), frac_phase bit-exact,
+    |eps_hat-eps|<=tol, sha256."""
+    import cfo_golden
+    man = json.load(open(os.path.join(VDIR, "manifest_cfo.json")))
+    tr, ti, off = load_tern_taps()
+    P = 258 * 288
+    M = man["M"]
+    print(f"== run_vectors --cfo (numpy only; NSC={man['NSC']} CP_LEN={man['CP_LEN']} M={M} "
+          f"ACC_W={man['acc_w']} slice>>{man['acc_w']-man['cordic_input_w']}) ==")
+    allpass = True
+    for e in man["vectors"]:
+        z = np.load(os.path.join(VDIR, e["file"]))
+        xr = z["xr"].astype(np.int64); xi = z["xi"].astype(np.int64)
+        _, m_start, lock = run(xr, xi, tr, ti, off, P, mag_shift=0)      # ternary timing
+        ms = m_start if m_start is not None else e["D"]
+        fp, eps_hat, _, _ = cfo_golden.estimate_frac_phase(xr, xi, ms, M)
+        inter = np.empty(xr.size * 2, dtype="<i2")
+        inter[0::2] = xr.astype("<i2"); inter[1::2] = xi.astype("<i2")
+        sha = hashlib.sha256(inter.tobytes()).hexdigest()
+        timing_ok = (m_start == e["D"])
+        fp_ok = (int(fp) == e["frac_phase"])
+        err_ok = (abs(eps_hat - e["eps"]) <= e["tol"])
+        sha_ok = (sha == e["sha256"])
+        ok = timing_ok and fp_ok and err_ok and sha_ok
+        allpass &= ok
+        print(f"  {e['file']:16s} eps={e['eps']:+.2f} D={e['D']:5d} snr={str(e['snr_db']):>4} | "
+              f"m_start={m_start}{'' if timing_ok else '!=D'} | frac_phase={fp}"
+              f"{'' if fp_ok else '!=%d'%e['frac_phase']} | eps_hat={eps_hat:+.5f} "
+              f"err={abs(eps_hat-e['eps']):.1e}(tol {e['tol']:.0e}){'' if err_ok else ' OVER'} | "
+              f"sha={'ok' if sha_ok else 'MISMATCH'} | {'PASS' if ok else 'FAIL'}")
+    print("\n" + "=" * 60)
+    print("ALL CFO VECTORS PASS vs manifest_cfo" if allpass else "FAIL — see above")
+    print("=" * 60)
+    raise SystemExit(0 if allpass else 1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--hex", default=None, help="also write vectors/<name>.hex (xsim)")
     ap.add_argument("--stream", action="store_true",
                     help="streaming-core convention: drops window 0, so compare against "
                          "golden[1:] (K-1 metrics); m_start/lock unchanged (re-indexed)")
+    ap.add_argument("--cfo", action="store_true", help="verify fractional-CFO vectors vs manifest_cfo.json")
     a = ap.parse_args()
+    if a.cfo:
+        cfo_mode(); return
     tap_re, tap_im, off, man = load_taps()
     P = man["period_P"]
     print(f"== run_vectors (numpy only; LCORR={tap_re.size} TAP_OFFSET={off} P={P}) ==")

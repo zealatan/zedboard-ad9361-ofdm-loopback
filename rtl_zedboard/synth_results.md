@@ -47,7 +47,7 @@ Part budget (xc7z020): **53,200 LUT · 106,400 FF · 220 DSP48E1 · 140 BRAM36**
 - **DSP = P_MAC × 4** exactly, at every point. The complex MAC is mapped **naive
   (4 real multiplies/complex-MAC)** — `re = a·c − b·d`, `im = a·d + b·c` — **not**
   Karatsuba (which would be 3/cMAC = 48 DSP at P_MAC=16). This answers the open
-  micro-arch question directly from silicon mapping.
+  micro-arch question directly from the synthesized DSP mapping (OOC synth+P&R, not board).
 - **DSP and timing track `P_MAC`, not `LCORR`.** LCORR=128/F8 (P_MAC=16) gives the
   *same* 64 DSP and the *same* WNS as LCORR=64/F4 (P_MAC=16); doubling LCORR only
   **doubles storage** (FF 2355 → 4321: the sample shift register + tap ROM) and

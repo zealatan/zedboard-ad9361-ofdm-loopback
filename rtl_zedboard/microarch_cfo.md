@@ -1,0 +1,223 @@
+# Fractional CFO estimation + correction — microarchitecture spec (L=1 sync chain)
+
+Next block after timing detection in the ZedBoard L=1 sync chain. **Timing is canonical from
+`corr_top_tern` (L=1, 0 DSP, 123 MHz post-route)** — this block consumes its `m_start`/`lock`
+and does NOT re-detect timing. Spec + golden only here; RTL is the next turn.
+
+Scope: all new files under `rtl_zedboard/`. The ZCU216 MEYR tree
+(`/home/messi/realtime-Gbps-OFDM-for-Wideband/RTL_SYNC_PHASE5/`) and its read-only vendored
+copy (`rtl_zedboard/rtl_src/`) are **not modified** — arithmetic is copied, not edited.
+
+OFDM geometry (fixed): `NSC=256`, `CP_LEN=32`, `SYM_LEN=288`, frame period `P=258·288=74304`
+(2 preamble + 256 data symbols), `FS=20 MHz` → subcarrier spacing `Δf = FS/NSC = 78125 Hz`.
+
+---
+
+## 0. Reuse survey — ZCU216 MEYR → ZedBoard
+
+Source of truth read from `rtl_src/*.v` + `RTL_SYNC_PHASE5/ref/receiver.c` +
+`RTL_SYNC_PHASE5/scripts/*.py`. **Copy the arithmetic verbatim where marked ✔; change where △.**
+
+| element | MEYR source (read-only) | arithmetic (bit width / scale / rounding) | ZedBoard |
+|---|---|---|---|
+| **CP autocorr product** | `complex_mult.v` | `p_i=ar·br−ai·bi`, `p_q=ar·bi+ai·br`; S16×S16, **full-precision S32, no shift/round/sat** | ✔ copy; drive with conj on the CP sample (forward convention, below) |
+| **CP window sum** | `streaming_cp_autocorr.v` + `moving_avg_optimized.v` (sliding, every sample) | 32-tap sliding sum, acc `ACC_W=48` | △ **not streaming** — a single `m_start`-triggered 32-sample accumulate (+ optional M-symbol sum). No sliding window, no energy path needed |
+| **autocorr → CORDIC width** | `timing_frac_cfo_top.v:127` feeds **top 32 bits** of the 48-bit phasor | arithmetic slice `acc[ACC_W-1 -: 32]` (truncate, angle-preserving) | ✔ same slice rule (parameterized to our `ACC_W`) |
+| **CORDIC atan2** | `cordic_atan2.v` | vectoring CORDIC, `INPUT_WIDTH=32`, `PHASE_WIDTH=16` Q1.15 (`0x7FFF=+π`), `LATENCY=15`, `N_ITER=14`, `CORDIC_W=INPUT_WIDTH+2`; atan LUT Q1.15; **<1 LSB err** | ✔ copy verbatim (INPUT_WIDTH=32) |
+| **phase → NCO step** | `frac_cfo_frame_corrector_top.v:225` | `step_word = {{8{frac_phase[15]}},frac_phase,8'h00}` = `frac_phase<<8` (sign-ext, 32-bit); `=frac_phase·2^8` for NSC=256; generally `<<(16−log2 NSC)` | ✔ copy; **sign handled by the forward convention** (no negation) |
+| **NCO phase gen** | `nco_phase_gen.v` | 32-bit accumulator (`2^32=2π`), `+=step` per sample, ROM index `acc[31:24]`, 256-entry Q1.15 sin/cos ROM | ✔ copy verbatim (ROM table reused) |
+| **rotator** | `complex_rotator.v` → `complex_mult_iq.v` (`CONJ_B=1`, `SHIFT=15`) | `I_out=(I·cos+Q·sin)>>>15`, `Q_out=(Q·cos−I·sin)>>>15`; **arith `>>>15` (floor, truncate), 16-bit wrap, NO saturation** → `exp(−jθ)` | ✔ copy verbatim |
+| **frac_cfo_estimator FSM** | `frac_cfo_estimator.v` | reads autocorr @ peak_lag, runs CORDIC, L+2 latency | △ trigger from our `m_start`/`lock` (not a RAM peak scan); drop `peak_lag` RAM addressing |
+| **timing/peak RAM scan** | `timing_frac_cfo_top.v` STREAM_OFFSET logic | blind Schmidl-Cox peak search | ✘ **not reused** — timing comes from `corr_top_tern` |
+
+**Sign convention (critical).** The MEYR C ref (`receiver.c:296`) uses `outQ = −Im(conj(x[n])·x[n+NSC])`
+and negates: `fracCFO = −atan2(outQ,outI)/2π`. The MEYR *RTL* instead uses the **forward**
+product `conj(x[n−NSC])·x[n]` so its `p_q = +Im` and `step_word = +frac_phase<<8` (no negation) —
+confirmed in `compare_golden_rtl.py:78` (`RTL_word = +offset·2·32768`). **We adopt the forward
+convention** (so atan2 has the SAME sign as the CFO and the rotator's `exp(−jθ)` corrects in the
+right direction with no extra negate). The golden pins this sign end-to-end (inject +ε → residual→0).
+
+**Reusable golden (copy test cases, re-derive expected with our `cfo_golden.py`):**
+`RTL_SYNC_PHASE5/golden/p5_rotator_golden.csv` (rotator arith, 40 cases),
+`p5_frac_cfo_golden.csv` (CORDIC atan2, 30 cases, tol 64 LSB),
+`golden/unit_cordic_atan2/vectors.txt`. These validate the copied CORDIC+rotator arithmetic
+independently of the OFDM chain.
+
+---
+
+## 1. Fractional CFO estimation
+
+### 1.1 Definition and range
+A CFO of `ε` subcarrier spacings makes `x[n] = s[n]·exp(j·2π·ε·n/NSC)`. Since the CP is a copy of
+the symbol-body tail, `x[base+i] == s[base+i]` and `x[base+i+NSC] == s[base+i]·exp(j·2π·ε·NSC/NSC)`,
+so the per-sample product carries phase `2πε`:
+
+```
+r = Σ_{i=0}^{CP_LEN−1} conj(x[base+i]) · x[base+i+NSC]            (forward convention)
+  = (Σ |x|²) · exp(j·2πε)          ⇒  angle(r) = 2πε  (mod 2π)
+```
+`base = m_start + j·SYM_LEN` selects the CP of symbol j. **Resolvable range `ε ∈ [−0.5, +0.5)`**
+subcarrier spacings (atan2 ∈ (−π, π]) = **±39.06 kHz** at FS=20 MHz. Integer CFO (|ε|≥0.5) is OUT
+of scope (would need the preamble/pilot-based integer estimator — reserved, §5).
+
+### 1.2 Phase word → CFO
+CORDIC output `frac_phase` is Q1.15 with `0x7FFF = +π`, i.e. `frac_phase = round(angle·2^15/π)`.
+```
+ε (subcarrier spacings) = angle/(2π) = frac_phase / 2^16        (frac_phase ∈ [−2^15, 2^15))
+```
+**Resolution** = 1 LSB of `frac_phase` = `2π/2^16` rad = `1/2^16 = 1.526×10⁻⁵` subcarrier
+spacings (≈1.19 Hz). CORDIC adds <1 LSB of Q1.15 error (N_ITER=14; MEYR golden tolerance 64 LSB
+of the raw word, i.e. ≤ `64/2^16 ≈ 9.8×10⁻⁴` subcarrier spacings worst-case, far better typically).
+
+### 1.3 Multi-symbol averaging (ZedBoard enhancement over MEYR)
+MEYR integrates a single CP window (M=1). We **sum the complex `r_j` over `M` consecutive data
+symbols before the CORDIC** (coherent averaging — valid because ε is constant across a frame):
+```
+R = Σ_{j=0}^{M−1} r_j ,   base_j = m_start + (2 + j)·SYM_LEN   (skip the 2 preamble symbols)
+frac_phase = atan2(Im R, Re R)
+```
+Default **M = 4** (−6 dB estimator noise vs M=1). `M=1` reduces exactly to the MEYR estimator.
+`M` is a build parameter. The energy/normalization path (`normalizedValue` in MEYR) is **not**
+needed — we already have timing from `corr_top_tern`; the autocorr is used only for its phase.
+
+### 1.4 Noise variance (expected, for the gate)
+For the CP-autocorrelation phase estimator with `N = CP_LEN·M` coherently-summed product terms
+at per-sample SNR `γ` (linear), the phase-estimate variance is the standard small-error result
+```
+var(φ̂) ≈ 1 / (2 · N · γ)     ⇒     var(ε̂) = var(φ̂)/(2π)² ≈ 1 / (8π² · CP_LEN · M · γ)
+```
+Expected std of `ε̂` (subcarrier spacings), `CP_LEN=32`, `M=4` (N=128):
+
+| SNR | γ | std(φ̂) [rad] | **std(ε̂)** [subcarrier] |
+|---|---:|---:|---:|
+| 20 dB | 100 | 6.25×10⁻³ | **≈ 1.0×10⁻³** |
+| 10 dB | 10 | 1.98×10⁻² | **≈ 3.1×10⁻³** |
+| 0 dB | 1 | 6.25×10⁻² | **≈ 1.0×10⁻²** |
+
+The golden gate checks the measured error vs these (tolerance = 3·std, generous — the formula is
+an order-of-magnitude reference; CP samples share the OFDM envelope so the constant is approximate).
+
+---
+
+## 2. CFO correction (NCO + rotator)
+
+```
+step_word[31:0] = { {8{frac_phase[15]}}, frac_phase, 8'h00 }     // = frac_phase << 8  (NSC=256)
+                                                                 // general: << (16 − log2 NSC)
+phase_acc[31:0] += step_word      (per accepted sample; 2^32 = 2π; ROM index = phase_acc[31:24])
+(cos,sin) = ROM[phase_acc[31:24]]                                // 256-entry Q1.15, 0x7FFF=+1.0
+I_out = (I_in·cos + Q_in·sin) >>> 15     // arith shift, floor, 16-bit wrap, NO saturation
+Q_out = (Q_in·cos − I_in·sin) >>> 15     // = (I_in + jQ_in)·exp(−j·phase_acc)
+```
+θ[n] accumulates `2πεn/NSC` (derivation: `n·step/2^32·2π = n·(ε·2^16·2^8)/2^32·2π = 2πεn/NSC`),
+so `exp(−jθ[n])` cancels the injected `exp(+j2πεn/NSC)`. **No per-symbol reload** — a single
+`step_word`/`phase_reset` at frame start, then free-run per sample.
+
+**Residual CFO after correction** has two floors: (1) the estimate quantization `frac_phase`
+(2^-16) + CORDIC (<1 LSB) ≈ few × 10⁻⁵; (2) the **NCO 256-entry ROM** phase quantization
+(2π/256 ≈ 0.0245 rad step), which leaves a small `m_start`-phase-dependent residual
+**≲ 1×10⁻³ subcarrier spacings** (measured: ≤ 3.2×10⁻⁴ across the vectors). Both are ~10× below
+the ~10⁻² demod tolerance for 16-QAM, so correction is effective. A larger NCO ROM (or phase
+dithering) would push floor (2) down if ever needed — not required here.
+
+**Preamble-peak recovery (gate):** after correction, re-running `corr_top_tern` on the corrected
+signal must restore the matched-filter peak toward its CFO=0 value (the ternary correlator's
+peak/median degrades with uncorrected CFO — §4).
+
+---
+
+## 3. Fixed-point table (I verify these)
+
+`SAMPLE_W=16`, `CP_LEN=32`, `M` symbols, `NSC=256`, `PHASE_W=16`, `NCO_W=32`, `COEFF_W=16`.
+
+| stage | expression | format | width grows by |
+|---|---|---|---|
+| input sample | `x` (I,Q) | S16 | — |
+| product component | `xr·xr` etc. | S31 (|·|≤2³⁰) | — |
+| conj product `p_i,p_q` | `xr·xr+xi·xi`, `xr·xi−xi·xr` | **S33** (two S31 added, ≤2³¹) | +1 |
+| CP-window + M-symbol acc `R` | `Σ_{CP_LEN·M} p` | **S(33+⌈log₂(CP_LEN·M)⌉)** | +⌈log₂(CP_LEN·M)⌉ |
+| → `ACC_W` | `33 + ⌈log₂(CP_LEN·M)⌉ + GUARD(1)` | M=1→39, **M=4→41**, M=8→42, M=16→43 | — |
+| CORDIC input | `R[ACC_W−1 −: 32]` (top 32, arith slice = truncate) | S32 (angle-preserving) | −(ACC_W−32) |
+| CORDIC internal | x/y pipes | S(32+2)=S34, z Q1.15 | +2 guard |
+| `frac_phase` | `atan2·2¹⁵/π` | **S16 Q1.15** (`0x7FFF=+π`) | — |
+| `step_word` | `frac_phase<<8` (sign-ext) | **S32** (2³²=2π) | +16−log₂NSC=+8 |
+| `phase_acc` | `+=step` per sample | U32 (wraps) | — |
+| sin/cos | ROM[acc[31:24]] | S16 Q1.15 (`0x7FFF=+1`) | — |
+| rotator product | `I·cos` etc. | S32 | — |
+| rotator sum | `I·cos+Q·sin` | S33 | +1 |
+| rotator out | `sum >>> 15` → low 16 | **S16** (wrap, no sat) | −15, trunc |
+
+`ACC_W` chosen so the accumulator never overflows for full-scale S16 input over `CP_LEN·M`
+terms (golden asserts `need_bits ≤ ACC_W`). Default build **M=4 → ACC_W=41** (int64 golden).
+
+---
+
+## 4. Conventions: index / warm-up / reset
+
+- **Trigger / validity.** Estimation starts when `corr_top_tern` raises `lock` with a valid
+  `m_start`. The estimate is valid once `M` data-symbol CPs after `m_start` have streamed in:
+  first `frac_phase_valid` at sample `m_start + (2+M)·SYM_LEN + CORDIC_LATENCY(17)`. Before that,
+  `frac_phase_valid=0` and the corrector passes samples through **un-rotated** (step_word=0) or
+  holds them — the RTL turn fixes one policy; spec default: **pass-through until first valid
+  estimate, then apply from the next frame**. The estimate applies from the frame AFTER the one
+  it was measured on (one-frame latency) — do NOT retro-correct the measurement frame.
+- **Reset.** All valid/tag/pipeline registers reset to 0 (CORDIC x/y/z/v pipes, NCO phase_acc
+  and sin/cos pipes, rotator stage regs, estimator FSM). `phase_acc` clears on `phase_reset`.
+- **tvalid during reset.** Samples presented while `aresetn=0` are ignored (accumulators held in
+  reset); estimation restarts from the first `lock` after reset — same convention as
+  `corr_top_tern` / `preamble_corr_tern`.
+- **Index.** `base_j = m_start + (2+j)·SYM_LEN`; CP window `[base_j, base_j+CP_LEN)`, body partner
+  `[base_j+NSC, base_j+NSC+CP_LEN)`. `m_start` is the frame (preamble) start from `corr_top_tern`
+  (already `(peak−TAP_OFFSET) mod P`-corrected).
+
+---
+
+## 5. L-parameter extension (mark only — not built this block)
+
+| block | L=1 (this spec) | L→N change |
+|---|---|---|
+| CP autocorr | 1 product/clock, scalar 32-tap accumulate | **moving-sum recurrence**: L products/clock + L-wide adder tree into the window acc |
+| CORDIC | 1 instance, triggered once per estimate | unchanged (one estimate per frame, rate-independent) |
+| NCO | 1 phase accumulate/clock | **parallel phase**: L phase sub-accumulators `acc+k·step` (k=0..L−1), L ROM lookups/clock |
+| rotator | 1 complex mult/clock | L complex mults/clock (L lanes) |
+
+Integer-CFO estimator (|ε|≥0.5) is a reserved sibling (preamble FFT-bin or pilot method),
+attaches after fractional correction — not in this block.
+
+---
+
+## 6. DSP budget
+
+Timing detection (`corr_top_tern`) uses **0 DSP**, so all **220 DSP48E1** are free.
+
+| block | DSP48E1 (est.) | note |
+|---|---:|---|
+| CP autocorr complex_mult | **4** | S16×S16 ×4 (naive complex); 1 instance, L=1 |
+| CORDIC atan2 | **0** | shift-add only |
+| NCO phase gen | **0** | ROM + accumulator |
+| rotator (complex_mult_iq) | **4** | S16×S16 ×4 |
+| **total** | **≈ 8** | ~3.6 % of 220 — trivial; room for M-wide or L>1 later |
+
+---
+
+## 7. Golden & gates (this turn → `cfo_golden.py`, `gen_cfo_vectors.py`)
+
+- `cfo_golden.py` — bit-accurate **integer** model (no float in the datapath): conj-product
+  accumulate (int64, forward convention) → top-32 slice → integer CORDIC (atan LUT copied from
+  `cordic_atan2.v`) → `frac_phase` → `step_word=frac_phase<<8` → integer NCO (256-entry Q1.15 ROM
+  copied from `nco_phase_gen.v`) → integer rotator (`>>>15` floor, 16-bit wrap). Float allowed
+  ONLY to compute the reference angle for the accuracy check, never in the datapath.
+- Vectors (`gen_cfo_vectors.py`, py_ofdm_sim): framed TX + injected CFO via
+  `channel.apply_cfo(sig, ε·FS/NSC, FS)`: ε ∈ {0, ±0.05, ±0.2, ±0.45}, 2 (ε,D) timing-offset
+  combos, AWGN 20/10 dB (ε=0.2); fixed seeds. `vectors/cfo_*.npz` + `manifest_cfo.json`
+  (injected ε, expected `frac_phase`/`ε̂`, tolerance, sha256). `run_vectors.py --cfo` re-runs
+  numpy-only on the laptop.
+- Gates (`cfo_gates.py` on this machine; `run_vectors.py --cfo` = laptop numpy-only subset a/b/c+sha):
+  (a) noiseless `|ε̂−ε| ≤` ~2 LSB (resolution-class); (b) AWGN `|ε̂−ε| ≤ 3·std` (§1.4); (c) timing
+  survives CFO (`corr_top_tern` m_start still =D); (d) residual CFO after correction ≤ 1×10⁻³
+  (NCO-ROM floor) AND corrected peak still locks; (e) real capture (ε≈0) → `ε̂≈0`, correction
+  harmless; (f) the copied CORDIC + rotator arithmetic matches the MEYR golden CSVs
+  (`p5_frac_cfo_golden.csv` CORDIC ≤64 LSB, `p5_rotator_golden.csv` rotator ≤1 LSB).
+- **Finding (gate c):** the ternary `corr_top_tern` is CFO-robust — `m_start` stays =D and
+  peak/median stays ~9 for the **full tested range ε ∈ [−0.45, +0.45]** (no ε broke timing).
+  So the fractional estimator never has to rescue timing; its job is clean CFO removal for demod.
