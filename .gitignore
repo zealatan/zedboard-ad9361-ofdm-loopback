@@ -61,3 +61,7 @@ rtl_zedboard/er.txt
 rtl_zedboard/tb/*_s.bin
 rtl_zedboard/tb/*_g.bin
 rtl_zedboard/tb/*_stream.bin
+rtl_zedboard/tb/ssr70.hex
+rtl_zedboard/tb/ssr70_gold.hex
+rtl_zedboard/tb/ssr_in.hex
+rtl_zedboard/tb/ssr_gold.hex

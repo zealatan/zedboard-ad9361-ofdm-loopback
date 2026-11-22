@@ -505,3 +505,53 @@ against `golden[1:]` (`run_vectors.py --stream`).
 **Status:** `corr_top_stream` is now correct end-to-end (m_start = D / 44097) with
 datapath, pipeline, II=2, and tap ROM untouched — only `metric[0]` (window 0, far from any
 preamble) is intentionally not emitted. Both tops now report the correct `m_start`.
+
+---
+
+## 10. L=2 SSR correlator — functional sign-off (timing/area: laptop P&R pending)
+
+New module `preamble_corr_ssr.v` (L parameter; built/verified at **L=2, LCORR=64,
+full-parallel F_FOLD=1**). Existing cores (`preamble_corr`, `preamble_corr_pipe`,
+`preamble_corr_stream`, `corr_top_stream`) **unchanged**. Design fixed up front in
+`ssr_design.md`; index convention chosen so the interleaved stream equals `golden` with
+**no offset and no dropped window** (`metric[k] = corr(x[k..k+LCORR−1])`, `metric[0]`
+emitted) → downstream `IDX_START=0`. All valid/warm/emit registers are reset.
+
+**Config choice (justified in `ssr_design.md §3`):** genuine L=2 SSR (2 samples/clock,
+LCORR=64) is **512 DSP = RFSoC-class**; it exceeds xc7z020 (220). xc7z020-fitting L=2
+variants either fold back to the L=1 stream's 0.5 spc (no gain) or shorten LCORR to ~24.
+The verified config is the canonical full-parallel SSR; every fitting variant shares its
+lane datapath + index convention, so this sign-off covers them. Synthesis/P&R target is
+picked on the laptop.
+
+### Functional gates (xsim, output-ports only, no hierarchical refs)
+
+| gate | result |
+|---|---|
+| ① N=70 interleaved == golden | **7/7 bit-exact, 0 mismatch** |
+| ① clean_D0 / D137 / D5003 interleaved == golden | **7937 metrics each bit-exact, 0 mismatch**; m_start = **0 / 137 / 5003** |
+| ① real `framed_empty` (46 000 samples) | prefix bit-exact (8000, 0 mismatch); argmax idx 44138 → **m_start = 44097** |
+| ② peak_detector wrapper (SW-serialized into the **unchanged** scalar `peak_detector`) | clean_D5003: **m_start = 5003, lock = 1** |
+| ③ random-init invariance (seeds 1, 7, 42) | **bit-exact every seed** |
+| ④ throughput | **2.000 samples/clock**, `tready` steady 1 |
+
+One empirical surprise, documented in `ssr_design.md §4`: `s_axis_tvalid` must be low
+during reset (AXIS-standard); asserting it biased the warm-up count by one beat. Fixed in
+the TBs (gate `tvalid` on `rst_n`) — **no RTL change**.
+
+**TODO (out of scope):** hardware **L-wide peak-compare tree** feeding `peak_detector` at
+L samples/clock; verification serialized the two lanes in software instead.
+
+**Pending (laptop):** OOC synth + P&R of `preamble_corr_ssr` (L=2) on xc7z020 — expected
+512 DSP (over budget; RFSoC-class) at full parallel, or the fitting variants from §3.
+Timing/utilization to be filled in after the laptop run.
+
+### Reproduce (xsim)
+```
+# N=70 interleaved == golden; random-seed invariance:
+xvlog preamble_corr_ssr.v tb/tb_ssr.v && xelab tb_ssr -s ss && xsim ss -runall
+# synthetic D / real m_start (feed SSR beat hex built from vectors/ or the capture):
+xelab tb_ssr_ms -s sm -generic_top NB=4000 -generic_top NG=8000 && xsim sm -runall
+# throughput:  xelab tb_ssr_tput -s st && xsim st -runall
+# peak_detector wrapper: xelab tb_ssr_pd -s sp -generic_top PT=7936 -generic_top EXP=5003 && xsim sp -runall
+```

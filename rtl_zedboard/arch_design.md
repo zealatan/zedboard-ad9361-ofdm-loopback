@@ -124,7 +124,7 @@ or widened without touching its neighbours. The two grey slots (`rate_adapter`,
 
 | Param | Meaning | ZedBoard | RFSoC | Scales |
 |---|---|---|---|---|
-| `L` | samples/clock (SSR) | 1 | N (2/4/8) | gearbox width + corr lanes + peak compare tree |
+| `L` | samples/clock (SSR) | 1 | N (2/4/8) — **L=2 functionally verified** (`preamble_corr_ssr`, `synth_results.md §10`) | gearbox width + corr lanes + peak compare tree |
 | `LCORR` | correlator taps | 64 | up to P_PRE (full) | MAC array + tap ROM |
 | `W` | IQ bit width | 16 | 16–18 | datapath width |
 | `NSC, CP, SYM_LEN` | OFDM geometry | 256, 32, 288 | same / reconfig | slicer + ref gen |
@@ -142,6 +142,11 @@ Nothing is hardcoded; the ZedBoard build is `{L=1, LCORR=64, NRAT=1, rate 1:1}`.
    L=1 synthesizes to the scalar path. On RFSoC set L=N → N-lane parallel polyphase FIR
    + an N-wide peak-compare tree. This is the direct generalization of the 1-spc path
    (and of the ZCU216 correlator's 1-spc limitation).
+   **Status: L=2 lane datapath built and functionally verified** (`preamble_corr_ssr.v`,
+   interleaved metric bit-exact to golden on N=70 / synthetic D / real capture; m_start
+   44097 / D; 2.0 samples/clock — `synth_results.md §10`). Full L=2 @ LCORR=64 is 512 DSP
+   (RFSoC-class); the N-wide HW peak-compare tree and OOC timing/area are the remaining
+   TODO. ZedBoard itself stays `L=1` (the `corr_top_stream` real-time path).
 2. **Multi-rate (`rate_adapter`).** Reserved AXIS slot ahead of the correlator; identity
    on ZedBoard. On RFSoC insert a polyphase resampler (see `../multirate_arch/design.md`,
    Topic A) to feed the correlator at a chosen per-RAT rate — enabling the multi-rate
