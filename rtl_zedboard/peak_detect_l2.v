@@ -1,8 +1,26 @@
-// peak_detect_l2.v — L=2 lock detector. Correct index tracking: the two lanes of a beat
-// are two consecutive metrics (lane0 = earlier window, lane1 = later), BUT the first beat
-// emits only lane1 (warm-up), so kcnt must advance per VALID lane, not per beat. This is
-// exactly the scalar peak_detector step applied twice/clock (lane0 then lane1), chained.
-// metric[0]=window 0 (no drop). Same periodic max-hold + leaky floor as the scalar.
+// peak_detect_l2.v — L=2 lock detector, PIPELINED for timing (100 MHz on xc7z020).
+//
+// Functionally identical to the earlier single-cycle chained-scalar detector (same
+// m_start / lock values, same commit instants) — only the LATENCY grows. The single-cycle
+// version's critical path was pk_m -> m_start (~21 levels: a 2-metric compare chain in the
+// max-hold recurrence + the (pk_idx-TAP_OFFSET) mod P at commit). Laptop P&R missed 100 MHz
+// by -0.509 ns there, so it is split into three stages:
+//
+//   Stage 1 (lane select)  : pick the larger of the beat's two lanes (input-only, OFF the
+//                            recurrence) -> the max-hold recurrence now does ONE compare,
+//                            not a 2-deep chain.  m0/m1 are also forwarded for the exact
+//                            period-boundary split.
+//   Stage 2 (max-hold)     : periodic max register (one compare), leaky floor (2-step EMA),
+//                            per-valid-lane index counter; at a period boundary it latches
+//                            the RAW winning index / peak / floor into a commit register.
+//   Stage 3 (commit)       : only at a boundary — m_start = (pk_idx - TAP_OFFSET) mod P and
+//                            the validity gate pk >= THRESHOLD*floor.  Off the recurrence.
+//
+// Index convention unchanged: metric[0]=window 0 (no drop); lane0 = earlier window, lane1 =
+// later; the first beat emits lane1 only (warm-up), so the index advances per VALID lane.
+// The boundary always lands on lane0 (kcnt is odd after warm-up, P-1 is odd) — i.e. lane0
+// closes period N and lane1 opens period N+1; the b1 path is kept for faithfulness though
+// that parity makes it unreachable for this P.
 `default_nettype none
 module peak_detect_l2 #(
     parameter integer MET_W      = 25,
@@ -19,65 +37,98 @@ module peak_detect_l2 #(
     output reg  [IDX_W-1:0]     m_start,
     output reg                  lock
 );
+    // ---------------- Stage 1: lane select (input-only, off recurrence) ----------------
+    wire [MET_W-1:0] in0 = m_metric[0 +: MET_W];
+    wire [MET_W-1:0] in1 = m_metric[MET_W +: MET_W];
+    wire             iv0 = m_valid[0], iv1 = m_valid[1];
+    wire             i_l1win = iv1 && (!iv0 || (in1 > in0));   // which lane is the beat max
+    wire [MET_W-1:0] i_bmax  = i_l1win ? in1 : in0;
+
+    reg             s1_v0, s1_v1, s1_l1win, s1_vany;
+    reg [MET_W-1:0] s1_m0, s1_m1, s1_bmax;
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            s1_v0<=0; s1_v1<=0; s1_l1win<=0; s1_vany<=0; s1_m0<=0; s1_m1<=0; s1_bmax<=0;
+        end else begin
+            s1_v0<=iv0; s1_v1<=iv1; s1_l1win<=i_l1win; s1_vany<=(iv0|iv1);
+            s1_m0<=in0; s1_m1<=in1; s1_bmax<=i_bmax;
+        end
+    end
+
+    // ---------------- Stage 2: periodic max-hold recurrence ----------------
     reg  [IDX_W-1:0] kcnt;
     reg  [MET_W-1:0] pk_m;
     reg  [IDX_W-1:0] pk_idx;
     reg  [MET_W-1:0] floor;
 
-    wire [MET_W-1:0] mm [0:1];
-    assign mm[0] = m_metric[0 +: MET_W];
-    assign mm[1] = m_metric[MET_W +: MET_W];
+    wire [IDX_W-1:0] idx0 = kcnt;
+    wire [IDX_W-1:0] idx1 = kcnt + (s1_v0 ? 1'b1 : 1'b0);
+    wire [1:0]       nvalid = {1'b0,s1_v0} + {1'b0,s1_v1};
+    wire b0 = s1_v0 && (idx0 == P-1);      // lane0 is the period boundary (the reachable case)
+    wire b1 = s1_v1 && (idx1 == P-1);      // lane1 is the boundary (parity-unreachable here)
 
-    // ----- one scalar peak_detector step (combinational next-state) -----
-    // inputs: state (kc,pm,pi,fl,ms,lk) + (valid, metric); outputs: next state
-    function [IDX_W-1:0] mstart_of; input [IDX_W-1:0] idx; reg [IDX_W:0] s; begin
-        s = {1'b0, idx} - TAP_OFFSET[IDX_W:0];
-        mstart_of = s[IDX_W] ? (s[IDX_W-1:0] + P[IDX_W-1:0]) : s[IDX_W-1:0];
-    end endfunction
+    // normal (no boundary in this beat): one compare against the pre-selected beat max
+    wire             win     = (s1_bmax > pk_m);
+    wire [MET_W-1:0] norm_pk = win ? s1_bmax : pk_m;
+    wire [IDX_W-1:0] norm_idx= win ? (s1_l1win ? idx1 : idx0) : pk_idx;
 
-    // lane0 step
-    wire       v0 = m_valid[0];
-    wire       nm0 = (mm[0] > pk_m);
-    wire [MET_W-1:0] pm0 = nm0 ? mm[0] : pk_m;
-    wire [IDX_W-1:0] pi0 = nm0 ? kcnt  : pk_idx;
-    wire       bnd0 = (kcnt == P-1);
-    wire       vp0  = ({8'd0, pm0} >= floor * THRESHOLD);
-    // leaky floor — compute in a FULLY-SIGNED wire (so >>> stays arithmetic), then truncate
-    // and v-gate separately. Folding this into an unsigned ternary would demote >>> to a
-    // logical shift (unsigned context) and blow floor up when mm<floor.
-    wire signed [MET_W+1:0] fd0 = $signed({2'b00, mm[0]}) - $signed({2'b00, floor});
-    wire signed [MET_W+1:0] fn0 = $signed({2'b00, floor}) + (fd0 >>> K_FLOOR);
-    wire [MET_W-1:0] fl0 = v0 ? fn0[MET_W-1:0] : floor;
-    // state after lane0
-    wire [MET_W-1:0] s1_pm  = !v0 ? pk_m   : (bnd0 ? {MET_W{1'b0}} : pm0);
-    wire [IDX_W-1:0] s1_pi  = !v0 ? pk_idx : (bnd0 ? {IDX_W{1'b0}} : pi0);
-    wire [IDX_W-1:0] s1_kc  = !v0 ? kcnt   : (bnd0 ? {IDX_W{1'b0}} : kcnt + 1'b1);
-    wire [MET_W-1:0] s1_fl  = fl0;
-    wire             s1_lk  = (v0 && bnd0 && vp0) ? 1'b1 : lock;
-    wire [IDX_W-1:0] s1_ms  = (v0 && bnd0 && vp0) ? mstart_of(pi0) : m_start;
+    // b0 close (lane0 only): period N max includes lane0, excludes lane1 (next period)
+    wire             l0win  = s1_v0 && (s1_m0 > pk_m);
+    wire [MET_W-1:0] c0_pk  = l0win ? s1_m0 : pk_m;
+    wire [IDX_W-1:0] c0_idx = l0win ? idx0  : pk_idx;
 
-    // lane1 step (on state-after-lane0)
-    wire       v1 = m_valid[1];
-    wire       nm1 = (mm[1] > s1_pm);
-    wire [MET_W-1:0] pm1 = nm1 ? mm[1] : s1_pm;
-    wire [IDX_W-1:0] pi1 = nm1 ? s1_kc : s1_pi;
-    wire       bnd1 = (s1_kc == P-1);
-    wire       vp1  = ({8'd0, pm1} >= s1_fl * THRESHOLD);
-    wire signed [MET_W+1:0] fd1 = $signed({2'b00, mm[1]}) - $signed({2'b00, s1_fl});
-    wire signed [MET_W+1:0] fn1 = $signed({2'b00, s1_fl}) + (fd1 >>> K_FLOOR);
-    wire [MET_W-1:0] fl1 = v1 ? fn1[MET_W-1:0] : s1_fl;
-    wire [MET_W-1:0] s2_pm  = !v1 ? s1_pm : (bnd1 ? {MET_W{1'b0}} : pm1);
-    wire [IDX_W-1:0] s2_pi  = !v1 ? s1_pi : (bnd1 ? {IDX_W{1'b0}} : pi1);
-    wire [IDX_W-1:0] s2_kc  = !v1 ? s1_kc : (bnd1 ? {IDX_W{1'b0}} : s1_kc + 1'b1);
-    wire [MET_W-1:0] s2_fl  = fl1;
-    wire             s2_lk  = (v1 && bnd1 && vp1) ? 1'b1 : s1_lk;
-    wire [IDX_W-1:0] s2_ms  = (v1 && bnd1 && vp1) ? mstart_of(pi1) : s1_ms;
+    // b1 close (lane0 folded first, then lane1 closes): kept for faithfulness
+    wire [MET_W-1:0] t_pk  = (s1_v0 && (s1_m0>pk_m)) ? s1_m0 : pk_m;
+    wire [IDX_W-1:0] t_idx = (s1_v0 && (s1_m0>pk_m)) ? idx0  : pk_idx;
+    wire             l1b1  = s1_v1 && (s1_m1 > t_pk);
+    wire [MET_W-1:0] c1_pk = l1b1 ? s1_m1 : t_pk;
+    wire [IDX_W-1:0] c1_idx= l1b1 ? idx1  : t_idx;
+
+    // leaky floor — 2-step EMA (lane0 then lane1), fully-signed (so >>> stays arithmetic)
+    wire signed [MET_W+1:0] f0  = $signed({2'b00, floor});
+    wire signed [MET_W+1:0] fn0 = f0 + (($signed({2'b00, s1_m0}) - f0) >>> K_FLOOR);
+    wire [MET_W-1:0] fa = s1_v0 ? fn0[MET_W-1:0] : floor;          // floor after lane0
+    wire signed [MET_W+1:0] f1  = $signed({2'b00, fa});
+    wire signed [MET_W+1:0] fn1 = f1 + (($signed({2'b00, s1_m1}) - f1) >>> K_FLOOR);
+    wire [MET_W-1:0] floor_next = s1_v1 ? fn1[MET_W-1:0] : fa;     // floor after lane1
+
+    // commit register (-> stage 3)
+    reg              cm_en;
+    reg [IDX_W-1:0]  cm_idx;
+    reg [MET_W-1:0]  cm_pk, cm_floor;
 
     always @(posedge clk) begin
         if (!rst_n) begin
-            kcnt<=0; pk_m<=0; pk_idx<=0; floor<=0; m_start<=0; lock<=1'b0;
+            kcnt<=0; pk_m<=0; pk_idx<=0; floor<=0;
+            cm_en<=1'b0; cm_idx<=0; cm_pk<=0; cm_floor<=0;
+        end else if (s1_vany) begin
+            floor <= floor_next;
+            if (b0) begin                         // lane0 closes period N
+                cm_en <= 1'b1; cm_idx <= c0_idx; cm_pk <= c0_pk; cm_floor <= floor;
+                pk_m  <= s1_v1 ? s1_m1 : {MET_W{1'b0}};   // lane1 opens period N+1 @ index 0
+                pk_idx<= {IDX_W{1'b0}};
+                kcnt  <= s1_v1 ? 17'd1 : 17'd0;
+            end else if (b1) begin                // lane1 closes period N (unreachable here)
+                cm_en <= 1'b1; cm_idx <= c1_idx; cm_pk <= c1_pk; cm_floor <= fa;
+                pk_m  <= {MET_W{1'b0}}; pk_idx <= {IDX_W{1'b0}}; kcnt <= {IDX_W{1'b0}};
+            end else begin                        // no boundary this beat
+                cm_en <= 1'b0;
+                pk_m  <= norm_pk; pk_idx <= norm_idx; kcnt <= kcnt + nvalid;
+            end
         end else begin
-            kcnt<=s2_kc; pk_m<=s2_pm; pk_idx<=s2_pi; floor<=s2_fl; m_start<=s2_ms; lock<=s2_lk;
+            cm_en <= 1'b0;                        // idle beat: no commit
+        end
+    end
+
+    // ---------------- Stage 3: m_start = (pk_idx - TAP_OFFSET) mod P + validity gate ------
+    wire [IDX_W:0]   sub      = {1'b0, cm_idx} - TAP_OFFSET[IDX_W:0];
+    wire [IDX_W-1:0] mstart_n = sub[IDX_W] ? (sub[IDX_W-1:0] + P[IDX_W-1:0]) : sub[IDX_W-1:0];
+    wire             vp       = ({8'd0, cm_pk} >= cm_floor * THRESHOLD);
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            m_start <= 0; lock <= 1'b0;
+        end else if (cm_en && vp) begin
+            m_start <= mstart_n; lock <= 1'b1;
         end
     end
 endmodule

@@ -699,4 +699,27 @@ so the truncated `P`-override D-vector check stands in here.)
 (61.5 MSPS, II=2) *and* no multipliers. The 16-bit `preamble_corr_stream` / `corr_top_stream`
 remain the **reference datapath model** (bit-exact anchor). `L=2` (≈190 MSPS, 2 spc) is an
 SSR scalability point that fits area-wise (0 DSP, 18 % LUT) but needs the `peak_detect_l2`
-lock path pipelined to pass 100 MHz+ — left as the next task.
+lock path pipelined to pass 100 MHz+ — **now addressed in §11.6**.
+
+### 11.6 `peak_detect_l2` pipelined for 100 MHz (L=2 timing fix)
+
+The §11.4 L=2 miss (**−0.509 ns**) was the single-cycle detector's `pk_m → m_start` path
+(~21 levels = the 2-metric compare chain in the max-hold recurrence **+** the
+`(pk_idx − TAP_OFFSET) mod P` at commit). `peak_detect_l2.v` is now a **3-stage pipeline**
+(the `L=1` scalar `peak_detector` path is untouched, so §11.4's L=1 numbers stand):
+
+| stage | work | effect on critical path |
+|---|---|---|
+| 1 — lane select | pick the larger of the beat's two lanes (input-only, **off** the recurrence) | max-hold now does **one** compare, not a 2-deep chain |
+| 2 — max-hold | periodic max register (one compare) + leaky-floor 2-step EMA + per-valid-lane index; latch raw commit `{idx, pk, floor}` at a boundary | recurrence ≈ 1 compare + muxes |
+| 3 — commit | `m_start = (pk_idx − TAP_OFFSET) mod P` + gate `pk ≥ THRESHOLD·floor` | mod-P and the vp compare moved **out** of the recurrence |
+
+**Behaviour unchanged, latency only** — `m_start`/`lock` are delayed ~2 cycles; their VALUES
+and the commit instants are identical. Verilator gates (L=2, FULL length) vs the pre-pipeline
+reference, all **PASS and identical**: real 294 912 + all 8 vectors metric bit-exact, m_start
+44097 / D & lock 1 (byte-for-byte the §11.2 table), 6 random-init seeds invariant (sha
+`5129042bfc35`, m_start 44097 every seed), 2.0 samp/clk, reset-tvalid-high ignored, N=70
+7/7 bit-exact. The exact period-boundary split (lane0 closes period N, lane1 opens N+1) is
+preserved; the boundary always lands on lane0 (kcnt odd after warm-up, P−1 odd). **Laptop
+action: re-run L=2 P&R on this revision** to confirm the `pk_m → m_start` path now closes
+≥ 100 MHz (the §11.4 L=2 row is pre-pipeline and should be superseded by that re-run).
