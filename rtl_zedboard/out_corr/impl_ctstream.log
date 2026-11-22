@@ -1,0 +1,11 @@
+########## corr_top_stream @ 8.130ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 3 warnings.
+route_design completed successfully
+# puts "ZZZ_IMPL tag=$TAG period=$PERIOD lcorr=$LCORR ffold=$FFOLD post_route_wns_ns=$wns"
+ZZZ_IMPL tag=cts_p8.130 period=8.130 lcorr=64 ffold=2 post_route_wns_ns=0.206
+########## corr_top_stream @ 10.0ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 3 warnings.
+route_design completed successfully
+# puts "ZZZ_IMPL tag=$TAG period=$PERIOD lcorr=$LCORR ffold=$FFOLD post_route_wns_ns=$wns"
+ZZZ_IMPL tag=cts_p10.0 period=10.0 lcorr=64 ffold=2 post_route_wns_ns=0.872
+=== CTSTREAM IMPL DONE ===

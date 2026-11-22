@@ -1,0 +1,8 @@
+# RTL full-chain (corr_top_stream) synthetic offset check — m_start == D
+# (fed first 6000 samples; valid for clean vectors where the preamble peak dominates
+#  immediately. AWGN vectors need the full-period max-hold + threshold, so their RTL
+#  truncated-window run is not meaningful; noise robustness is covered by run_vectors.py
+#  numpy over full periods — all 8 vectors PASS.)
+clean_D0:    m_start=0    (pk_idx=41)    expect=0     PASS
+clean_D137:  m_start=137  (pk_idx=178)   expect=137   PASS
+clean_D5003: m_start=5003 (pk_idx=5044)  expect=5003  PASS

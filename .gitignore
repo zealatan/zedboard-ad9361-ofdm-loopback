@@ -43,3 +43,5 @@ rtl_zedboard/xsim*.log
 rtl_zedboard/tb/cap.hex
 
 rtl_zedboard/vectors/*.hex
+rtl_zedboard/tb/vec.hex
+rtl_zedboard/tb/dbg_in.hex

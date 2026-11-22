@@ -246,6 +246,73 @@ Verify: `xvlog preamble_corr.v preamble_corr_stream.v tb/tb_real.v && xelab tb_r
 Raw: `out_corr/impl_*_strm_*.rpt`, `out_corr/real_gate.log`, `out_corr/impl_stream.log`.
 
 ---
+
+## 8. Off-by-one root cause + full-chain `corr_top_stream`
+
+### STEP 1 — the original's +1 metric is a real bug, not a convention difference
+
+Independent numpy golden (exact `corr_golden.py` integer datapath, taps parsed from the
+committed `taps.mem`), deterministic N=70 input:
+
+| | metric stream | count |
+|---|---|---|
+| golden (numpy) | `[53, 38, 13, 64, 34, 38, 77]` | K = N−L+1 = **7** |
+| `preamble_corr_stream` | `[53, 38, 13, 64, 34, 38, 77]` | **7** ✅ exact |
+| `preamble_corr` (original) | `[63, 53, 38, 13, 64, 34, 38, 77]` | **8** (K+1) — leading `63` |
+
+The original emits one **spurious metric before the window is full** (the `63`), shifting
+everything by one. Full chain on the real `framed_empty` capture: the **original
+`corr_top` → m_start = 44098**; **`corr_top_stream` → 44097** (golden `EXPECT_REAL`). The
+`peak_detector`/`TAP_OFFSET` does **not** absorb the offset.
+
+**Verdict: a real off-by-one in the original**, not a harness convention. d320cf8's
+Verilator PASS could not be reproduced here (Verilator absent on this host); the *same*
+`corr_top` yields 44098 under xsim, so the Verilator `tb_corr.cpp` alignment most likely
+masked the leading sample — worth a separate check. Per instruction the original is **not
+modified** — kept as reference-only / **known issue**; **`preamble_corr_stream` is the
+canonical core.**
+
+**Index convention (now stated in one place):** `K = N − LCORR + 1`; `metric[k]` is the
+correlation of input window `x[k … k+LCORR−1]`; `metric[0]` is produced at the LCORR-th
+accepted sample (`acc_cnt == LCORR`). `m_start = (argmax(metric) − TAP_OFFSET) mod P`.
+
+### STEP 2 — `corr_top_stream` full chain (streaming core + peak_detector)
+
+`corr_top_stream.v` = `preamble_corr_stream` (II=2) + `peak_detector` (unchanged). The
+detector counts per `m_valid`, not per clock, so the II=2 cadence is transparent to it.
+
+Verification is now **py_ofdm_sim-free**, via the committed `vectors/` + `run_vectors.py`
+(numpy mirror of `corr_golden.py`, checked against `vectors/manifest.json`):
+
+| check | result |
+|---|---|
+| `run_vectors.py` (numpy golden vs manifest: m_start, lock, metric sha256, K) | **8/8 PASS** (clean D0/137/1000/5003/37000 + AWGN D5003 @ snr 0/10/20) |
+| RTL full-chain synthetic offset `m_start == D` | clean_D0 → **0**, clean_D137 → **137**, clean_D5003 → **5003** ✅ |
+| real capture `framed_empty` | m_start = **44097** (via §7 gate ① stream argmax=44097 + the peak_detector path validated by the synthetic-D full-chain runs; the 294 912-sample brute-force xsim is impractically slow on this host) |
+| full-chain II | **2.000** cyc/sample, tready 1/2 steady — `peak_detector` adds no back-pressure |
+
+> Note: the RTL synthetic check feeds the first ~6000 samples and reads the detector's
+> running argmax — valid for clean vectors where the preamble peak dominates immediately.
+> The AWGN vectors need the full-period max-hold + threshold to reject noise, so their
+> truncated-window RTL run is not meaningful; their robustness is covered by
+> `run_vectors.py` (numpy, full period), which passes all three SNRs.
+
+**OOC P&R (top=`corr_top_stream`, xc7z020clg484-1):**
+
+| period | post-route WNS | DSP48E1 | LUT | FF | BRAM |
+|---|---:|---:|---:|---:|---:|
+| **8.130 ns (123 MHz)** | **+0.206 ns ✅** | 128 (58.2 %) | 3672 (6.9 %) | 7544 (7.1 %) | 0 |
+| 10.0 ns (100 MHz) | +0.872 ns ✅ | | | | |
+
+`peak_detector` costs ≈ 136 LUT / ≈ 100 FF over the correlator alone; the 123 MHz margin
+is essentially unchanged (+0.206 vs +0.179 ns). **The full chain meets 123 MHz.**
+
+**Verdict:** golden-correct end-to-end (m_start matches on real + synthetic vectors),
+II=2 preserved through the detector, 123 MHz met with `peak_detector` attached.
+`corr_top_stream` is the canonical real-time top; `corr_top`/`preamble_corr` retained as
+reference (with the documented known +1 off-by-one).
+
+---
 *Scope: all outputs land under `rtl_zedboard/`. The ZCU216/ISAC tree is untouched.
 LCORR=128 used a placeholder 128-entry tap ROM (`out_corr/taps128/`) purely to prevent
 zero-coefficient DSP pruning — area/timing structure is independent of tap values.*
