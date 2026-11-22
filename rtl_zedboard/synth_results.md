@@ -959,7 +959,55 @@ BRAM). `corr_top_tern`, `cfo_estimator`, `rtl_src/` untouched.
 samples bit-exact to `cfo_golden`); forced full-scale saturation (clamps, no wrap); 6 random-init
 seeds invariant; mid-stream reset → re-lock + re-estimate; 1 sample/clock, `tready` steady.
 
-**LAPTOP ACTION: re-run `sync_top_l1` OOC P&R on this revision** — confirm (a) the `cfo_cp_autocorr`
-accumulator path now closes (target 123 MHz, was −1.360 ns / ~106 MHz), and (b) whether the delay
-FIFO now maps to RAMB18 (freeing the 1024 LUTRAM + 583 SRL). The §12.3 numbers are the pre-change
-baseline to supersede.
+**Re-measured — see §12.5** (`643cb49`): **both goals met** — 123 MHz now closes (+0.232 ns), and the
+delay FIFO moved to **BRAM (2×RAMB36)**, freeing the 1024 LUTRAM (→ 0). The §12.3 numbers are the
+superseded baseline.
+
+### 12.5 `sync_top_l1` re-measured on `643cb49` — **123 MHz met, FIFO in BRAM**
+
+Measured commit **`643cb49`** ("pipeline cfo_cp_autocorr (4 DSP MACC) + corrector FIFO→BRAM
+template"); **`cfo_cp_autocorr.v` and `cfo_corrector.v` are the `643cb49` versions** (4-MACC autocorr
++ simple-dual-port BRAM FIFO). Laptop OOC synth+P&R, xc7z020clg484-1.
+
+**§12.3 (`ec80ac7`) ↔ §12.5 (`643cb49`):**
+
+| | `ec80ac7` | **`643cb49`** |
+|---|---:|---:|
+| WNS @100 MHz | +0.587 ✅ | **+0.895 ✅** |
+| WNS @123 MHz | **−1.360 ❌** | **+0.232 ✅** |
+| WNS @150 MHz | −2.572 ❌ | −0.195 ❌ (just) |
+| **fmax** | ~106 MHz | **~146 MHz** |
+| LUT (logic) | 6381 (12.0 %) | 6167 (11.6 %) |
+| LUT as dist-RAM | **1024** | **0** |
+| SRL | 583 | 585 |
+| FF | 12009 (11.3 %) | 11875 (11.2 %) |
+| DSP | 8 | **9** |
+| BRAM | 2×RAMB18 | **2×RAMB36 + 2×RAMB18** (3 tiles) |
+
+**Answers to the specific questions:**
+- **Delay FIFO → BRAM? YES (now).** The 643cb49 simple-dual-port template took: the 2048×32 delay
+  FIFO maps to **2×RAMB36E1** (in `u_corr_rot/cfo_corrector`), and **LUTRAM dropped 1024 → 0**. The
+  2×RAMB18 are the NCO cos/sin ROMs. SRL ≈ 585 remain (the M-symbol / pipeline delays in
+  `cfo_cp_autocorr` + estimator, not the FIFO). Total BRAM 2 → 4 (3 tiles, 2.1 %).
+- **`cfo_cp_autocorr` 4 MACCs → one DSP48 each, with MREG/PREG? YES.** From the P&R DSP-cell
+  properties: `u_est/u_ac/a_ii_reg, a_ir_reg, a_ri_reg`: `AREG=2 BREG=1 MREG=1 PREG=1`;
+  `a_rr_reg`: `AREG=1 BREG=1 MREG=1 PREG=1` — four native MACCs, multiply in **MREG**, accumulate in
+  the **P-register (PREG)**. A 5th DSP (`r_i_reg`, `PREG=1`) does the registered emit combine →
+  `cfo_cp_autocorr` = **5 DSP**; `cfo_corrector` rotator = 4 (`sumI0/Q0 MREG=1`, `pII4/pQC4 PREG=1`);
+  **total DSP = 9** (was 8). CORDIC & `corr_top_tern` still 0 DSP.
+- **New critical path = `corr_top_tern`'s peak detector**, not the CFO blocks. @100 MHz, 8.852 ns /
+  10 levels (CARRY4=6, 65 % route): `u_corr/u_corr/LANE[0].r_met_reg → u_corr/PD1.u_pd/m_start_reg`
+  (the metric → `m_start = (pk_idx − TAP_OFFSET) mod P` commit path in the ternary timing detector).
+  Both CFO blocks (`cfo_cp_autocorr` accumulator *and* `cfo_corrector`) are now **off** the critical
+  path — the limiter moved back into the timing correlator.
+
+**123 MHz met (+0.232 ns).** 150 MHz just misses (−0.195 ns, same peak-detector path); fmax ≈ 146 MHz
+(1 sample/clock → 146 MSPS). Per instruction no RTL change — 150 MHz critical path reported only.
+
+**xsim cross-check on `643cb49` (output-ports only) vs Verilator §12:**
+- `cfo_ep20_D0` (ε=+0.2 noiseless): m_start=0, lock=1, `frac_phase=13107` (ε̂=0.199997).
+- `clean_D5003`: m_start=5003, lock=1, `frac_phase=1` (ε̂≈1.5×10⁻⁵).
+- **Corrected output bit-exact:** the 87 948-sample stream matches
+  `cfo_golden.correct_frame(xr, xi, fstart=m_start+P, 13107)` with **0 mismatches** (δ=0; one fewer
+  sample than §12.3, i.e. +1 added pipeline latency from the 4-MACC autocorr). Frame samples at
+  out_idx 74304… = RTL (459,−136), (−118,112), (−626,−257), (909,137) = golden exactly.

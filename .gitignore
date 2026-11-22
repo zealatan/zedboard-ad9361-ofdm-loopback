@@ -76,3 +76,4 @@ rtl_zedboard/tb/sync_ep20.hex
 rtl_zedboard/tb/sync_d5003.hex
 rtl_zedboard/tb/sync_out.hex
 rtl_zedboard/tb/sync_out_ep20.hex
+rtl_zedboard/tb/sync_out_ep20_v3.hex
