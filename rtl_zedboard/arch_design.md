@@ -124,7 +124,7 @@ or widened without touching its neighbours. The two grey slots (`rate_adapter`,
 
 | Param | Meaning | ZedBoard | RFSoC | Scales |
 |---|---|---|---|---|
-| `L` | samples/clock (SSR) | 1 | N (2/4/8) — **L=1 & L=2 functionally verified**, 16-bit (`preamble_corr_ssr`, §10) and **ternary/0-DSP** (`preamble_corr_tern` + HW peak path, §11) | gearbox width + corr lanes + peak compare tree |
+| `L` | samples/clock (SSR) | 1 | N (2/4/8) — **L=1 & L=2 full sync chains verified**: timing (`preamble_corr_ssr` §10 / ternary 0-DSP `preamble_corr_tern` §11) **and end-to-end CFO est+correct** (`sync_top_l1` §12, `sync_top_l2` §13 — 2 samples/clock, de-interleaved output bit-exact to L=1) | gearbox width + corr lanes + peak compare tree + CP-autocorr lanes + NCO ×L + rotator ×L |
 | `LCORR` | correlator taps | 64 | up to P_PRE (full) | MAC array + tap ROM |
 | `taps` | 16-bit (DSP) **or ternary {−1,0,+1}** (sign-select, 0 DSP) | ternary fits xc7z020 at L=2 | 16-bit on RFSoC (DSP-rich) | MUL array vs adder tree |
 | `W` | IQ bit width | 16 | 16–18 | datapath width |

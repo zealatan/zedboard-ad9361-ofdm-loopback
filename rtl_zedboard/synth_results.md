@@ -1011,3 +1011,36 @@ template"); **`cfo_cp_autocorr.v` and `cfo_corrector.v` are the `643cb49` versio
   `cfo_golden.correct_frame(xr, xi, fstart=m_start+P, 13107)` with **0 mismatches** (δ=0; one fewer
   sample than §12.3, i.e. +1 added pipeline latency from the 4-MACC autocorr). Frame samples at
   out_idx 74304… = RTL (459,−136), (−118,112), (−626,−257), (909,137) = golden exactly.
+
+---
+
+## 13. L=2 sync chain (`sync_top_l2`, 2 samples/clock) — functional sign-off
+
+`sync_top_l2` = `corr_top_tern(L=2)` timing + 2-sample CFO estimate/correct. **New files only**
+(`cfo_cp_autocorr_l2.v`, `cfo_estimator_l2.v`, `cfo_corrector_l2.v`, `sync_top_l2.v`); `sync_top_l1`
+and all L=1 modules + `rtl_src/` **unmodified** (L=1 regression re-run, unchanged — all pass). Spec
+`microarch_cfo.md §8`. **Functional only** (DGX, Verilator); timing/area pending laptop OOC P&R.
+
+- **CP autocorr `cfo_cp_autocorr_l2`**: 2 conj products/clock; parity-agnostic window detection
+  (each lane range-checked vs all M windows — handles even AND odd `fstart`); 8 DSP48 MACCs (4 per
+  lane), combine once at emit. `R` bit-identical to the L=1 autocorr.
+- **Estimate**: shared with L=1 (top-32 slice → reused `cordic_atan2` → `frac_phase`, `step<<8`).
+- **Correct `cfo_corrector_l2`**: `phase_acc` += 2·step/clock, `lane1 = lane0 + step`; 2 ROM lookups
+  + 2 saturating rotators; 64-bit BRAM delay FIFO (2-cycle read). Frame origin handled on lane0
+  (even `fstart`) or lane1 (odd `fstart`).
+
+**Verilator gates (`rtl_cfo_l2_gates.py`, output-ports only, FULL length) — ALL PASS:**
+
+| gate | result |
+|---|---|
+| CFO vectors ×11 + existing ×8 + **real capture** | `frac_phase`, `m_start`/`lock` **identical to L=1**; **de-interleaved corrected samples bit-exact** to `cfo_golden.correct_frame` |
+| odd-`fstart` paths (D=137 → 74441, D=5003 → 79307) | exercised, bit-exact (parity path real, not assumed) |
+| forced full-scale saturation (both lanes) | clamps to ±32768, bit-exact to saturating golden, **no wrap** (1119 rail samples) |
+| random-init ×6 seeds | identical m_start / frac_phase / output-sha every seed |
+| mid-stream reset → re-lock + re-estimate | lock=1, same ε (−0.00157) |
+| **throughput** | **2.000 samples/clock**, `tready` steady (`trdy_low=0`), no backpressure |
+| **L=1 regression** (`rtl_cfo_gates.py`) | unchanged — all pass |
+
+**DSP estimate** ≈ 16 (autocorr 8 + rotator 2×4; CORDIC/NCO 0) + BRAM (64-bit FIFO ~1 RAMB36 + the
+autocorr beat delay line). **LAPTOP ACTION: run `sync_top_l2` OOC P&R** (area/fmax; the L=2 timing
+block is the correlator/accumulator, same class as L=1 §12).

@@ -331,3 +331,66 @@ sample shift absorb into LUTRAM. So ≈ **1 BRAM36, ~8 DSP** total for the whole
   removes it. **To be re-confirmed with a live board capture** (vs this stored empty-frame file).
   (Synthetic `cfo_*` vectors are **per-period-tiled** → every occurrence is bit-identical, so
   k=0 ≡ k=1 and golden == RTL bit-exact; only the non-tiled *real* capture shows the spread/offset.)
+
+---
+
+## 8. L=2 sync chain (2 samples/clock) — `sync_top_l2`
+
+L=2 doubles throughput: `corr_top_tern(L=2)` timing + the CFO estimate/correct at 2 samples/clock.
+New files only (`cfo_cp_autocorr_l2.v`, `cfo_estimator_l2.v`, `cfo_corrector_l2.v`, `sync_top_l2.v`);
+**`sync_top_l1` and all L=1 modules + `rtl_src/` are unmodified** (L=1 regression = `rtl_cfo_gates.py`
+unchanged). AXIS is `{sample1,sample0}` per beat, lane0 = earlier sample (abs `scnt`), lane1 = later
+(`scnt+1`). De-interleaved, the corrected output equals the L=1 `cfo_golden.correct_frame` stream
+**sample-for-sample** (so `cfo_golden.py` stays the single reference; the gate interleaves lane0/lane1).
+
+### 8.1 CP autocorrelation (2 products/clock) — `cfo_cp_autocorr_l2`
+Two conj products per clock (lane0, lane1). **Parity-agnostic window detection** (no "window starts
+on lane0" assumption — mirrors the `peak_detect_l2` lesson): each lane's absolute index is range-
+checked against ALL M body-partner windows `[ws_j, ws_j+CP_LEN)`, `ws_j = fstart+(SKIP+j)·SYM_LEN+NSC`.
+
+| `fstart` parity | window start `ws_j` parity | first in-window sample | lanes per window |
+|---|---|---|---|
+| even | even | lane0 of a beat | 16 beats × {lane0,lane1} = 32 |
+| odd  | odd  | lane1 of the first beat | first beat lane1 only, then 15×2, last beat lane0 only = 32 |
+
+Each lane feeds its own 4 DSP48 **MACCs** (8 total: `a_{rr,ii,ri,ir}{0,1}`), accumulate in the P-reg;
+the 8 sub-accumulators combine **once** at emit: `r_i=(a_rr0+a_rr1)+(a_ii0+a_ii1)`,
+`r_q=(a_ri0+a_ri1)−(a_ir0+a_ir1)`. A product counter emits `r_valid` when exactly `M·CP_LEN=128`
+products have accumulated (windows are disjoint → total is exactly 128, no overshoot). **`R` is
+bit-identical to the L=1 autocorr** (verified on all 11 vectors incl. odd `fstart` 74441/79307).
+
+### 8.2 Estimate (shared with L=1)
+Per-frame, once: top-32 slice → `cordic_atan2` (unmodified `rtl_src/`) → `frac_phase` →
+`step_word=frac_phase<<8`. `cfo_estimator_l2` = `cfo_estimator` with the L=2 autocorr front-end;
+`frac_phase`/`step_word` bit-identical to L=1.
+
+### 8.3 Correction (2 lanes) — `cfo_corrector_l2`
+Phase accumulator advances **2·step/clock**; `lane1 phase = lane0 phase + step`. Two NCO ROM
+lookups + two saturating rotators; delay FIFO is **64-bit** wide (BRAM, 2-cycle read, DEPTH beats).
+The frame origin (phase 0 at `fstart`) lands on lane0 (even `fstart`) or lane1 (odd `fstart`) — both
+handled. Per-beat `phase_acc` = lane0 phase; update:
+
+| case | condition | lane0 phase | lane1 phase | `phase_acc` next |
+|---|---|---|---|---|
+| start_even | `out_idx0 == fstart` | 0 (rotate) | `step` | `2·step` |
+| start_odd  | `out_idx1 == fstart`, `out_idx0 = fstart−1` | — (bypass) | **0** (rotate) | `step` |
+| steady     | `correcting` | `phase_acc` | `phase_acc+step` | `phase_acc + 2·step` |
+| pre-frame  | `out_idx < fstart` | bypass | bypass | 0 |
+
+This yields `phase = (out_idx − fstart)·step` for every rotated sample regardless of parity (checked
+against golden for D=137/5003 → odd `fstart`). Pipeline mirrors L=1 corrector stage-for-stage, doubled
+per lane (FIFO delay + 5 stages). Samples before `fstart` pass through exactly.
+
+### 8.4 Conventions / budget
+Scheduler, warm-up (`fstart = m_start + P`, frame in the period after the boundary lock), reset, and
+tvalid-in-reset are identical to L=1 (§2.1/§4). All valid/tag regs reset; `tready` held high.
+**DSP** ≈ 16 (autocorr 8 + rotator 2×4) + CORDIC/NCO 0. **BRAM**: 64-bit delay FIFO (~1 RAMB36) +
+the beat delay line in the autocorr. Functional only (Verilator); LUT/FF/DSP/BRAM and fmax pending
+laptop OOC P&R.
+
+### 8.5 Verilator gates (`rtl_cfo_l2_gates.py`, output-ports only, FULL length) — ALL PASS
+11 CFO vectors + 8 existing + real capture: `frac_phase`, `m_start`/`lock` **identical to L=1**, and
+the **de-interleaved corrected samples bit-exact to `cfo_golden.correct_frame`**; forced full-scale
+saturation on both lanes (clamps, no wrap); 6 random-init seeds invariant; mid-stream reset → re-lock
++ re-estimate; **2.000 samples/clock**, `tready` steady. **L=1 regression** (`rtl_cfo_gates.py`)
+unchanged — all pass.
