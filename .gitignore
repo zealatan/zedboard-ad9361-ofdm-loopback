@@ -65,3 +65,7 @@ rtl_zedboard/tb/ssr70.hex
 rtl_zedboard/tb/ssr70_gold.hex
 rtl_zedboard/tb/ssr_in.hex
 rtl_zedboard/tb/ssr_gold.hex
+rtl_zedboard/obj_ssr/
+rtl_zedboard/obj_ssrR/
+rtl_zedboard/ssr_err.txt
+rtl_zedboard/tb/*_ssr.bin

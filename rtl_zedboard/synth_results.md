@@ -555,3 +555,25 @@ xelab tb_ssr_ms -s sm -generic_top NB=4000 -generic_top NG=8000 && xsim sm -runa
 # throughput:  xelab tb_ssr_tput -s st && xsim st -runall
 # peak_detector wrapper: xelab tb_ssr_pd -s sp -generic_top PT=7936 -generic_top EXP=5003 && xsim sp -runall
 ```
+
+### Verilator cross-check (DGX, output-ports only, FULL length) — confirms §10, no contradictions
+
+Re-ran the L=2 SSR on Verilator 5.044 (2-state) to cross-check the xsim sign-off, at
+**full length** (xsim §10 used 8 000-sample prefixes and 3 vectors). TB:
+`tb/corr_ssr_tb.v` (wrapper) + `tb/tb_ssr.cpp`; `s_axis_tvalid` gated on `rst_n` per the
+§10 warm-up note; the interleaved per-lane metric is compared to `golden`, and serialized
+(SW) through the same `corr_golden` peak path for `m_start`.
+
+| gate (Verilator, full length) | result | vs §10 (xsim) |
+|---|---|---|
+| N=70 interleaved == golden | **7/7 bit-exact** (incl. metric[0]=1169) | same |
+| **real `framed_empty` FULL 294 912 samples** | **294 849 metrics all bit-exact**; m_start **44097**, per-period 44097×4 | **extends** §10's 8 000-prefix → full capture |
+| **all 8 `vectors/` FULL 148 608 samples (incl. AWGN 20/10/0 dB)** | **148 545 metrics each bit-exact**; m_start == D (0/137/1000/5003/37000; AWGN→5003) | **extends** §10 (3 vectors, 8 k prefix, no AWGN m_start) |
+| random-init (`--x-initial unique +rand+reset`, seeds 1/2/3/7/42/99) | interleaved == golden AND m_start = 44097 **every seed** | same (6 seeds vs 3; full length) |
+
+**Difference from §10: none — no contradictions.** Everything xsim reported, Verilator
+reproduces bit-for-bit, and the extended coverage (full-length real + all 8 vectors incl.
+AWGN + 6 random seeds) surfaced **no** new discrepancy. (Unlike the L=1 `corr_top_stream`
+case in §8 STEP 3, where Verilator *inverted* an xsim finding, the SSR core is clean in
+both simulators — its valid/warm/emit registers are all reset, confirmed by random-init
+invariance.) Throughput (2.0 samples/clock) is as §10; not re-measured here. RTL unchanged.
