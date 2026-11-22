@@ -661,24 +661,36 @@ constants, shift register in FFs). Post-route WNS:
 | config | 100 MHz | 123 MHz | 150 MHz | 200 MHz | LUT | FF | DSP | BRAM |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | **L=1** (1 spc) | +1.248 ✅ | **+0.134 ✅** | −0.332 ❌ | −1.689 ❌ | 4797 (9.0 %) | 10038 (9.4 %) | **0** | 0 |
-| **L=2** (2 spc) | **−0.509 ❌** | −2.978 ❌ | −4.071 ❌ | −6.050 ❌ | 9545 (17.9 %) | 17723 (16.7 %) | **0** | 0 |
+| L=2 — single-cycle pd (orig) | −0.509 ❌ | −2.978 ❌ | −4.071 ❌ | −6.050 ❌ | 9545 (17.9 %) | 17723 (16.7 %) | 0 | 0 |
+| **L=2 — pipelined pd (`c5cf4c7`)** | **+1.187 ✅** | **+0.147 ✅** | −1.362 ❌ | — | 9437 (17.7 %) | 17870 (16.8 %) | **0** | 0 |
+
+**L=2 fix (collaborator `c5cf4c7`, RTL unchanged by me):** the single-cycle
+`peak_detect_l2` lock path was split into 3 stages (lane-select → max-hold → commit),
+moving the `(pk_idx−TAP_OFFSET) mod P` + 2-metric compare off the recurrence. Re-measured
+here: **100 MHz −0.509 → +1.187 ns, 123 MHz −2.978 → +0.147 ns** (now MET); LUT/FF
+essentially unchanged (17.9 % → 17.7 %, 16.7 % → 16.8 %), DSP still 0. **fmax ≈ 95 → ≈125 MHz.**
+The critical path **moved off the detector onto the correlator** (see below) — the detector
+is no longer the limiter.
 
 **fmax & throughput** (throughput = fmax × L):
 
 | core | taps | DSP | fmax | spc | **throughput** | LUT | FF |
 |---|---|---:|---:|---:|---:|---:|---:|
 | **`corr_top_tern` L=1** | ternary | **0** | **123 MHz met** (≈143 ceiling) | 1 | **123 MSPS** | 4797 (9 %) | 10038 (9.4 %) |
-| **`corr_top_tern` L=2** | ternary | **0** | **≈95 MHz** (fails 100) | 2 | **≈190 MSPS** | 9545 (18 %) | 17723 (17 %) |
+| **`corr_top_tern` L=2** (pipelined pd) | ternary | **0** | **123 MHz met** (≈125 ceiling) | 2 | **≈247 MSPS** | 9437 (17.7 %) | 17870 (16.8 %) |
 | `corr_top_stream` (reference) | 16-bit | 128 | 123 MHz met | 1 (II=2) | 61.5 MSPS | 3672 (6.9 %) | 7544 (7.1 %) |
 
 **Critical paths (one line each):**
 - **L=1** (123 MHz met, ~143 MHz ceiling): final **adder-tree stage → α-max-β-min
   magnitude** (`tre_reg[6] → r_hi_reg`, 10 levels / CARRY4=6). The reduction-tail +
   magnitude compare, not tap-select.
-- **L=2** (fails 100 MHz by 0.509 ns): the **L=2 lock detector `peak_detect_l2`**
-  (`pk_m_reg → m_start_reg`, 21 levels / CARRY4=15) — the 2-metric/clock chained peak
-  compare + `(pk_idx − TAP_OFFSET) mod P`. **The correlator datapath is NOT the limiter;
-  the HW peak path is.** Per instruction, reported only — no RTL change attempted.
+- **L=2, single-cycle pd (orig, fails 100 MHz by 0.509 ns):** the **lock detector
+  `peak_detect_l2`** (`pk_m_reg → m_start_reg`, 21 levels / CARRY4=15) — the 2-metric/clock
+  chained peak compare + `(pk_idx − TAP_OFFSET) mod P`. The HW peak path was the limiter.
+- **L=2, pipelined pd (`c5cf4c7`, 123 MHz met +0.147 ns):** critical path **moved onto the
+  correlator** — final **adder-tree stage → α-max-β-min magnitude**
+  (`LANE[1].tre_reg[6] → LANE[1].r_lo_reg`, 11 levels / CARRY4=7), the *same* limiter as L=1.
+  The detector is off the critical path; L=2 now tracks L=1's ~125 MHz ceiling.
 
 **xsim cross-check (output-ports only) vs the Verilator gates in §11.2:**
 
@@ -697,9 +709,12 @@ so the truncated `P`-override D-vector check stands in here.)
 **`L=1` is the build**: 0 DSP (frees all 128 DSP the 16-bit stream used), 123 MHz met,
 **123 MSPS at 1 sample/clock** — higher throughput than the 16-bit `corr_top_stream`
 (61.5 MSPS, II=2) *and* no multipliers. The 16-bit `preamble_corr_stream` / `corr_top_stream`
-remain the **reference datapath model** (bit-exact anchor). `L=2` (≈190 MSPS, 2 spc) is an
-SSR scalability point that fits area-wise (0 DSP, 18 % LUT) but needs the `peak_detect_l2`
-lock path pipelined to pass 100 MHz+ — **now addressed in §11.6**.
+remain the **reference datapath model** (bit-exact anchor). **`L=2` now also meets timing**
+(§11.6 pipelined `peak_detect_l2`, re-measured §11.4): **123 MHz met (+0.147 ns), ≈247 MSPS
+at 2 spc, 0 DSP, 17.7 % LUT / 16.8 % FF** — its critical path moved off the detector onto the
+same adder-tree→magnitude path as L=1 (~125 MHz ceiling). So the SSR L=2 ternary core is a
+viable xc7z020 build too (2× throughput for ~2× LUT/FF, still no multipliers); L=1 stays the
+default for the 30.72 MSPS ZedBoard requirement.
 
 ### 11.6 `peak_detect_l2` pipelined for 100 MHz (L=2 timing fix)
 

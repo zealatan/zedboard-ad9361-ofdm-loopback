@@ -1,0 +1,16 @@
+########## L=2 (pipelined pd) period=10.0ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 369 warnings.
+route_design completed successfully
+# puts "ZZZ_TERN tag=$TAG L=$Lp period=$PERIOD post_route_wns_ns=$wns"
+ZZZ_TERN tag=L2v2_p10.0 L=2 period=10.0 post_route_wns_ns=1.187
+########## L=2 (pipelined pd) period=8.130ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 369 warnings.
+route_design completed successfully
+# puts "ZZZ_TERN tag=$TAG L=$Lp period=$PERIOD post_route_wns_ns=$wns"
+ZZZ_TERN tag=L2v2_p8.130 L=2 period=8.130 post_route_wns_ns=0.147
+########## L=2 (pipelined pd) period=6.667ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 369 warnings.
+route_design completed successfully
+# puts "ZZZ_TERN tag=$TAG L=$Lp period=$PERIOD post_route_wns_ns=$wns"
+ZZZ_TERN tag=L2v2_p6.667 L=2 period=6.667 post_route_wns_ns=-1.362
+=== L2v2 DONE ===
