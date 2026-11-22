@@ -85,8 +85,8 @@ module peak_detect_l2 #(
     wire [IDX_W-1:0] idx0 = kcnt;
     wire [IDX_W-1:0] idx1 = kcnt + (s1_v0 ? 1'b1 : 1'b0);
     wire [1:0]       nvalid = {1'b0,s1_v0} + {1'b0,s1_v1};
-    wire b0 = s1_v0 && (idx0 == P-1);      // lane0 is the period boundary (the reachable case)
-    wire b1 = s1_v1 && (idx1 == P-1);      // lane1 is the boundary (parity-unreachable here)
+    wire b0 = s1_v0 && (idx0 == P-1);      // lane0 is the period boundary (P even — e.g. 74304)
+    wire b1 = s1_v1 && (idx1 == P-1);      // lane1 is the boundary (P odd — tb/pdl2_sweep verified)
 
     // normal (no boundary in this beat): one compare against the pre-selected beat max
     wire             win     = (s1_bmax > pk_m);
@@ -129,7 +129,7 @@ module peak_detect_l2 #(
                 pk_m  <= s1_v1 ? s1_m1 : {MET_W{1'b0}};   // lane1 opens period N+1 @ index 0
                 pk_idx<= {IDX_W{1'b0}};
                 kcnt  <= s1_v1 ? 17'd1 : 17'd0;
-            end else if (b1) begin                // lane1 closes period N (unreachable here)
+            end else if (b1) begin                // lane1 closes period N (odd-P path; verified)
                 cm_en <= 1'b1; cm_idx <= c1_idx; cm_pk <= c1_pk; cm_floor <= fa;
                 pk_m  <= {MET_W{1'b0}}; pk_idx <= {IDX_W{1'b0}}; kcnt <= {IDX_W{1'b0}};
             end else begin                        // no boundary this beat
