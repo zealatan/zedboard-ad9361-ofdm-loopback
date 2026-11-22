@@ -111,6 +111,27 @@ Expected std of `ε̂` (subcarrier spacings), `CP_LEN=32`, `M=4` (N=128):
 The golden gate checks the measured error vs these (tolerance = 3·std, generous — the formula is
 an order-of-magnitude reference; CP samples share the OFDM envelope so the constant is approximate).
 
+### 1.5 `cfo_cp_autocorr` pipeline — cycle alignment (timing fix)
+
+Laptop §12.3 put the new critical path in `cfo_cp_autocorr` (`pr DSP → acc_i`, 9.358 ns, CARRY4×10,
+unpipelined — DSP multiply, fabric combine-add, and the 41-bit accumulate all in one cycle). Fixed
+by **four native DSP48 MACCs** (one per real product stream), with the per-sample accumulate in the
+DSP **P-register** and the complex combine done **once** at emit:
+
+| stage | reg | datapath | window tag carried |
+|---|---|---|---|
+| S0 | FSM + capture | window FSM (symphase/symidx, `scnt`, NSC delay line); latch sample pair `m_dr/m_di/m_cr/m_ci` | `m_en ← acc_now`, `m_last ← last_acc` |
+| S1 | products (MREG) | `p_rr=dr·cr, p_ii=di·ci, p_ri=dr·ci, p_ir=di·cr` | `a_en ← m_en`, `a_last1 ← m_last` |
+| S2 | accumulators (P-reg) | if `a_en`: `a_rr+=p_rr, a_ii+=p_ii, a_ri+=p_ri, a_ir+=p_ir` | `a_last2 ← a_last1` |
+| S3 | combine (1 add) | `r_i = a_rr + a_ii`, `r_q = a_ri − a_ir`; `r_valid ← a_last2` | — |
+
+**Why four MACCs, not pre-summed** `pr=dr·cr+di·ci` into one accumulator: pre-summing needs a fabric
+adder *between* the DSP and the accumulator (exactly the old CARRY4 path). Four separate MACCs keep
+the add inside the DSP P-register, so the per-sample recurrence is a single DSP accumulate and the
+41-bit complex-combine add moves to its own one-shot emit stage (S3, off the per-sample path).
+`a_last2` is registered through S2 so that at S3 the accumulators already include the final product
+(added at S2). Estimate values unchanged; `r_valid` latency +3 cycles.
+
 ---
 
 ## 2. CFO correction (NCO + rotator)
@@ -149,25 +170,29 @@ peak/median degrades with uncorrected CFO — §4).
 
 The single-cycle corrector missed 100 MHz on laptop P&R (−3.947 ns, fmax ~72 MHz): the path was
 `waddr → distributed-RAM FIFO read (RAMS64E+MUXF7/F8, fanout ~1047) → saturating rotator (2 DSP)
-→ output`, 13.894 ns, unpipelined. The FIFO is now a **BRAM** (`ram_style="block"`, synchronous
-registered read) and the read→rotate→saturate cloud is split one register per stage (the multiply
-gets input+output regs → DSP48 `MREG`/`PREG`). **Values unchanged; output latency grows by the
-pipeline depth.** The NCO phase for an output sample must meet that sample at the multiply, so the
-phase index computed at the address stage is pipelined alongside the sample:
+→ output`, 13.894 ns, unpipelined. The FIFO is now a **simple-dual-port BRAM** (separate write/read
+pointers, synchronous registered read + **BRAM output register** → 2-cycle read; `ram_style="block"`,
+`shreg_extract="no"` so it is not pulled into LUTRAM/SRL) and the read→ROM→multiply→sum→saturate
+cloud is split one register per stage (multiply gets input+output regs → DSP48 `MREG`/`PREG`).
+**Values unchanged; output latency grows by the pipeline depth.** The NCO phase for an output sample
+must meet that sample at the multiply, so the phase index computed at the address stage is pipelined
+alongside the sample — the control is registered **twice** (S1,S2) to match the 2-cycle BRAM read:
 
 | stage | reg | datapath | phase/control carried |
 |---|---|---|---|
-| S0 | — | `out_idx = scnt − DEPTH`; present FIFO read addr `= waddr`; advance `phase_acc` (+=step if correcting; 0 at `fstart`) | compute `idx0 = phase_acc[31:24]`, `do_rot0` for `out_idx` |
-| S1 | `rd_data` | BRAM registered read → `x[out_idx]` | `idx1 ← idx0`, `do_rot1`, `ov1 ← full` |
-| S2 | `cos2/sin2`, `byp2` | ROM lookup `cos/sin = ROM[idx1]`; carry sample | `do_rot2`, `ov2` |
-| S3 | `pII/pQQ/pQC/pIS` | four products `I·cos, Q·sin, Q·cos, I·sin` (DSP `MREG`) | `byp3`, `do_rot3`, `ov3` |
-| S4 | `m_axis_tdata` | `(ΣI)>>>15`, `(ΣQ)>>>15` → `sat16`; mux bypass (`do_rot3?rot:byp3`) (DSP `PREG`/out reg) | `m_axis_tvalid ← ov3` |
+| S0 | — | `out_idx = scnt − DEPTH`; present read ptr; advance `phase_acc` (+=step if correcting; 0 at `fstart`) | `idx0 = phase_acc[31:24]`, `do_rot0` |
+| S1 | `ram_q` | BRAM read (read-first → `x[out_idx]`) | `idx1 ← idx0`, `do_rot1`, `ov1 ← full` |
+| S2 | `rd_data` | BRAM output register (sample now aligned with `idx2`) | `idx2 ← idx1`, `do_rot2`, `ov2` |
+| S3 | `cos3/sin3`, `byp3` | ROM lookup `cos/sin = ROM[idx2]`; carry sample | `do_rot3`, `ov3` |
+| S4 | `pII/pQQ/pQC/pIS` | four products `I·cos, Q·sin, Q·cos, I·sin` (DSP `MREG`) | `byp4`, `do_rot4`, `ov4` |
+| S5 | `m_axis_tdata` | `(ΣI)>>>15`, `(ΣQ)>>>15` → `sat16`; mux bypass (`do_rot4?rot:byp4`) (DSP `PREG`/out reg) | `m_axis_tvalid ← ov4` |
 
-So the sample at `out_idx` is rotated by `phase = (out_idx − fstart)·step` because `idx0` (computed
-from `phase_acc` at S0 for `out_idx`) travels with `x[out_idx]` (read at S1) and meets its `cos/sin`
-at S2 — the phase origin stays pinned to `fstart` regardless of the added latency. Total output
-latency = `DEPTH` (FIFO) + 4 (pipeline). `DEPTH=2048` still covers the estimation latency (~1765)
-+ the 4 extra stages. All valid/tag regs reset; `tvalid` ignored in reset.
+So the sample at `out_idx` is rotated by `phase = (out_idx − fstart)·step` because `idx0` (from
+`phase_acc` at S0 for `out_idx`) travels through S1/S2 to meet `x[out_idx]` (read at S2) and its
+`cos/sin` at S3 — the phase origin stays pinned to `fstart` regardless of latency. Total output
+latency = `DEPTH` (FIFO) **+ 5** (2-cycle read + ROM + mult + sum). `DEPTH=2048` still covers the
+estimation latency (now ~1768 after the `cfo_cp_autocorr` pipeline §1.5) + the 5 stages. All
+valid/tag regs reset; `tvalid` ignored in reset.
 
 ---
 
@@ -283,10 +308,9 @@ sample shift absorb into LUTRAM. So ≈ **1 BRAM36, ~8 DSP** total for the whole
   peak/median stays ~9 for the **full tested range ε ∈ [−0.45, +0.45]** (no ε broke timing).
   So the fractional estimator never has to rescue timing; its job is clean CFO removal for demod.
 
-- **Real-capture `ε̂`: which frame occurrence (why the two gates differ).** The real
-  `framed_empty` capture is a genuine HW capture of ~4 frame repetitions (294 912 ≈ 3.97·P),
-  each with *independent* thermal noise, so the CP-autocorr estimate (M=4 symbols) varies
-  slightly per occurrence `k` (all ≈ 0 — the capture has no real CFO):
+- **Real-capture `ε̂`: which frame occurrence (why the two gates differ), and the residual offset.**
+  The real `framed_empty` capture is a genuine HW capture of ~4 frame repetitions
+  (294 912 ≈ 3.97·P). The CP-autocorr estimate (M=4 symbols) at each occurrence `k`:
 
   | occurrence | absolute `fstart = 44097 + k·P` | `frac_phase` | `ε̂` | used by |
   |---|---|---:|---:|---|
@@ -298,8 +322,12 @@ sample shift absorb into LUTRAM. So ≈ **1 BRAM36, ~8 DSP** total for the whole
   The **RTL necessarily uses k=1**: `corr_top_tern`'s peak detector commits `m_start` at the
   period *boundary*, so the chain can only act on the frame in the *next* period (§2.1, scheduler
   `fstart = m_start + P`). The standalone golden gate `cfo_gates.py` has the whole signal in memory
-  and estimates at k=0 for simplicity. Both are correct estimates from different frames; the
-  spread (−49…−103 LSB ≈ 8×10⁻⁴ subcarrier) is the per-frame noise variance, all ≈ 0.
+  and estimates at k=0. Both are correct estimates, each from its own frame — hence −0.00075 vs
+  −0.00157. **Note the four occurrences are all *negative* (−49/−103/−87/−97 LSB, mean ≈ −84 LSB
+  ≈ −0.0013): this is a small *consistent* offset, not zero-mean noise.** The cause is **not yet
+  identified** (candidates: a true sub-LSB residual CFO in the capture, LO/IQ imbalance, or a
+  timing-offset-induced phase slope across the CP window) and it has **no functional impact** — at
+  ≈ −1.3×10⁻³ subcarrier spacings it is ~1/8 of the ~10⁻² 16-QAM demod tolerance, and correction
+  removes it. **To be re-confirmed with a live board capture** (vs this stored empty-frame file).
   (Synthetic `cfo_*` vectors are **per-period-tiled** → every occurrence is bit-identical, so
-  k=0 ≡ k=1 and golden == RTL bit-exact; only the non-tiled *real* capture shows the per-frame
-  spread.)
+  k=0 ≡ k=1 and golden == RTL bit-exact; only the non-tiled *real* capture shows the spread/offset.)

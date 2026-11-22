@@ -804,10 +804,12 @@ are correct; they estimate from *different frame occurrences* of the real captur
 independent-noise repetitions, all true-ε≈0). The **RTL/`sync_top_l1` uses the k=1 frame**
 (`fstart = m_start + P = 118401`, `frac_phase=−103` → −0.00157) because `corr_top_tern` commits
 `m_start` at the period boundary and the chain acts on the *next* period; the golden gate uses the
-k=0 frame (`fstart = 44097`, `frac_phase=−49` → −0.00075). Per-occurrence spread (k=0..3: −49/−103/
-−87/−97 LSB ≈ ±8×10⁻⁴) is the per-frame noise variance. Full table + rationale in
-`microarch_cfo.md §7` ("Real-capture ε̂: which frame occurrence"). Synthetic `cfo_*` vectors are
-per-period-tiled so k=0≡k=1 (golden==RTL bit-exact); only the non-tiled real capture differs.
+k=0 frame (`fstart = 44097`, `frac_phase=−49` → −0.00075). **The four occurrences are all negative
+(−49/−103/−87/−97 LSB, mean ≈ −84 ≈ −0.0013) — a small *consistent* offset, not zero-mean noise;
+cause not yet identified (sub-LSB residual CFO / LO-IQ imbalance / CP-window phase slope), no
+functional impact (~1/8 of the ~10⁻² demod tolerance), to be re-confirmed with a live board capture.**
+Full table + rationale in `microarch_cfo.md §7`. Synthetic `cfo_*` vectors are per-period-tiled so
+k=0≡k=1 (golden==RTL bit-exact); only the non-tiled real capture shows the spread/offset.
 
 ### 12.1 Area/timing — **measured** (laptop OOC synth + P&R, Vivado 2024.2, xc7z020clg484-1)
 
@@ -933,3 +935,31 @@ RTL change attempted — critical path reported only. fmax ≈ 106 MHz (1 sample
   `cfo_golden.correct_frame(xr, xi, fstart=m_start+P, 13107)` with **0 mismatches** (delay
   aligns at δ=0; the +4 pipeline latency only shortens the emitted count). Frame samples at
   out_idx 74304… = RTL (459,−136), (−118,112), … = golden exactly.
+
+### 12.4 Second timing pass — `cfo_cp_autocorr` pipelined + corrector FIFO → BRAM template (laptop re-measure pending)
+
+Addresses the two §12.3 findings (critical path = `cfo_cp_autocorr` accumulator; delay FIFO not in
+BRAM). `corr_top_tern`, `cfo_estimator`, `rtl_src/` untouched.
+
+- **`cfo_cp_autocorr` pipelined** (the §12.3 critical path `pr DSP → acc_i`, 9.358 ns): restructured
+  to **four native DSP48 MACCs** (`a_rr=Σdr·cr, a_ii=Σdi·ci, a_ri=Σdr·ci, a_ir=Σdi·cr`) with the
+  per-sample accumulate in the DSP **P-register** and the complex combine (`r_i=a_rr+a_ii`,
+  `r_q=a_ri−a_ir`) done **once** at emit — moves both the multiply and the 41-bit CARRY4 combine out
+  of the per-sample recurrence. Rationale (four MACCs vs pre-summed `pr`) + cycle table in
+  `microarch_cfo.md §1.5`. `r_valid` latency +3.
+- **`cfo_corrector` delay FIFO → simple-dual-port BRAM template** (§12.3: `ram_style="block"` was
+  ignored → 1024 LUTRAM + 583 SRL): rewritten with separate write/read pointers, synchronous read +
+  BRAM output register (2-cycle read), `ram_style="block"` + `shreg_extract="no"`. Read latency 1→2,
+  so corrector output latency = `DEPTH + 5` (control registered twice to re-align; `microarch_cfo.md
+  §2.1`). This item is **not** the timing bottleneck — the goal is to free the LUTRAM/SRL; if synthesis
+  still declines BRAM, functionality is unaffected (report only, no forced change).
+
+**Behaviour unchanged, latency only.** Verilator (`rtl_cfo_gates.py`, FULL length) vs pre-change —
+**ALL PASS, corrected samples bit-exact**: 11 CFO vectors + 8 existing + real capture (ε, m_start/lock,
+samples bit-exact to `cfo_golden`); forced full-scale saturation (clamps, no wrap); 6 random-init
+seeds invariant; mid-stream reset → re-lock + re-estimate; 1 sample/clock, `tready` steady.
+
+**LAPTOP ACTION: re-run `sync_top_l1` OOC P&R on this revision** — confirm (a) the `cfo_cp_autocorr`
+accumulator path now closes (target 123 MHz, was −1.360 ns / ~106 MHz), and (b) whether the delay
+FIFO now maps to RAMB18 (freeing the 1024 LUTRAM + 583 SRL). The §12.3 numbers are the pre-change
+baseline to supersede.
