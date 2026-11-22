@@ -720,6 +720,19 @@ reference, all **PASS and identical**: real 294 912 + all 8 vectors metric bit-e
 44097 / D & lock 1 (byte-for-byte the §11.2 table), 6 random-init seeds invariant (sha
 `5129042bfc35`, m_start 44097 every seed), 2.0 samp/clk, reset-tvalid-high ignored, N=70
 7/7 bit-exact. The exact period-boundary split (lane0 closes period N, lane1 opens N+1) is
-preserved; the boundary always lands on lane0 (kcnt odd after warm-up, P−1 odd). **Laptop
-action: re-run L=2 P&R on this revision** to confirm the `pk_m → m_start` path now closes
-≥ 100 MHz (the §11.4 L=2 row is pre-pipeline and should be superseded by that re-run).
+preserved. **Laptop action: re-run L=2 P&R on this revision** to confirm the
+`pk_m → m_start` path now closes ≥ 100 MHz (the §11.4 L=2 row is pre-pipeline and should be
+superseded by that re-run).
+
+**Boundary lane-parity — generalized, not assumed.** A beat carries two consecutive indices
+`{kcnt, kcnt+1}`; which lane the period boundary (index `P−1`) lands on is a parity question:
+with the one-beat warm-up, `P` even (P−1 odd) → boundary on **lane0** (`b0`); `P` odd →
+boundary on **lane1** (`b1`). The real `P=74304` is even so only `b0` is exercised there, but
+`peak_detect_l2` implements **both** paths — each bit-exact to the chained-scalar reference —
+and the parity self-corrects across periods, so **no assumption is made about which lane the
+boundary hits**. The one genuine requirement (a beat may span at most one boundary ⇒ `P ≥ 2`,
+and `TAP_OFFSET < P` for the single mod-P wrap) is checked at **elaboration** (`generate` +
+`$error` — a violating `-GP=1` or `TAP_OFFSET ≥ P` fails Verilator at elaboration).
+Generality is Verilator-verified by a direct-detector sweep (`tb/tb_pdl2.cpp` +
+`tb/pdl2_sweep.py`) against the chained oracle for **even P (20, 100 → b0) and odd P
+(21, 101 → b1)**, spike at `0 / interior / P−2 / P−1` — **all bit-exact** (20/20 cases).

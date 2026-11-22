@@ -18,9 +18,22 @@
 //
 // Index convention unchanged: metric[0]=window 0 (no drop); lane0 = earlier window, lane1 =
 // later; the first beat emits lane1 only (warm-up), so the index advances per VALID lane.
-// The boundary always lands on lane0 (kcnt is odd after warm-up, P-1 is odd) — i.e. lane0
-// closes period N and lane1 opens period N+1; the b1 path is kept for faithfulness though
-// that parity makes it unreachable for this P.
+//
+// ---- Period-boundary / lane parity (GENERALIZED — either lane) ----
+// A beat carries up to 2 consecutive metric indices {kcnt, kcnt+1}. The period boundary is
+// index P-1; which lane it lands on depends on parity:
+//   * one-beat warm-up (preamble_corr_tern) makes kcnt ODD after warm-up, so with the real
+//     P=74304 (even → P-1 odd) the boundary falls on lane0 (`b0`): lane0 closes period N,
+//     lane1 opens period N+1 at index 0.
+//   * for an ODD P (P-1 even) the SAME warm-up puts the boundary on lane1 (`b1`): lane0 is
+//     interior, lane1 closes period N, period N+1 then starts empty.
+// BOTH cases are handled (b0 and b1 below), each bit-exact to the single-cycle chained-scalar
+// reference, and the parity self-corrects across periods — so NO parameter is assumed about
+// which lane the boundary hits. The only real requirement is that a beat span at most ONE
+// boundary, i.e. P >= 2 (L=2 ⇒ 2 metrics/beat); this is checked at elaboration below.
+//
+// Generality is Verilator-verified against the chained oracle for even AND odd P (b0 & b1),
+// with the spike placed at indices 0 / interior / P-2 / P-1 — see tb/tb_pdl2 sweep.
 `default_nettype none
 module peak_detect_l2 #(
     parameter integer MET_W      = 25,
@@ -37,6 +50,14 @@ module peak_detect_l2 #(
     output reg  [IDX_W-1:0]     m_start,
     output reg                  lock
 );
+    // ---- elaboration guard: a beat spans up to 2 indices, so it may contain at most ONE
+    //      period boundary only if P >= 2.  (P-1 must also be representable in IDX_W, which
+    //      $clog2(P) guarantees.)  Violating combos error here rather than silently miscount.
+    generate
+        if (P < 2) $error("peak_detect_l2: P=%0d must be >= 2 (one period boundary per beat)", P);
+        if (TAP_OFFSET >= P) $error("peak_detect_l2: TAP_OFFSET=%0d must be < P=%0d (single mod-P wrap)", TAP_OFFSET, P);
+    endgenerate
+
     // ---------------- Stage 1: lane select (input-only, off recurrence) ----------------
     wire [MET_W-1:0] in0 = m_metric[0 +: MET_W];
     wire [MET_W-1:0] in1 = m_metric[MET_W +: MET_W];
