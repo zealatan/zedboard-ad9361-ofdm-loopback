@@ -417,6 +417,53 @@ open.
 now reset (deterministic), but still drops the k=0 window (m_start −1); needs a scheduler
 rework before it can be canonical. Recommend `preamble_corr` as canonical meanwhile.*
 
+### STEP 5 — scheduler rework (table-first) + one fix attempt (FAILED gate; reverted)
+
+Cycle table in **`stream_schedule.md`** (from a VCD). **Confirmed divergence:** for one
+window the MAC does `g0` at the accept cycle (`pcnt==1`) reading the **pre-shift** SR and
+`g1` the next cycle reading the **post-shift** SR — the two halves are **one SR shift
+apart** (rule (a) violated). Offending points: `s_axis_tready=at_accept` + the `pcnt==1`
+SR shift + the MUL reading the live (pre-edge) `sr`.
+
+**Fix attempt (one, per the no-stacking rule):** a per-round SR **snapshot** `win <= sr`
+latched at `pcnt==0`, with the MAC reading `win` so both groups read one stable snapshot.
+Result on the **N=70 gate: FAIL** — consistency was achieved (both groups read the same
+SR) but the snapshot latch landed on the *wrong* window phase: metric stream became
+`[1432,1394,863,…]` (count 6), matching **no** golden value, i.e. the snapshot captured a
+one-phase-shifted / mid-fill window and the tap↔sample indexing no longer lines up with
+`metric[k]=corr(x[k..k+LCORR−1])`. **Per instruction, stopped and reverted** (RTL back to
+the reset-fixed commit; `preamble_corr_stream` unchanged). 
+
+**Re-report from the table — the correct fix (next attempt, not done here):** the snapshot
+must capture the **post-shift** window (the state that already contains that window's
+newest sample) and be held across *that window's* `g0`,`g1` only, with `win_valid`/
+`win_warm`/`acc_cnt` re-timed to the snapshot (not to the raw accept). Equivalently: move
+the SR shift to `pcnt==0` **and** snapshot so the newest sample is settled before `g0`.
+The `pcnt==0`-snapshot-of-live-`sr` tried here captures the window **one phase early**
+(pre-shift), which is the exact miss. This needs the snapshot + shift + tag re-timing
+co-designed (a ~1-round latency add), then re-run all gates.
+
+**GATES (as-is):** N=70 — **FAIL** (reverted). Real/vectors/random-init/II — not run
+(blocked on N=70 per the no-stacking rule). `preamble_corr` remains CORRECT and canonical.
+
+### Part 4 — laptop xsim TB: where the original's 44098 comes from
+The original DUT (`preamble_corr`) and `peak_detector` are **fully reset** and
+**Verilator-robust** (K=7 / m_start 44097 across all `--x-initial unique` seeds), so
+**44098 is not a DUT bug**. The laptop harnesses:
+- `tb/tb_real.v:38` — `if (r_first || rm > r_max) begin r_max<=rm; r_arg<=rk; … end` with
+  `rk` starting at 0 and incremented per `rmv`. The argmax logic itself is correct for a
+  clean stream; **but it samples `rm` on every `rmv` with no guard against a startup
+  X-valued metric.** Under xsim 4-state, if any valid-chain bit is X for one cycle after
+  reset, a bogus metric is counted at `rk=0`, shifting every real index by +1 → peak at
+  44139 → `m_start = 44098`. Verilator (2-state 0-init) never sees that X, hence 44097.
+- `tb/tb_corrtop_real.v:19` — `if(lock) last_ms<=mstart;` reads the `peak_detector` port;
+  that path is fully reset, so it should read 44097 (consistent with Verilator).
+**Attribution:** not a TB *logic* error and not a DUT bug — it is **xsim 4-state X at
+startup** being admitted by `tb_real.v`'s unguarded argmax. **Patch:** gate the TB sample
+on a post-reset "primed" flag, e.g. `if (rmv && primed) …` where `primed` is set a few
+cycles after `rst_n` — or (DUT side) the same tag-reset already applied to the stream.
+(Definitive confirmation needs an xsim run; this host has Verilator only.)
+
 ---
 *Scope: all outputs land under `rtl_zedboard/`. The ZCU216/ISAC tree is untouched.
 LCORR=128 used a placeholder 128-entry tap ROM (`out_corr/taps128/`) purely to prevent
