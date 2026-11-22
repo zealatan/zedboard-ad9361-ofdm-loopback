@@ -672,6 +672,16 @@ essentially unchanged (17.9 % → 17.7 %, 16.7 % → 16.8 %), DSP still 0. **fma
 The critical path **moved off the detector onto the correlator** (see below) — the detector
 is no longer the limiter.
 
+> **Re-confirmed on `55e0313`** (latest `peak_detect_l2`: d39d9e4 period-boundary
+> generalization + elaboration guard, 55e0313 comments). The L=2 P&R numbers at
+> `c0d13b7` were taken on the **`c5cf4c7`** RTL (the version in the tree when that run
+> started; d39d9e4 arrived later via the push rebase). Re-running L=2 on `55e0313` gives
+> **byte-identical results** (100 MHz +1.187, 123 MHz +0.147, 150 MHz −1.362; LUT 9437–9523,
+> FF 17870, DSP 0) with the **same critical path** (`LANE[1].tre_reg[6] → r_lo_reg`). This
+> is expected: the detector sits **off** the critical path after pipelining, so its
+> boundary-logic tweaks are timing-neutral. Raw: `out_corr/*_tern_L2v3_*.rpt`,
+> `tern_l2_v3.log`.
+
 **fmax & throughput** (throughput = fmax × L):
 
 | core | taps | DSP | fmax | spc | **throughput** | LUT | FF |
