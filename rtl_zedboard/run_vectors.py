@@ -1,0 +1,113 @@
+"""Laptop/WSL runner — re-verify the synthetic correlator vectors WITHOUT py_ofdm_sim
+(numpy only). Loads taps from the committed taps.mem, mirrors the corr_golden.py
+datapath bit-for-bit, and checks each vectors/*.npz against vectors/manifest.json
+(m_start, lock, metric sha256). Also writes xsim .hex on request.
+
+NOTE: the datapath below is a faithful copy of rtl_zedboard/corr_golden.py (the single
+source of truth, which needs py_ofdm_sim only to GENERATE taps). Any divergence is
+caught by the metric sha256 in the manifest.
+
+    python rtl_zedboard/run_vectors.py                 # verify all vectors vs manifest
+    python rtl_zedboard/run_vectors.py --hex clean_D5003  # also write vectors/<name>.hex
+"""
+import argparse
+import hashlib
+import json
+import os
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+VDIR = os.path.join(HERE, "vectors")
+
+# --- constants mirrored from corr_golden.py (do not drift) ---
+GUARD = 1; MAG_SHIFT = 16; K_FLOOR = 9; THRESHOLD = 4; WINDOW = 288
+
+
+def load_taps():
+    man = json.load(open(os.path.join(VDIR, "manifest.json")))
+    off = man["tap_offset"]
+    tr, ti = [], []
+    with open(os.path.join(HERE, "taps.mem")) as f:
+        for line in f:
+            w = int(line.strip(), 16)
+            re = w & 0xFFFF; im = (w >> 16) & 0xFFFF
+            tr.append(re - 65536 if re >= 32768 else re)
+            ti.append(im - 65536 if im >= 32768 else im)
+    return np.array(tr, np.int64), np.array(ti, np.int64), off, man
+
+
+def correlate_int(xr, xi, tap_re, tap_im):
+    L = tap_re.size; K = xr.size - L + 1
+    acc_re = np.zeros(K, np.int64); acc_im = np.zeros(K, np.int64)
+    for n in range(L):
+        xr_s = xr[n:n + K]; xi_s = xi[n:n + K]
+        cr = int(tap_re[n]); ci = int(tap_im[n])
+        acc_re += xr_s * cr - xi_s * ci
+        acc_im += xr_s * ci + xi_s * cr
+    return acc_re, acc_im
+
+
+def magnitude(acc_re, acc_im):
+    a = np.abs(acc_re); b = np.abs(acc_im)
+    hi = np.maximum(a, b); lo = np.minimum(a, b)
+    return hi + (lo >> 2) + (lo >> 3)
+
+
+def run(xr, xi, tap_re, tap_im, off, P):
+    acc_re, acc_im = correlate_int(xr, xi, tap_re, tap_im)
+    metric = magnitude(acc_re, acc_im) >> MAG_SHIFT
+    # streaming periodic max-hold (mirrors corr_golden peak_detector)
+    floor = int(np.median(metric[:WINDOW])) or 1
+    pk_m, pk_idx, locks = -1, -1, []
+    for i in range(metric.size):
+        m = int(metric[i])
+        if m > pk_m:
+            pk_m, pk_idx = m, i
+        if (i + 1) % P == 0:
+            if pk_m >= THRESHOLD * floor:
+                locks.append((pk_idx - off) % P)
+            pk_m, pk_idx = -1, -1
+        floor += (m - floor) >> K_FLOOR
+    if pk_idx >= 0 and pk_m >= THRESHOLD * floor:
+        locks.append((pk_idx - off) % P)
+    m_start = locks[0] if locks else None
+    return metric.astype("<i8"), (int(m_start) if m_start is not None else None), (1 if m_start is not None else 0)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--hex", default=None, help="also write vectors/<name>.hex (xsim)")
+    a = ap.parse_args()
+    tap_re, tap_im, off, man = load_taps()
+    P = man["period_P"]
+    print(f"== run_vectors (numpy only; LCORR={tap_re.size} TAP_OFFSET={off} P={P}) ==")
+    print(f"   taps cfg_hash={man['cfg_hash']} (manifest), scale={man['scale']}")
+
+    allpass = True
+    for e in man["vectors"]:
+        z = np.load(os.path.join(VDIR, e["file"]))
+        xr = z["xr"].astype(np.int64); xi = z["xi"].astype(np.int64)
+        metric, m_start, lock = run(xr, xi, tap_re, tap_im, off, P)
+        sha = hashlib.sha256(metric.tobytes()).hexdigest()
+        ok = (m_start == e["expected_m_start"] and lock == e["expected_lock"]
+              and sha == e["metric_sha256"] and metric.size == e["K"])
+        allpass &= ok
+        print(f"  {e['file']:22s} D={e['D']:6d} snr={str(e['snr_db']):>4} | "
+              f"m_start={m_start} (exp {e['expected_m_start']}) lock={lock} "
+              f"sha={'ok' if sha==e['metric_sha256'] else 'MISMATCH'} | {'PASS' if ok else 'FAIL'}")
+        if a.hex and e["file"].startswith(a.hex):
+            hx = os.path.join(VDIR, a.hex + ".hex")
+            with open(hx, "w") as f:
+                for r, i in zip(z["xr"], z["xi"]):
+                    f.write(f"{((int(i) & 0xFFFF) << 16) | (int(r) & 0xFFFF):08x}\n")
+            print(f"    wrote {os.path.relpath(hx, HERE)} ({xr.size} words)")
+
+    print("\n" + "=" * 60)
+    print("ALL VECTORS PASS vs manifest" if allpass else "FAIL — see above")
+    print("=" * 60)
+    raise SystemExit(0 if allpass else 1)
+
+
+if __name__ == "__main__":
+    main()

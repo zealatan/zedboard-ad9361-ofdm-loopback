@@ -41,3 +41,5 @@ rtl_zedboard/xsim.log
 rtl_zedboard/webtalk*
 rtl_zedboard/xsim*.log
 rtl_zedboard/tb/cap.hex
+
+rtl_zedboard/vectors/*.hex
