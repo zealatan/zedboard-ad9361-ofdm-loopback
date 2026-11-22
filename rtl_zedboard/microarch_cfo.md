@@ -282,3 +282,24 @@ sample shift absorb into LUTRAM. So ≈ **1 BRAM36, ~8 DSP** total for the whole
 - **Finding (gate c):** the ternary `corr_top_tern` is CFO-robust — `m_start` stays =D and
   peak/median stays ~9 for the **full tested range ε ∈ [−0.45, +0.45]** (no ε broke timing).
   So the fractional estimator never has to rescue timing; its job is clean CFO removal for demod.
+
+- **Real-capture `ε̂`: which frame occurrence (why the two gates differ).** The real
+  `framed_empty` capture is a genuine HW capture of ~4 frame repetitions (294 912 ≈ 3.97·P),
+  each with *independent* thermal noise, so the CP-autocorr estimate (M=4 symbols) varies
+  slightly per occurrence `k` (all ≈ 0 — the capture has no real CFO):
+
+  | occurrence | absolute `fstart = 44097 + k·P` | `frac_phase` | `ε̂` | used by |
+  |---|---|---:|---:|---|
+  | k=0 | 44097  | −49  | **−0.00075** | **golden gate** `cfo_gates.py` (estimates at the within-period `m_start` directly) |
+  | k=1 | 118401 | −103 | **−0.00157** | **RTL gate** `rtl_cfo_gates.py` / `sync_top_l1` (`fstart = m_start + P`) |
+  | k=2 | 192705 | −87  | −0.00133 | — |
+  | k=3 | 267009 | −97  | −0.00148 | — |
+
+  The **RTL necessarily uses k=1**: `corr_top_tern`'s peak detector commits `m_start` at the
+  period *boundary*, so the chain can only act on the frame in the *next* period (§2.1, scheduler
+  `fstart = m_start + P`). The standalone golden gate `cfo_gates.py` has the whole signal in memory
+  and estimates at k=0 for simplicity. Both are correct estimates from different frames; the
+  spread (−49…−103 LSB ≈ 8×10⁻⁴ subcarrier) is the per-frame noise variance, all ≈ 0.
+  (Synthetic `cfo_*` vectors are **per-period-tiled** → every occurrence is bit-identical, so
+  k=0 ≡ k=1 and golden == RTL bit-exact; only the non-tiled *real* capture shows the per-frame
+  spread.)

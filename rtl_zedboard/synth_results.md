@@ -789,7 +789,7 @@ the golden (period 0) and the RTL (period 1) match bit-for-bit.
 | gate | result |
 |---|---|
 | (1) CFO vectors ×11 (ε 0/±0.05/±0.2/±0.45, (ε,D) combos, AWGN 20/10 dB) | `frac_phase` bit-exact, m_start=D, lock=1, **corrected samples bit-exact** to `cfo_golden.correct_frame`, 1 samp/clk |
-| (2) existing correlator vectors ×8 (CFO≈0) + **real capture** | m_start=D / 44097, lock=1, ε≈0 (real −0.00157), corrected samples bit-exact |
+| (2) existing correlator vectors ×8 (CFO≈0) + **real capture** | m_start=D / 44097, lock=1, ε≈0 (real −0.00157 at the k=1 frame; see note), corrected samples bit-exact |
 | (3) forced full-scale saturation | rotator clamps: out[32] raw −46340 → **−32768** (wrap would be 19196); 1087 rail samples; bit-exact to saturating golden — **no wrap** |
 | (4) random-init ×6 seeds (`--x-initial unique +rand+reset+2`) | identical m_start / frac_phase / output-sha every seed |
 | (5) mid-stream reset → re-lock + re-estimate | after reset@10000: lock=1, re-estimates same ε (−0.00157); m_start shifts with the restarted counter phase (expected) |
@@ -798,6 +798,16 @@ the golden (period 0) and the RTL (period 1) match bit-for-bit.
 **ε accuracy** (gate 1): noiseless `|ε̂−ε| ≤ 1.8×10⁻⁵` (≈1 Q1.15 LSB); AWGN within 3σ
 (snr20 ≈1.7×10⁻³, snr10 ≈2.1×10⁻³). **Timing CFO-robustness** (finding): `corr_top_tern`
 holds m_start=D across the full tested ε∈[−0.45,+0.45].
+
+**Note — real-capture `ε̂` (−0.00157 here vs −0.00075 in the golden-only `cfo_gates.py`):** both
+are correct; they estimate from *different frame occurrences* of the real capture (which has ~4
+independent-noise repetitions, all true-ε≈0). The **RTL/`sync_top_l1` uses the k=1 frame**
+(`fstart = m_start + P = 118401`, `frac_phase=−103` → −0.00157) because `corr_top_tern` commits
+`m_start` at the period boundary and the chain acts on the *next* period; the golden gate uses the
+k=0 frame (`fstart = 44097`, `frac_phase=−49` → −0.00075). Per-occurrence spread (k=0..3: −49/−103/
+−87/−97 LSB ≈ ±8×10⁻⁴) is the per-frame noise variance. Full table + rationale in
+`microarch_cfo.md §7` ("Real-capture ε̂: which frame occurrence"). Synthetic `cfo_*` vectors are
+per-period-tiled so k=0≡k=1 (golden==RTL bit-exact); only the non-tiled real capture differs.
 
 ### 12.1 Area/timing — **measured** (laptop OOC synth + P&R, Vivado 2024.2, xc7z020clg484-1)
 
