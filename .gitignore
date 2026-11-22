@@ -74,3 +74,5 @@ rtl_zedboard/tb/tern_gold.hex
 rtl_zedboard/tb/sync_in.hex
 rtl_zedboard/tb/sync_ep20.hex
 rtl_zedboard/tb/sync_d5003.hex
+rtl_zedboard/tb/sync_out.hex
+rtl_zedboard/tb/sync_out_ep20.hex

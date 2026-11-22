@@ -20,5 +20,9 @@ route_design
 report_utilization              -file $OUT/util_sync_${TAG}.rpt
 report_utilization -hierarchical -hierarchical_depth 3 -file $OUT/util_sync_hier_${TAG}.rpt
 report_timing_summary -delay_type max -max_paths 8 -file $OUT/timing_sync_${TAG}.rpt
+# --- DSP48 pipeline-register attributes (MREG/PREG/AREG/BREG) ---
+foreach c [get_cells -hier -filter {REF_NAME =~ DSP48* || PRIMITIVE_TYPE =~ *DSP*}] {
+    puts "ZZZ_DSP $c AREG=[get_property AREG $c] BREG=[get_property BREG $c] MREG=[get_property MREG $c] PREG=[get_property PREG $c]"
+}
 set wns [get_property SLACK [get_timing_paths -delay_type max -max_paths 1 -nworst 1]]
 puts "ZZZ_SYNC tag=$TAG period=$PERIOD post_route_wns_ns=$wns"

@@ -879,5 +879,57 @@ corrected samples bit-exact to `cfo_golden`); forced full-scale saturation (clam
 6 random-init seeds invariant; mid-stream reset → re-lock + re-estimate; 1 sample/clock,
 `tready` steady. Output latency = `DEPTH(2048)` + 4 pipeline stages.
 
-**LAPTOP ACTION: re-run `sync_top_l1` OOC P&R on this revision** to confirm the corrector path
-now closes ≥ 100 MHz (the §12.1 −3.947 ns row is pre-pipeline and should be superseded).
+**Re-measured on the laptop — see §12.3** (`ec80ac7`): 100 MHz now **MET (+0.587 ns)**. One
+caveat vs the design intent above: the delay FIFO **did not** map to BRAM (the
+`ram_style="block"` hint was *not* honored — it stayed distributed RAM); timing closed anyway
+because the staged rotate moved the critical path off the corrector (details in §12.3).
+
+### 12.3 `sync_top_l1` re-measured on the pipelined corrector (`ec80ac7`) — **100 MHz met**
+
+Measured commit **`ec80ac7`** ("pipeline cfo_corrector for 100 MHz"); `cfo_corrector.v` **is
+the pipelined version** (BRAM-FIFO *intent* + staged rotate). Laptop OOC synth+P&R,
+xc7z020clg484-1.
+
+**Before (§12.1, `a6982bf`) ↔ after (`ec80ac7`):**
+
+| | pre-pipeline `a6982bf` | **pipelined `ec80ac7`** |
+|---|---:|---:|
+| WNS @100 MHz | **−3.947 ❌** | **+0.587 ✅** |
+| WNS @123 MHz | −5.999 ❌ | −1.360 ❌ |
+| WNS @150 MHz | −7.536 ❌ | −2.572 ❌ |
+| **fmax** | ~72 MHz | **~106 MHz** |
+| LUT (logic) | 6404 (12.0 %) | 6381 (12.0 %) |
+| LUT as mem | 1024 LUTRAM | 1024 LUTRAM + 583 SRL |
+| FF | 11907 (11.2 %) | 12009 (11.3 %) |
+| DSP | 8 | 8 |
+| BRAM (RAMB18) | 2 | 2 |
+
+**Answers to the specific questions:**
+- **Delay FIFO → BRAM? NO.** Still **1024 distributed-RAM (RAMS64E)** + 583 SRL
+  (391 SRL16E + 192 SRLC32E); **BRAM unchanged at 2** (the NCO cos/sin ROMs only). The
+  `ram_style="block"` attribute was **not honored** by synthesis — the read-before-write
+  delay-line access pattern mapped to distributed/SRL regardless. So LUTRAM did **not** go to
+  0. Timing met anyway (next bullet), so this is a cosmetic miss, not a functional one.
+- **Rotator multiplies use DSP48 `MREG`/`PREG`? YES.** The staged rotate engaged the DSP
+  pipeline registers (from the P&R DSP-cell properties):
+  `u_corr_rot/sumI0,sumQ0`: `AREG=2 BREG=1 MREG=1 PREG=0`;
+  `u_corr_rot/pII3,pQC3`: `AREG=2 BREG=1 MREG=0 PREG=1`. (The `cfo_cp_autocorr` DSPs are
+  `AREG=2`, no MREG/PREG — they're off the critical path.)
+- **New critical path = `cfo_cp_autocorr` accumulator, not the corrector.** @100 MHz,
+  9.358 ns / 13 levels (CARRY4=10, DSP48E1=1, 85 % logic):
+  `u_est/u_ac/pr0 (autocorr product DSP) → u_est/u_ac/acc_i0 (coherent-sum accumulator)`.
+  The corrector (previously 13.894 ns) is now off the critical path; the limiter moved to the
+  M-symbol CP-autocorrelation accumulate adder chain. **Not** the corrector, **not** the
+  CORDIC, **not** the ternary adder-tree/magnitude.
+
+**123 MHz not met** (−1.360 ns, same `cfo_cp_autocorr` accumulator path). Per instruction, no
+RTL change attempted — critical path reported only. fmax ≈ 106 MHz (1 sample/clock → 106 MSPS,
+> 30.72 MSPS line rate).
+
+**xsim cross-check on `ec80ac7` (output-ports only) vs Verilator §12:**
+- `cfo_ep20_D0` (ε=+0.2 noiseless): m_start=0, lock=1, `frac_phase=13107` (ε̂=0.199997).
+- `clean_D5003`: m_start=5003, lock=1, `frac_phase=1` (ε̂≈1.5×10⁻⁵).
+- **Corrected output samples bit-exact:** the full 87 949-sample corrected stream matches
+  `cfo_golden.correct_frame(xr, xi, fstart=m_start+P, 13107)` with **0 mismatches** (delay
+  aligns at δ=0; the +4 pipeline latency only shortens the emitted count). Frame samples at
+  out_idx 74304… = RTL (459,−136), (−118,112), … = golden exactly.
