@@ -1041,6 +1041,59 @@ and all L=1 modules + `rtl_src/` **unmodified** (L=1 regression re-run, unchange
 | **throughput** | **2.000 samples/clock**, `tready` steady (`trdy_low=0`), no backpressure |
 | **L=1 regression** (`rtl_cfo_gates.py`) | unchanged — all pass |
 
-**DSP estimate** ≈ 16 (autocorr 8 + rotator 2×4; CORDIC/NCO 0) + BRAM (64-bit FIFO ~1 RAMB36 + the
-autocorr beat delay line). **LAPTOP ACTION: run `sync_top_l2` OOC P&R** (area/fmax; the L=2 timing
-block is the correlator/accumulator, same class as L=1 §12).
+**DSP estimate** ≈ 16 (autocorr 8 + rotator 2×4; CORDIC/NCO 0) — **measured 20**, see §13.1.
+
+### 13.1 Area/timing — **measured** (laptop OOC synth + P&R, Vivado 2024.2, xc7z020clg484-1)
+
+Measured commit **`df54894`** ("sync_top_l2 — L=2 sync chain"); the L=2 modules
+(`cfo_cp_autocorr_l2.v`, `cfo_estimator_l2.v`, `cfo_corrector_l2.v`, `sync_top_l2.v`) are the
+`df54894` versions. OOC `synth_design` + `opt/place/route_design`, top `sync_top_l2`.
+
+**Post-route WNS + totals, with comparison rows:**
+
+| design | spc | WNS @100 | WNS @123 | WNS @150 | fmax | throughput | LUT | FF | DSP | BRAM |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **`sync_top_l2`** | 2 | **+0.808 ✅** | **−0.994 ❌** | −2.764 ❌ | **~109 MHz** | **~218 MSPS** | 11304 (21.3 %) | 19786 (18.6 %) | **20** | 2×RAMB36 + 2×RAMB18 |
+| `sync_top_l1` (§12.5) | 1 | +0.895 | +0.232 ✅ | −0.195 | ~146 MHz | ~146 MSPS | 6167 (11.6 %) | 11875 (11.2 %) | 9 | 2×RAMB36 + 2×RAMB18 |
+| `corr_top_tern` L=2 (§11.4) | 2 | +1.187 | +0.147 ✅ | −1.362 | ~125 MHz | ~250 MSPS | 9437 (17.8 %) | 17870 (16.8 %) | 0 | 0 |
+
+**Per-block utilization @100 MHz** (hierarchical):
+
+| block | module | LUT (logic) | FF | DSP | BRAM |
+|---|---|---:|---:|---:|---:|
+| `u_corr` | `corr_top_tern` (L=2 timing) | 9447 | 17860 | **0** | 0 |
+| `u_est` | `cfo_estimator_l2` | 1516 | 1531 | **12** | 0 |
+| ↳ `u_ac` | `cfo_cp_autocorr_l2` | 404 | 330 | 12 | 0 |
+| ↳ `u_cordic` | `cordic_atan2` | 1112 | 1119 | **0** | 0 |
+| `u_corr_rot` | `cfo_corrector_l2` | 341 | 358 | **8** | 2×RAMB36 + 2×RAMB18 |
+| **`sync_top_l2` total** | | **11304 (21.3 %)** | **19786 (18.6 %)** | **20 (9.1 %)** | **2 RAMB36 + 2 RAMB18** |
+
+**Answers to the specific questions:**
+- **DSP = 20** (estimate was ≈16). Breakdown: `cfo_cp_autocorr_l2` = **12** = 8 MACCs (4/lane:
+  `a_rr0/1, a_ii0/1, a_ri0/1, a_ir0/1`) + 4 emit-combine DSPs (`r_i0/1, r_q0/1`); `cfo_corrector_l2`
+  = **8** (2 rotators × 4). CORDIC & `corr_top_tern` = 0. The +4 over estimate is the autocorr
+  emit-combine mapped to DSPs.
+- **MACC & rotator use DSP48 `MREG`/`PREG`? YES.** autocorr MACCs `a_*0/1`: `AREG=2(or 1) BREG=1
+  MREG=1 PREG=1` (multiply in MREG, accumulate in P-register); rotator mults `sI00,sI10,sQ00,sQ10`:
+  `MREG=1`; rotator post-adds `pII0/1,pQC0/1`: `PREG=1`.
+- **64-bit delay FIFO → BRAM? YES.** **LUT as distributed RAM = 0** (`cfo_corrector_l2` holds
+  `RAMB36=2 + RAMB18=2`): the 2048×64 delay line is in **BRAM** (RAMB36 pair + the NCO ROMs as
+  RAMB18). SRL ≈ 827 (635 SRL16E + 192 SRLC32E) are the CP-autocorr / estimator beat-delays, not the
+  FIFO.
+- **Critical path = the L=2 timing correlator's `peak_detect_l2`, not the CFO blocks.** @100 MHz,
+  9.140 ns / 11 levels (CARRY4=6, **59 % route**): `u_corr/PD2.u_pd/pk_m_reg → .../cm_idx_reg` (the
+  2-metric max-hold → commit-index path). Both CFO blocks (autocorr MACCs, corrector) are off the
+  critical path. Note: `corr_top_tern` L=2 *standalone* met 123 MHz (§11.4, +0.147); inside
+  `sync_top_l2` the same detector path is ~1.1 ns slower (route-dominated) — the fuller die (21 % LUT
+  vs 17.8 %) congests the peak-detector routing.
+
+**123 MHz NOT met** (−0.994 ns). Per instruction, no RTL change — critical path reported only.
+fmax ≈ 109 MHz → **2 samples/clock × 109 MHz ≈ 218 MSPS** (100 MHz-closed = 200 MSPS), both ≫ the
+30.72 MSPS line rate (≈ 6.5× margin).
+
+**xsim cross-check on `df54894` (output-ports only) vs Verilator §13:**
+- `cfo_ep20_D0` (ε=+0.2, even fstart=74304): m_start=0, lock=1, `frac_phase=13107` (ε̂=0.199997);
+  **de-interleaved corrected output bit-exact** to `cfo_golden.correct_frame(fstart=P)`: 0/87944.
+- `cfo_ep20_D137` (ε=+0.2, **odd fstart=74441**): m_start=137, lock=1, `frac_phase=13107`;
+  de-interleaved corrected output **0/87944 mismatches** — the odd-parity frame-origin path is real
+  and bit-exact. Frame samples at out_idx 74441… = RTL (444,179), (−163,14), (−330,−591) = golden.

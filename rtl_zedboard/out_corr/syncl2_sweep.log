@@ -1,0 +1,76 @@
+########## sync_top_l2 (df54894) period=10.0ns ##########
+route_design completed successfully
+#     puts "ZZZ_DSP $c AREG=[get_property AREG $c] BREG=[get_property BREG $c] MREG=[get_property MREG $c] PREG=[get_property PREG $c]"
+ZZZ_DSP u_corr_rot/pII0_reg AREG=2 BREG=1 MREG=0 PREG=1
+ZZZ_DSP u_corr_rot/pII1_reg AREG=2 BREG=1 MREG=0 PREG=1
+ZZZ_DSP u_corr_rot/pQC0_reg AREG=2 BREG=1 MREG=0 PREG=1
+ZZZ_DSP u_corr_rot/pQC1_reg AREG=2 BREG=1 MREG=0 PREG=1
+ZZZ_DSP u_corr_rot/sI00 AREG=2 BREG=1 MREG=1 PREG=0
+ZZZ_DSP u_corr_rot/sI10 AREG=2 BREG=1 MREG=1 PREG=0
+ZZZ_DSP u_corr_rot/sQ00 AREG=2 BREG=1 MREG=1 PREG=0
+ZZZ_DSP u_corr_rot/sQ10 AREG=2 BREG=1 MREG=1 PREG=0
+ZZZ_DSP u_est/u_ac/a_ii0_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_ii1_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_ir0_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_ir1_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_ri0_reg AREG=1 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_ri1_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_rr0_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_rr1_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/r_i0 AREG=0 BREG=0 MREG=0 PREG=0
+ZZZ_DSP u_est/u_ac/r_i_reg AREG=0 BREG=0 MREG=0 PREG=1
+ZZZ_DSP u_est/u_ac/r_q0 AREG=0 BREG=0 MREG=0 PREG=0
+ZZZ_DSP u_est/u_ac/r_q_reg AREG=0 BREG=0 MREG=0 PREG=1
+# puts "ZZZ_SYNCL2 tag=$TAG period=$PERIOD post_route_wns_ns=$wns"
+ZZZ_SYNCL2 tag=p10.0 period=10.0 post_route_wns_ns=0.808
+########## sync_top_l2 (df54894) period=8.130ns ##########
+route_design completed successfully
+#     puts "ZZZ_DSP $c AREG=[get_property AREG $c] BREG=[get_property BREG $c] MREG=[get_property MREG $c] PREG=[get_property PREG $c]"
+ZZZ_DSP u_corr_rot/pII0_reg AREG=2 BREG=1 MREG=0 PREG=1
+ZZZ_DSP u_corr_rot/pII1_reg AREG=2 BREG=1 MREG=0 PREG=1
+ZZZ_DSP u_corr_rot/pQC0_reg AREG=2 BREG=1 MREG=0 PREG=1
+ZZZ_DSP u_corr_rot/pQC1_reg AREG=2 BREG=1 MREG=0 PREG=1
+ZZZ_DSP u_corr_rot/sI00 AREG=2 BREG=1 MREG=1 PREG=0
+ZZZ_DSP u_corr_rot/sI10 AREG=2 BREG=1 MREG=1 PREG=0
+ZZZ_DSP u_corr_rot/sQ00 AREG=2 BREG=1 MREG=1 PREG=0
+ZZZ_DSP u_corr_rot/sQ10 AREG=2 BREG=1 MREG=1 PREG=0
+ZZZ_DSP u_est/u_ac/a_ii0_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_ii1_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_ir0_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_ir1_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_ri0_reg AREG=1 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_ri1_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_rr0_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_rr1_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/r_i0 AREG=0 BREG=0 MREG=0 PREG=0
+ZZZ_DSP u_est/u_ac/r_i_reg AREG=0 BREG=0 MREG=0 PREG=1
+ZZZ_DSP u_est/u_ac/r_q0 AREG=0 BREG=0 MREG=0 PREG=0
+ZZZ_DSP u_est/u_ac/r_q_reg AREG=0 BREG=0 MREG=0 PREG=1
+# puts "ZZZ_SYNCL2 tag=$TAG period=$PERIOD post_route_wns_ns=$wns"
+ZZZ_SYNCL2 tag=p8.130 period=8.130 post_route_wns_ns=-0.994
+########## sync_top_l2 (df54894) period=6.667ns ##########
+route_design completed successfully
+#     puts "ZZZ_DSP $c AREG=[get_property AREG $c] BREG=[get_property BREG $c] MREG=[get_property MREG $c] PREG=[get_property PREG $c]"
+ZZZ_DSP u_corr_rot/pII0_reg AREG=2 BREG=1 MREG=0 PREG=1
+ZZZ_DSP u_corr_rot/pII1_reg AREG=2 BREG=1 MREG=0 PREG=1
+ZZZ_DSP u_corr_rot/pQC0_reg AREG=2 BREG=1 MREG=0 PREG=1
+ZZZ_DSP u_corr_rot/pQC1_reg AREG=2 BREG=1 MREG=0 PREG=1
+ZZZ_DSP u_corr_rot/sI00 AREG=2 BREG=1 MREG=1 PREG=0
+ZZZ_DSP u_corr_rot/sI10 AREG=2 BREG=1 MREG=1 PREG=0
+ZZZ_DSP u_corr_rot/sQ00 AREG=2 BREG=1 MREG=1 PREG=0
+ZZZ_DSP u_corr_rot/sQ10 AREG=2 BREG=1 MREG=1 PREG=0
+ZZZ_DSP u_est/u_ac/a_ii0_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_ii1_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_ir0_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_ir1_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_ri0_reg AREG=1 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_ri1_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_rr0_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/a_rr1_reg AREG=2 BREG=1 MREG=1 PREG=1
+ZZZ_DSP u_est/u_ac/r_i0 AREG=0 BREG=0 MREG=0 PREG=0
+ZZZ_DSP u_est/u_ac/r_i_reg AREG=0 BREG=0 MREG=0 PREG=1
+ZZZ_DSP u_est/u_ac/r_q0 AREG=0 BREG=0 MREG=0 PREG=0
+ZZZ_DSP u_est/u_ac/r_q_reg AREG=0 BREG=0 MREG=0 PREG=1
+# puts "ZZZ_SYNCL2 tag=$TAG period=$PERIOD post_route_wns_ns=$wns"
+ZZZ_SYNCL2 tag=p6.667 period=6.667 post_route_wns_ns=-2.764
+=== SYNCL2 DONE ===
