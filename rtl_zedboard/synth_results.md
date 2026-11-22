@@ -651,9 +651,52 @@ non-reset branch). Correlation starts fresh from the first sample after `rst_n` 
 verified bit-identical to the `tvalid`-low-during-reset run. This is the adopted convention
 (no "tvalid must be low during reset" requirement on the upstream).
 
-### 11.4 Area/timing
+### 11.4 Area/timing — **measured** (laptop OOC synth + P&R, Vivado 2024.2, xc7z020clg484-1)
 
-Functional only (DGX, Verilator). DSP = **0** (sign-select + adder tree). LUT/FF and fmax
-pending laptop Vivado P&R (the two-machine flow). Expected: `L=1` ternary ≈ 69 add terms →
-6-level tree; `L=2` = 2× lanes + the 2-step detector. Both target xc7z020 with 0 DSP, which
-was the whole point of config C (the 16-bit `L=2` needs 512 DSP > 220 available).
+`corr_top_tern` (correlator + lock detector), out-of-context, `opt/place/route_design`.
+**DSP = 0 confirmed** at every config — the ternary sign-select + adder tree is NOT
+inferred into DSP48 (no multiplies exist); BRAM = 0 (tap codes are compile-time
+constants, shift register in FFs). Post-route WNS:
+
+| config | 100 MHz | 123 MHz | 150 MHz | 200 MHz | LUT | FF | DSP | BRAM |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **L=1** (1 spc) | +1.248 ✅ | **+0.134 ✅** | −0.332 ❌ | −1.689 ❌ | 4797 (9.0 %) | 10038 (9.4 %) | **0** | 0 |
+| **L=2** (2 spc) | **−0.509 ❌** | −2.978 ❌ | −4.071 ❌ | −6.050 ❌ | 9545 (17.9 %) | 17723 (16.7 %) | **0** | 0 |
+
+**fmax & throughput** (throughput = fmax × L):
+
+| core | taps | DSP | fmax | spc | **throughput** | LUT | FF |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **`corr_top_tern` L=1** | ternary | **0** | **123 MHz met** (≈143 ceiling) | 1 | **123 MSPS** | 4797 (9 %) | 10038 (9.4 %) |
+| **`corr_top_tern` L=2** | ternary | **0** | **≈95 MHz** (fails 100) | 2 | **≈190 MSPS** | 9545 (18 %) | 17723 (17 %) |
+| `corr_top_stream` (reference) | 16-bit | 128 | 123 MHz met | 1 (II=2) | 61.5 MSPS | 3672 (6.9 %) | 7544 (7.1 %) |
+
+**Critical paths (one line each):**
+- **L=1** (123 MHz met, ~143 MHz ceiling): final **adder-tree stage → α-max-β-min
+  magnitude** (`tre_reg[6] → r_hi_reg`, 10 levels / CARRY4=6). The reduction-tail +
+  magnitude compare, not tap-select.
+- **L=2** (fails 100 MHz by 0.509 ns): the **L=2 lock detector `peak_detect_l2`**
+  (`pk_m_reg → m_start_reg`, 21 levels / CARRY4=15) — the 2-metric/clock chained peak
+  compare + `(pk_idx − TAP_OFFSET) mod P`. **The correlator datapath is NOT the limiter;
+  the HW peak path is.** Per instruction, reported only — no RTL change attempted.
+
+**xsim cross-check (output-ports only) vs the Verilator gates in §11.2:**
+
+| check | L=1 | L=2 |
+|---|---|---|
+| N=70 interleaved == ternary golden | **7/7 bit-exact** ✅ | **7/7 bit-exact** ✅ |
+| clean_D5003 `m_start` (HW `peak_detector`/`peak_detect_l2` port) | **5003, lock=1** ✅ | **5003, lock=1** ✅ |
+
+xsim agrees with Verilator (N=70 bit-exact; `m_start = 5003`). (Real-capture `m_start=44097`
+was confirmed in Verilator §11.2; the 294 912-sample full run is impractically slow in xsim,
+so the truncated `P`-override D-vector check stands in here.)
+
+### 11.5 Canonical designation
+
+**`corr_top_tern` is the canonical ZedBoard sync core.** For the xc7z020 real-time path,
+**`L=1` is the build**: 0 DSP (frees all 128 DSP the 16-bit stream used), 123 MHz met,
+**123 MSPS at 1 sample/clock** — higher throughput than the 16-bit `corr_top_stream`
+(61.5 MSPS, II=2) *and* no multipliers. The 16-bit `preamble_corr_stream` / `corr_top_stream`
+remain the **reference datapath model** (bit-exact anchor). `L=2` (≈190 MSPS, 2 spc) is an
+SSR scalability point that fits area-wise (0 DSP, 18 % LUT) but needs the `peak_detect_l2`
+lock path pipelined to pass 100 MHz+ — left as the next task.

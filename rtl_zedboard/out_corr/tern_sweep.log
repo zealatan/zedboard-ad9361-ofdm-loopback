@@ -1,0 +1,41 @@
+########## L=1 period=10.0ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 162 warnings.
+route_design completed successfully
+# puts "ZZZ_TERN tag=$TAG L=$Lp period=$PERIOD post_route_wns_ns=$wns"
+ZZZ_TERN tag=L1_p10.0 L=1 period=10.0 post_route_wns_ns=1.248
+########## L=1 period=8.130ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 162 warnings.
+route_design completed successfully
+# puts "ZZZ_TERN tag=$TAG L=$Lp period=$PERIOD post_route_wns_ns=$wns"
+ZZZ_TERN tag=L1_p8.130 L=1 period=8.130 post_route_wns_ns=0.134
+########## L=1 period=6.667ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 162 warnings.
+route_design completed successfully
+# puts "ZZZ_TERN tag=$TAG L=$Lp period=$PERIOD post_route_wns_ns=$wns"
+ZZZ_TERN tag=L1_p6.667 L=1 period=6.667 post_route_wns_ns=-0.332
+########## L=1 period=5.0ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 162 warnings.
+route_design completed successfully
+# puts "ZZZ_TERN tag=$TAG L=$Lp period=$PERIOD post_route_wns_ns=$wns"
+ZZZ_TERN tag=L1_p5.0 L=1 period=5.0 post_route_wns_ns=-1.689
+########## L=2 period=10.0ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 369 warnings.
+route_design completed successfully
+# puts "ZZZ_TERN tag=$TAG L=$Lp period=$PERIOD post_route_wns_ns=$wns"
+ZZZ_TERN tag=L2_p10.0 L=2 period=10.0 post_route_wns_ns=-0.509
+########## L=2 period=8.130ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 369 warnings.
+route_design completed successfully
+# puts "ZZZ_TERN tag=$TAG L=$Lp period=$PERIOD post_route_wns_ns=$wns"
+ZZZ_TERN tag=L2_p8.130 L=2 period=8.130 post_route_wns_ns=-2.978
+########## L=2 period=6.667ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 369 warnings.
+route_design completed successfully
+# puts "ZZZ_TERN tag=$TAG L=$Lp period=$PERIOD post_route_wns_ns=$wns"
+ZZZ_TERN tag=L2_p6.667 L=2 period=6.667 post_route_wns_ns=-4.071
+########## L=2 period=5.0ns ##########
+Synthesis finished with 0 errors, 0 critical warnings and 369 warnings.
+route_design completed successfully
+# puts "ZZZ_TERN tag=$TAG L=$Lp period=$PERIOD post_route_wns_ns=$wns"
+ZZZ_TERN tag=L2_p5.0 L=2 period=5.0 post_route_wns_ns=-6.050
+=== TERN SWEEP DONE ===

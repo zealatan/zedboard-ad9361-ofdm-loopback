@@ -69,3 +69,5 @@ rtl_zedboard/obj_ssr/
 rtl_zedboard/obj_ssrR/
 rtl_zedboard/ssr_err.txt
 rtl_zedboard/tb/*_ssr.bin
+rtl_zedboard/tb/tern_in.hex
+rtl_zedboard/tb/tern_gold.hex
