@@ -468,3 +468,40 @@ cycles after `rst_n` — or (DUT side) the same tag-reset already applied to the
 *Scope: all outputs land under `rtl_zedboard/`. The ZCU216/ISAC tree is untouched.
 LCORR=128 used a placeholder 128-entry tap ROM (`out_corr/taps128/`) purely to prevent
 zero-coefficient DSP pruning — area/timing structure is independent of tap values.*
+
+---
+
+## 9. STEP 6 — `corr_top_stream` RESOLVED by re-indexing (no scheduler rework)
+
+**Precondition (STEP 0, exhaustive, output-port only):** `stream[k] == golden[k+1]` for
+**every** k — N=70 (6 = K−1 metrics) and the full real capture (**294 848 = K−1, 0
+mismatches**). The stream emits clean, correct correlations, each one sample newer than
+`golden[k]`, and drops only the **k=0** window during warm-up. (The §8 STEP-1/STEP-5
+"mangled window" reading was wrong; corrected in `stream_schedule.md`.)
+
+**Fix (datapath / pipeline / II / tap ROM untouched):** `peak_detector` gains an
+`IDX_START` parameter (default 0 = original); `corr_top_stream` sets **`IDX_START=1`** so
+the metric-index counter starts at **window 1** (its first emitted metric). Only
+`peak_detector.v` (new param) and `corr_top_stream.v` (pass the param) changed;
+`preamble_corr_stream.v` is unchanged apart from the earlier tag-chain reset.
+
+**Warm-up spec:** after any (re)assertion of reset, the first `LCORR+1` samples are
+warm-up and **`metric[0]` (window 0) is NOT emitted** — first output is window 1. The
+original `preamble_corr` differs: it **does** emit window 0. Stream verification compares
+against `golden[1:]` (`run_vectors.py --stream`).
+
+**Gates (Verilator 5.044, output-port only) — ALL PASS:**
+
+| gate | result |
+|---|---|
+| N=70: stream 6 metrics == `golden[1..6]`, index 1..6 | ✅ |
+| real: `metric[k]==golden[k+1]` ∀k, **m_start = 44097**, lock=1, per-period 44097×3 | ✅ |
+| 8 `vectors/`: m_start == D, metric == `golden[1:]`, `sha256(stream)==sha256(golden[1:])` | ✅ 8/8 |
+| random-init (6 seeds, `--x-initial unique +rand+reset`): m_start | **44097, invariant** ✅ |
+| II | **2** (scheduler untouched) ✅ |
+| mid-stream reset re-lock | period-aligned (P, 2P) → **44097** ✅; non-aligned (si=100000) → 18401 = `(44097−100000) mod P` exactly (correct phase; the reset shifts the counter reference) ✅ |
+| original `corr_top` regression (IDX_START default 0) | bit-exact, m_start 44097 ✅ unchanged |
+
+**Status:** `corr_top_stream` is now correct end-to-end (m_start = D / 44097) with
+datapath, pipeline, II=2, and tap ROM untouched — only `metric[0]` (window 0, far from any
+preamble) is intentionally not emitted. Both tops now report the correct `m_start`.

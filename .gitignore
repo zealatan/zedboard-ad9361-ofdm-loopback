@@ -54,3 +54,10 @@ rtl_zedboard/obj_rand/
 rtl_zedboard/obj_orand/
 rtl_zedboard/obj_s_err.txt
 rtl_zedboard/stream.vcd
+rtl_zedboard/obj_rst/
+rtl_zedboard/e1.txt
+rtl_zedboard/e2.txt
+rtl_zedboard/er.txt
+rtl_zedboard/tb/*_s.bin
+rtl_zedboard/tb/*_g.bin
+rtl_zedboard/tb/*_stream.bin

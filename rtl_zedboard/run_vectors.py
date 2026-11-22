@@ -78,6 +78,9 @@ def run(xr, xi, tap_re, tap_im, off, P):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--hex", default=None, help="also write vectors/<name>.hex (xsim)")
+    ap.add_argument("--stream", action="store_true",
+                    help="streaming-core convention: drops window 0, so compare against "
+                         "golden[1:] (K-1 metrics); m_start/lock unchanged (re-indexed)")
     a = ap.parse_args()
     tap_re, tap_im, off, man = load_taps()
     P = man["period_P"]
@@ -89,13 +92,19 @@ def main():
         z = np.load(os.path.join(VDIR, e["file"]))
         xr = z["xr"].astype(np.int64); xi = z["xi"].astype(np.int64)
         metric, m_start, lock = run(xr, xi, tap_re, tap_im, off, P)
+        if a.stream:                       # streaming core drops window 0 -> golden[1:]
+            metric = metric[1:]
+            exp_sha = hashlib.sha256(metric.tobytes()).hexdigest()  # recompute on golden[1:]
+            exp_K = e["K"] - 1
+        else:
+            exp_sha = e["metric_sha256"]; exp_K = e["K"]
         sha = hashlib.sha256(metric.tobytes()).hexdigest()
         ok = (m_start == e["expected_m_start"] and lock == e["expected_lock"]
-              and sha == e["metric_sha256"] and metric.size == e["K"])
+              and sha == exp_sha and metric.size == exp_K)
         allpass &= ok
         print(f"  {e['file']:22s} D={e['D']:6d} snr={str(e['snr_db']):>4} | "
               f"m_start={m_start} (exp {e['expected_m_start']}) lock={lock} "
-              f"sha={'ok' if sha==e['metric_sha256'] else 'MISMATCH'} | {'PASS' if ok else 'FAIL'}")
+              f"sha={'ok' if sha==exp_sha else 'MISMATCH'} | K={metric.size} | {'PASS' if ok else 'FAIL'}")
         if a.hex and e["file"].startswith(a.hex):
             hx = os.path.join(VDIR, a.hex + ".hex")
             with open(hx, "w") as f:

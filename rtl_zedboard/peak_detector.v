@@ -12,6 +12,10 @@ module peak_detector #(
     parameter integer K_FLOOR    = 9,
     parameter integer THRESHOLD  = 4,
     parameter integer FLOOR_INIT = 0,
+    parameter integer IDX_START  = 0,            // metric-index of the first m_valid:
+                                                 //   0 = original (metric[0]=window 0);
+                                                 //   1 = stream (warm-up drops window 0,
+                                                 //       so its first output is window 1)
     parameter integer IDX_W      = $clog2(P)     // derived; 17 for P=74304 (do not override)
 )(
     input  wire                 clk,
@@ -47,7 +51,9 @@ module peak_detector #(
 
     always @(posedge clk) begin
         if (!rst_n) begin
-            kcnt <= 0; pk_m <= 0; pk_idx <= 0; floor <= FLOOR_INIT[MET_W-1:0];
+            // first metric after (re)reset is window IDX_START (1 for the warm-up-dropping
+            // stream, 0 for the original). After the first period boundary it wraps to 0.
+            kcnt <= IDX_START[IDX_W-1:0]; pk_m <= 0; pk_idx <= 0; floor <= FLOOR_INIT[MET_W-1:0];
             m_start <= 0; lock <= 1'b0;
         end else if (m_valid) begin
             if (boundary) begin

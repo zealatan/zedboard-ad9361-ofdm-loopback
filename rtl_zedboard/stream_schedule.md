@@ -53,4 +53,31 @@ window). Then g0 and g1 of every window read the identical, settled SR snapshot,
 and warm exactly when LCORR real samples are settled). Pipeline depth, F_FOLD=2,
 P_MAC=32, and all datapath arithmetic are untouched.
 
-(Verification gates for the implemented fix are in §8 of `synth_results.md` STEP 5.)
+## CORRECTION (STEP 0, exhaustive) — it is a clean +1 offset, NOT a mangled window
+
+The earlier claim above ("the two halves are one shift apart → mangled window") was
+**wrong**, as proven by an exhaustive output comparison:
+
+- **N=70:** stream emits 6 metrics, `stream[k] == golden[k+1]` for **all** k=0..5.
+- **Real (294 912 samples):** stream emits 294 848 = K−1 metrics,
+  `stream[k] == golden[k+1]` for **all** k=0..294 847 (bit-exact, 0 mismatches).
+
+So every emitted metric is a **clean, correct** correlation — the stream's output window k
+is exactly `golden[k+1] = corr(x[k+1 … k+LCORR])`, one sample newer than `golden[k]`. The
+only anomaly is that the **k=0 window (`corr(x[0..LCORR−1])`) is never emitted** (dropped
+during pipeline warm-up). The apparent g0/g1 SR-snapshot difference in the table does
+**not** corrupt the arithmetic: the shift in `g1`'s read is consistently absorbed by the
+tap indexing, so the net effect across the whole stream is a **uniform one-window offset +
+a single dropped first window**, nothing else.
+
+**Chosen resolution (no scheduler rework):** accept the warm-up drop and **re-index**. The
+stream's first emitted metric is window **1**, so the metric-index counter starts at 1
+(`peak_detector` param `IDX_START=1`, set only in `corr_top_stream`); `m_start` then
+matches golden (44097) with the datapath / pipeline / II / tap ROM all untouched.
+
+**Warm-up spec:** after any (re)assertion of reset, the first `LCORR+1` accepted samples
+are warm-up; **`metric[0]` (window 0) is not emitted**; the first output is window 1. The
+original `preamble_corr` does NOT drop it (it emits window 0). Verification of the stream
+therefore compares against `golden[1:]`.
+
+(Gates for the implemented re-indexing fix: `synth_results.md` §8 STEP 6 — all pass.)

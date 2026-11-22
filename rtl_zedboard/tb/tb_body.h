@@ -77,5 +77,10 @@ int main(int argc, char** argv){
     if(mm){ printf("  METRIC MISMATCH %ld diffs, first@%ld RTL %lld gold %lld\n",mm,first,(long long)met[first],(long long)gold[first]); rc=1; }
     else if(met.size()==gold.size()) printf("  METRIC BIT-EXACT (%ld)\n", c);
   }
+  if (argc >= 4) {   // argv[3] = dump file for the full RTL metric stream (int64 LE)
+    FILE* o = fopen(argv[3], "wb");
+    if (o) { fwrite(met.data(), 8, met.size(), o); fclose(o);
+             printf("  dumped %zu metrics to %s\n", met.size(), argv[3]); }
+  }
   delete d; return rc;
 }

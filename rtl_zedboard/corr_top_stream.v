@@ -34,8 +34,12 @@ module corr_top_stream #(
         .s_axis_tready(s_axis_tready),
         .m_metric(m_metric), .m_valid(m_valid)
     );
+    // IDX_START=1: the streaming core drops the k=0 window during warm-up, so its first
+    // emitted metric is window 1 -> the index counter must start at 1 (re-indexing, no
+    // datapath/pipeline/II change). This makes m_start match golden (44097) without a
+    // scheduler rework. See stream_schedule.md / synth_results.md §8 STEP 6.
     peak_detector #(.MET_W(MET_W), .P(P), .TAP_OFFSET(TAP_OFFSET),
-                    .K_FLOOR(K_FLOOR), .THRESHOLD(THRESHOLD)) u_peak (
+                    .K_FLOOR(K_FLOOR), .THRESHOLD(THRESHOLD), .IDX_START(1)) u_peak (
         .clk(clk), .rst_n(rst_n),
         .m_metric(m_metric), .m_valid(m_valid),
         .m_start(m_start), .lock(lock)
