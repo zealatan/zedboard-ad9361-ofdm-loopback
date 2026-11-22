@@ -251,6 +251,14 @@ Raw: `out_corr/impl_*_strm_*.rpt`, `out_corr/real_gate.log`, `out_corr/impl_stre
 
 ### STEP 1 — the original's +1 metric is a real bug, not a convention difference
 
+> **⚠️ SUPERSEDED by STEP 3 (Verilator, measured on the DGX host).** The conclusion
+> below was xsim-only (Verilator was absent on the laptop). With Verilator now available,
+> a deterministic N=70 test **inverts** this: the **original `preamble_corr` is correct**
+> (K metrics, bit-exact to golden, m_start 44097) and **`preamble_corr_stream` drops the
+> first metric** (K−1, m_start 44096). The xsim result is explained by a spurious leading
+> metric (reset/X artifact) that masked the stream's real off-by-one and manufactured a
+> phantom one in the correct original. See STEP 3.
+
 Independent numpy golden (exact `corr_golden.py` integer datapath, taps parsed from the
 committed `taps.mem`), deterministic N=70 input:
 
@@ -288,7 +296,7 @@ Verification is now **py_ofdm_sim-free**, via the committed `vectors/` + `run_ve
 |---|---|
 | `run_vectors.py` (numpy golden vs manifest: m_start, lock, metric sha256, K) | **8/8 PASS** (clean D0/137/1000/5003/37000 + AWGN D5003 @ snr 0/10/20) |
 | RTL full-chain synthetic offset `m_start == D` | clean_D0 → **0**, clean_D137 → **137**, clean_D5003 → **5003** ✅ |
-| real capture `framed_empty` | m_start = **44097** (via §7 gate ① stream argmax=44097 + the peak_detector path validated by the synthetic-D full-chain runs; the 294 912-sample brute-force xsim is impractically slow on this host) |
+| real capture `framed_empty` | **MEASURED in STEP 3 (Verilator, full 294 912 samples): `corr_top_stream` → m_start = 44096 (off by −1), `corr_top` → 44097.** The earlier "44097 inferred" for the stream was wrong — the stream drops the first metric. |
 | full-chain II | **2.000** cyc/sample, tready 1/2 steady — `peak_detector` adds no back-pressure |
 
 > Note: the RTL synthetic check feeds the first ~6000 samples and reads the detector's
@@ -307,10 +315,62 @@ Verification is now **py_ofdm_sim-free**, via the committed `vectors/` + `run_ve
 `peak_detector` costs ≈ 136 LUT / ≈ 100 FF over the correlator alone; the 123 MHz margin
 is essentially unchanged (+0.206 vs +0.179 ns). **The full chain meets 123 MHz.**
 
-**Verdict:** golden-correct end-to-end (m_start matches on real + synthetic vectors),
-II=2 preserved through the detector, 123 MHz met with `peak_detector` attached.
-`corr_top_stream` is the canonical real-time top; `corr_top`/`preamble_corr` retained as
-reference (with the documented known +1 off-by-one).
+**Verdict (STEP 2, xsim-era — see STEP 3 for the correction):** II=2 preserved through
+the detector, 123 MHz met with `peak_detector` attached. The "golden-correct end-to-end"
+claim is **corrected in STEP 3**: `corr_top_stream` is off by one metric on real + full
+synthetic vectors (the truncated-window synthetic check in STEP 2 was too short to expose it).
+
+### STEP 3 — Verilator (measured on the DGX host): the off-by-one is in the STREAM, not the original
+
+Verilator 5.044 is available here, so the full chain is run from **output ports only**
+(no hierarchical reference) on the real capture and all vectors, and bit-exactly against
+`corr_golden.py`. This resolves the xsim ambiguity — and **inverts STEP 1**.
+
+**Deterministic N=70 (golden = `[1169, 2983, 2409, 574, 1512, 2153, 1608]`, K=7):**
+
+| core | metric stream | count | verdict |
+|---|---|---|---|
+| `preamble_corr` (original) | `[1169, 2983, 2409, 574, 1512, 2153, 1608]` | **7 = K** | ✅ bit-exact, first = k=0 |
+| `preamble_corr_stream` | `[2983, 2409, 574, 1512, 2153, 1608]` | **6 = K−1** | ❌ drops the first metric (k=0) |
+
+**Full real capture `framed_empty` (294 912 samples), output ports:**
+
+| top | metric count | m_start (port) | per-period commits | metric vs golden |
+|---|---|---|---|---|
+| `corr_top` (original) | **294 849 = K** | **44097** ✅ | 44097, 44097, 44097 | **BIT-EXACT (0 LSB)** |
+| `corr_top_stream` | 294 848 = K−1 | **44096** ❌ | 44096, 44096, 44096 | shifted −1 (RTL[0]=golden[1]) |
+
+**8 committed vectors (`m_start`, port):** original → **exactly D** on all
+(0/137/1000/5003/37000 + AWGN D5003 @ 20/10/0 dB); stream → **D−1** on all
+(74303/136/999/5002/36999, AWGN 5002). Lock=1 both.
+
+**d320cf8 TB reproduced:** re-running `tb/tb_corr.cpp` on `corr_top` here gives
+*metric bit-exact over 294 849 samples, m_start = 44097, PASS* — i.e. d320cf8 **did not
+mask any bug**; the original was golden-correct all along.
+
+**peak_detector bit-exactness:** the detector output matches `corr_golden.py`'s streaming
+path **given the same metric input**. On the original (correct metric) it emits
+44097/44097/44097 matching golden's per-period locks; on the stream it faithfully emits
+44096 — i.e. the detector is correct; the −1 is entirely the stream core's upstream metric
+alignment (it suppresses the first "warm" group).
+
+**Final verdict (evidence-based):**
+- **Original `corr_top` / `preamble_corr` is CORRECT** — golden-bit-exact, m_start = D
+  (44097 real), K metrics. The "original +1 bug" in STEP 1 was an **xsim-only artifact**.
+- **`corr_top_stream` / `preamble_corr_stream` has a real off-by-one** (drops the first
+  metric → m_start = D−1). STEP 2's "golden-correct" was masked by a too-short synthetic
+  window and by the inverse xsim artifact.
+- **Which holds on hardware:** a real FPGA applies reset (regs → 0, no X), so there is no
+  spurious leading metric → **Verilator semantics are authoritative: original correct,
+  stream −1.** Mechanism (consistent with both sims' exact +1 relationship, though xsim
+  was not re-run here): xsim emitted one spurious leading metric for *both* cores, which
+  canceled the stream's drop-first and shifted the correct original by +1.
+- Per instruction, **no RTL was modified** — this is report-only. The stream's drop-first
+  (first "warm" group suppressed) is a fixable 1-metric alignment issue, independent of
+  its (valid) timing/resource results above; the original needs no fix for correctness.
+
+*(Measured via `tb/tb_body.h` + `tb/drv_{orig,stream}.cpp`, `tb/tb_corr.cpp`, and
+`diag_dump.py`; Verilator 5.044, xc7z020 unchanged.)*
 
 ---
 *Scope: all outputs land under `rtl_zedboard/`. The ZCU216/ISAC tree is untouched.

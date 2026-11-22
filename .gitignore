@@ -45,3 +45,7 @@ rtl_zedboard/tb/cap.hex
 rtl_zedboard/vectors/*.hex
 rtl_zedboard/tb/vec.hex
 rtl_zedboard/tb/dbg_in.hex
+rtl_zedboard/obj_orig/
+rtl_zedboard/obj_stream/
+rtl_zedboard/obj_corr/
+rtl_zedboard/obj_*_err.txt
