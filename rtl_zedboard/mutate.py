@@ -21,10 +21,14 @@ RATIO = "R1a_122.88x100"
 TESTS = "T1,T3,T4,T5,T6,T7,T8,T9,T10"
 
 MUTANTS = [
-    dict(name="M1_full_off_by_one", file="async_fifo.v",
+    dict(name="M1_full_minus1_safe", file="async_fifo.v",
          old="assign full = (wr_gray_next ==",
          new="assign full = (wr_gray ==",
-         desc="full asserts one word late (uses wr_gray, not wr_gray_next)"),
+         desc="full compares wr_gray not wr_gray_next (early full -> capacity DEPTH-1, SAFE direction)"),
+    dict(name="M1b_full_1bit_wrap", file="async_fifo.v",
+         old="                   {~rd_gray_wr2[ADDR_W:ADDR_W-1], rd_gray_wr2[ADDR_W-2:0]});",
+         new="                   {~rd_gray_wr2[ADDR_W], rd_gray_wr2[ADDR_W-1:0]});",
+         desc="full wrap inverts only the top bit (classic broken full detection)"),
     dict(name="M2_empty_optimistic", file="async_fifo.v",
          old="assign empty = (rd_gray == wr_gray_rd2);",
          new="assign empty = (rd_gray == wr_gray);",
@@ -65,11 +69,11 @@ MUTANTS = [
             rd_bin  <= rd_bin_next;
             rd_gray <= rd_gray_next;
         end""",
-         new="""        end else if (do_read && rd_occ != 1) begin
+         new="""        end else if (do_read && ((gray2bin(wr_gray_rd2) - rd_bin) != 1)) begin
             rd_bin  <= rd_bin_next;
             rd_gray <= rd_gray_next;
         end""",
-         desc="read pointer stalls at occupancy 1 -> last word duplicated"),
+         desc="read pointer stalls at occupancy 1 -> last word duplicated (inline occ, no fwd ref)"),
 ]
 
 # M5 needs a declaration for mut_seen_first.
@@ -100,6 +104,9 @@ def run_gate(rtl_dir):
 
 
 def parse(out):
+    if ("xvlog failed" in out or "xelab failed" in out
+            or "patch target not found" in out):
+        return [], [], "BUILD_FAIL"
     failed = sorted(set(re.findall(r"\[FAIL\] (\w+) ", out)))
     # violation lines look like "  T9 R1a_122.88x100: drop_accounting"
     sva_props = sorted(set(re.findall(r"^\s+T\d+\s+\S+:\s+(\w+)\s*$", out, re.M)))
@@ -117,8 +124,8 @@ def main():
             out = run_gate(dst)
             failed, sva_props, detected = parse(out)
             results.append((mut, failed, sva_props, detected, out))
-            print(f"{mut['name']}: detected={detected} "
-                  f"tests_failed={failed} sva={sva_props}")
+            print(f"{mut['name']}: detected={detected!r} "
+                  f"tests_failed={failed} sva={sva_props}", flush=True)
         finally:
             shutil.rmtree(dst, ignore_errors=True)
 
@@ -126,8 +133,10 @@ def main():
     lines = ["mutation testing — golden RTL untouched; ratio R1a, tests " + TESTS, ""]
     lines.append(f"{'mutant':26s} {'detected':9s} {'failing tests':28s} {'SVA violations'}")
     lines.append("-" * 100)
+    def detstr(d):
+        return "BUILD_FAIL" if d == "BUILD_FAIL" else ("YES" if d else "NO ")
     for mut, failed, sva, det, _ in results:
-        lines.append(f"{mut['name']:26s} {('YES' if det else 'NO '):9s} "
+        lines.append(f"{mut['name']:26s} {detstr(det):11s} "
                      f"{(','.join(sorted(set(failed))) or '-'):28s} "
                      f"{(','.join(sva) or '-')}")
     lines.append("")

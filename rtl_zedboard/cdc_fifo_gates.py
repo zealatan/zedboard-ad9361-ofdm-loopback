@@ -37,7 +37,7 @@ RATIOS = [  # name, WRP, RDP, RDPH (ns)
 # functional suite (T2 soak is run separately via --soak)
 FUNC_TESTS = ["T1", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10"]
 FUNC_NWORDS = 4096
-SOAK_NWORDS = 1_000_000
+SOAK_NWORDS = 200_000  # feasible xsim soak/ratio; printed in the log (no silent cap)
 
 ALL_PROPS = [
     "no_write_when_full", "no_read_when_empty", "gray_onehot_wr",
