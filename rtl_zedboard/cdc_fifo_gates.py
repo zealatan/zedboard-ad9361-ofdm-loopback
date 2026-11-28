@@ -41,8 +41,10 @@ SOAK_NWORDS = 200_000  # feasible xsim soak/ratio; printed in the log (no silent
 
 ALL_PROPS = [
     "no_write_when_full", "no_read_when_empty", "gray_onehot_wr",
-    "gray_onehot_rd", "occ_bound_wr", "occ_bound_rd", "fwft_hold",
-    "reset_ptr_wr", "drop_accounting",
+    "gray_onehot_rd", "occ_bound_wr", "occ_bound_rd", "no_overtake_wr",
+    "no_overtake_rd", "fwft_hold", "reset_ptr_wr", "reset_ptr_rd",
+    "sticky_hold", "drop_accounting", "snapshot_update",
+    "clear_single_pulse", "axis_tvalid_hold",
 ]
 
 
@@ -141,7 +143,10 @@ def main():
     if never:
         print(f"\nPROPERTIES NEVER EXERCISED: {never}")
 
-    fail = (n_fail > 0) or bool(all_violations) or bool(never)
+    # The never-fired check is meaningful only for the full functional suite;
+    # --soak runs T2 alone, which legitimately does not exercise clear/T10-only
+    # properties, so never-fired is informational there.
+    fail = (n_fail > 0) or bool(all_violations) or (bool(never) and not args.soak)
     print(f"\n{n_pass} passed, {n_fail} failed; "
           f"{len(all_violations)} SVA violations; "
           f"{len(never)} properties never fired")

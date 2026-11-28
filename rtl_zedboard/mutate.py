@@ -74,6 +74,48 @@ MUTANTS = [
             rd_gray <= rd_gray_next;
         end""",
          desc="read pointer stalls at occupancy 1 -> last word duplicated (inline occ, no fwd ref)"),
+    # --- mutants targeting the newly added properties ---
+    dict(name="M8_reset_ptr_rd", file="async_fifo.v",
+         old="""        if (!rd_rst_n) begin
+            rd_bin  <= {(ADDR_W+1){1'b0}};
+            rd_gray <= {(ADDR_W+1){1'b0}};
+        end else if (do_read) begin""",
+         new="""        if (!rd_rst_n) begin
+            rd_bin  <= {{ADDR_W{1'b0}}, 1'b1};
+            rd_gray <= {(ADDR_W+1){1'b0}};
+        end else if (do_read) begin""",
+         desc="read pointer not zero after reset release (targets reset_ptr_rd)"),
+    dict(name="M9_sticky_no_hold", file="async_fifo.v",
+         old="""        end else if (overflow) begin
+            sticky     <= 1'b1;
+            if (drop_count != {CNT_W{1'b1}})   // saturate
+                drop_count <= drop_count + 1'b1;
+        end""",
+         new="""        end else if (overflow) begin
+            sticky     <= 1'b1;
+            if (drop_count != {CNT_W{1'b1}})   // saturate
+                drop_count <= drop_count + 1'b1;
+        end else sticky <= 1'b0;""",
+         desc="sticky does not hold between overflows (targets sticky_hold)"),
+    dict(name="M10_snapshot_raw", file="status_cdc.v",
+         old="""            ack_sync            <= {ack_sync[SYNC_STAGES-2:0], ack_tog_wr};
+            drop_count_rd_valid <= 1'b0;""",
+         new="""            ack_sync            <= {ack_sync[SYNC_STAGES-2:0], ack_tog_wr};
+            drop_count_rd_valid <= 1'b0;
+            drop_count_rd <= drop_count_wr; // MUTANT raw multi-bit crossing""",
+         desc="drop_count_rd follows drop_count_wr raw, no handshake (targets snapshot_update)"),
+    dict(name="M11_clear_level", file="status_cdc.v",
+         old="    assign clear_wr = clr_sync[SYNC_STAGES-1] ^ clr_sync_d;   // one pulse per toggle",
+         new="    assign clear_wr = clr_sync[SYNC_STAGES-1];   // MUTANT level not pulse",
+         desc="clear is a level not a one-cycle pulse (targets clear_single_pulse)"),
+    dict(name="M12_ptr_overtake", file="async_fifo.v",
+         old="    wire [ADDR_W:0] rd_bin_wr = gray2bin(rd_gray_wr2);",
+         new="    wire [ADDR_W:0] rd_bin_wr = gray2bin(rd_gray_wr2) + 3'd4;",
+         desc="synced read pointer forced ahead of true (artificial; targets no_overtake_wr)"),
+    dict(name="M13_axis_ignore_tready", file="axis_async_fifo.v",
+         old="    wire rd_en           = m_axis_tvalid & m_axis_tready;",
+         new="    wire rd_en           = m_axis_tvalid;",
+         desc="read advances ignoring tready (targets axis_tvalid_hold)"),
 ]
 
 # M5 needs a declaration for mut_seen_first.

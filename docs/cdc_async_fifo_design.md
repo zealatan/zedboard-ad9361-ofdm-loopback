@@ -109,14 +109,26 @@ these rates; 3FF is a one-parameter change if a faster l_clk is used.
   (test, ratio, seed) via `-testplusarg`; one run ≈ 20 s.
 - **T1 smoke / T3 overflow-pressure / T4 underflow / T5 almost-flags /
   T7 tlast / T8 latency**: PASS all 7 ratios.
-- **T2 soak**: 200 000 words × 7 ratios × 3 seeds, all PASS, 0 errors
-  (`soak.log`). (Plan said ≥1e6; 200k/ratio chosen for xsim runtime and stated
-  in the log — not a silent cap.)
+- **T2 soak**: **1 000 000 words × 7 ratios × 3 seeds** (21 runs), all PASS,
+  0 errors, 0 SVA violations (`out_corr/soak1m.log`). (An earlier 200k pass was
+  run first for speed; the 1e6 run is the plan figure. Word count is printed in
+  the log header — no silent cap.) The soak is T2-only, so it does not exercise
+  `clear_single_pulse` (a T10-only property); that coverage comes from the
+  functional suite, where the never-fired check is enforced.
 - **T6 reset / T9 streaming-drop / T10 status-CDC**: PASS all 7 ratios.
-- **SVA** (`async_fifo_sva.sv`, bound): 9 properties, each with an antecedent
-  cover; aggregated across runs every property fired (no vacuous pass) and
-  there were 0 violations. The occupancy-bound properties (occ_bound_wr/rd) are
-  the ratio-independent CDC invariant (stale-but-never-future synced pointer).
+- **SVA** (`async_fifo_sva.sv`, bound to `async_fifo`, `status_cdc`, and the
+  wrapper): **16 properties**, each with an antecedent cover; across the
+  functional suite every property fired (no vacuous pass) and there were 0
+  violations (`out_corr/func_gate3.log`):
+  no_write_when_full, no_read_when_empty, gray_onehot_wr/rd, occ_bound_wr/rd,
+  **no_overtake_wr/rd** and **ptr_mono_wr/rd** (the ratio-independent CDC
+  invariant: a synced pointer is stale — monotonic, never ahead of the true
+  source pointer), fwft_hold, reset_ptr_wr/**rd**, **sticky_hold**,
+  drop_accounting, **snapshot_update**, **clear_single_pulse**,
+  **axis_tvalid_hold**. `axis_tvalid_hold` is distinct from `fwft_hold`:
+  fwft_hold checks read-pointer stability inside the core; axis_tvalid_hold
+  checks the external AXI-Stream contract (tvalid held + tdata/tlast stable
+  under backpressure) at the wrapper boundary.
 
 ## 8. ADI reference comparison (same-role block)
 
@@ -143,16 +155,28 @@ Bugs were injected one at a time into a copy of the RTL (golden source
 untouched; `mutate.py`), each run through the gate at ratio R1a with all
 functional tests. Full output: `rtl_zedboard/out_corr/cdc_mutation.txt`.
 
-| mutant | detected | failing tests | SVA violations |
+| mutant | detected | failing tests | SVA violations (key) |
 |---|---|---|---|
 | M1 full−1 (early full, SAFE dir) | **NO (correct)** | — | — |
-| M1b full wrap inverts 1 bit (classic broken full) | YES | T1,T3,T4,T5,T7,T8,T9,T10 | fwft_hold, occ_bound_wr, occ_bound_rd |
+| M1b full wrap inverts 1 bit (classic broken full) | YES | T1,T3,T4,T5,T7,T8,T9,T10 | occ_bound_wr/rd, fwft_hold, axis_tvalid_hold |
 | M2 empty optimistic (pre-sync pointer) | YES | T4,T6,T8 | occ_bound_rd |
-| M3 RAM write not gated by full | YES | T1,T3,T5,T7,T9,T10 | no_write_when_full, fwft_hold, occ_bound_wr, occ_bound_rd |
-| M4 gray conversion omitted (binary crosses) | YES | T1,T3–T10 | gray_onehot_wr, gray_onehot_rd, occ_bound_wr, occ_bound_rd, fwft_hold |
+| M3 RAM write not gated by full | YES | T1,T3,T5,T7,T9,T10 | no_write_when_full, occ_bound_wr/rd, fwft_hold |
+| M4 gray conversion omitted (binary crosses) | YES | T1,T3–T10 | gray_onehot_wr/rd, ptr_mono_wr/rd, no_overtake_wr/rd, occ_bound_wr/rd |
 | M5 drop_count misses first drop | YES | T1,T3,T5,T7,T9,T10 | drop_accounting |
 | M6 write pointer ≠ 0 after reset | YES | T1,T3–T10 | reset_ptr_wr, gray_onehot_wr |
 | M7 FWFT duplicate at occupancy 1 | YES | T1,T3–T10 | gray_onehot_rd |
+| M8 read pointer ≠ 0 after reset | YES | T1,T3–T10 | **reset_ptr_rd**, occ_bound_wr/rd |
+| M9 sticky does not hold | YES | T1,T3,T5,T7,T9,T10 | **sticky_hold** |
+| M10 drop_count_rd raw (no handshake) | YES | T1,T3,T5,T7,T9,T10 | **snapshot_update** |
+| M11 clear is a level not a pulse | YES | T10 | **clear_single_pulse** |
+| M12 synced read ptr forced ahead (artificial) | YES | T1,T3–T10 | **no_overtake_wr**, occ_bound_wr |
+| M13 read advances ignoring tready | YES | T3,T6,T7,T9,T10 | **axis_tvalid_hold** |
+
+M8–M13 each target one of the newly added properties (bold); M11 is caught
+**only** by `clear_single_pulse` + T10, M9 **only** by `sticky_hold`, M10
+**only** by `snapshot_update` — confirming those properties are load-bearing,
+not redundant. (M4 now additionally trips `ptr_mono`/`no_overtake` because
+omitting gray also breaks pointer monotonicity across the crossing.)
 
 Notes (no result hidden):
 

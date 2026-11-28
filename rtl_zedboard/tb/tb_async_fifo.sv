@@ -21,6 +21,7 @@ module tb_async_fifo;
     localparam integer PAY_W  = DATA_W-1;
     localparam integer AFM    = 16;        // almost-full margin
     localparam integer AEM    = 16;        // almost-empty margin
+    localparam integer T5_TOL = 8;         // T5 scoreboard-occupancy tolerance (sync latency, words)
 
     // ---- plusarg config ----
     real    wrp = 8.138, rdp = 10.0, rdph = 0.0;
@@ -226,18 +227,43 @@ module tb_async_fifo;
         end
     end
 
-    // ---- dedicated: T5 almost-flag consistency (sampled) ----
-    // Check DUT-internal consistency each read edge: flags match own count.
+    // ---- dedicated: T5 almost-flag checks ----
+    // (a) DUT-internal consistency: the flag is an exact function of the DUT's
+    //     OWN-domain occupancy count (same domain, no sync lag -> exact).
+    // (b) scoreboard cross-check with a tolerance band: the TB's true occupancy
+    //     is sb.size(); the flag is derived from a cross-domain-synced count, so
+    //     it may lag true occupancy by up to ~sync-latency words. We only flag
+    //     GROSS disagreement outside a +/-T5_TOL band around the threshold.
     always @(posedge m_aclk) if (arst_n && test=="T5") begin
+        // (a) exact vs own rd-domain count
         if (almost_empty_s !== (rd_count_s <= AEM)) begin
             errors=errors+1;
-            if (errors<=8) $display("  [%0t] T5 almost_empty mismatch cnt=%0d", $time, rd_count_s);
+            if (errors<=8) $display("  [%0t] T5 almost_empty!=own-count cnt=%0d", $time, rd_count_s);
+        end
+        // (b) banded vs scoreboard occupancy
+        if (almost_empty_s && (sb.size() > (AEM + T5_TOL))) begin
+            errors=errors+1;
+            if (errors<=8) $display("  [%0t] T5 almost_empty asserted but sb_occ=%0d >> AEM", $time, sb.size());
+        end
+        if (!almost_empty_s && (sb.size() + T5_TOL <= AEM)) begin
+            errors=errors+1;
+            if (errors<=8) $display("  [%0t] T5 almost_empty deasserted but sb_occ=%0d << AEM", $time, sb.size());
         end
     end
     always @(posedge s_aclk) if (arst_n && test=="T5") begin
+        // (a) exact vs own wr-domain count
         if (almost_full_s !== (wr_count_s >= (DEPTH-AFM))) begin
             errors=errors+1;
-            if (errors<=8) $display("  [%0t] T5 almost_full mismatch cnt=%0d", $time, wr_count_s);
+            if (errors<=8) $display("  [%0t] T5 almost_full!=own-count cnt=%0d", $time, wr_count_s);
+        end
+        // (b) banded vs scoreboard occupancy
+        if (almost_full_s && (sb.size() + T5_TOL < (DEPTH-AFM))) begin
+            errors=errors+1;
+            if (errors<=8) $display("  [%0t] T5 almost_full asserted but sb_occ=%0d << DEPTH-AFM", $time, sb.size());
+        end
+        if (!almost_full_s && (sb.size() > (DEPTH-AFM) + T5_TOL)) begin
+            errors=errors+1;
+            if (errors<=8) $display("  [%0t] T5 almost_full deasserted but sb_occ=%0d >> DEPTH-AFM", $time, sb.size());
         end
     end
 
