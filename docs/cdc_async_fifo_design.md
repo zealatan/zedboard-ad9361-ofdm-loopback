@@ -97,7 +97,14 @@ these rates; 3FF is a one-parameter change if a faster l_clk is used.
   is a rd→wr toggle handshake (register-write edge → toggle → 2FF → one-cycle
   wr clear); `drop_count` crosses by request/ack **snapshot** (not raw 2FF),
   chosen because it is polled telemetry. T10 checks the snapshot never reports
-  a future value and that clear works (**measured**).
+  a future value and that clear works (**measured**). The rd-domain side is
+  exposed to the PS via `phase3_axi_lite_regs`: **OVERFLOW_STATUS (0x68)** reads
+  the synced sticky and its W1 bit0 pulses the clear, **DROP_COUNT (0x6C)**
+  reads the snapshot. That module had no pre-existing gate, so a new AXI-Lite
+  readback TB (`tb_axil_regs.sv`) is the regression baseline: the 10 existing-
+  register checks pass identically before/after the edit (no regression) and
+  the new fields read back correctly (`out_corr/axil_regs_regression.log`). The
+  actual FIFO↔regbank wiring lives in the block design (backlog).
 - **Reset**: one external `rst_n`, synchronized separately into each domain
   (async-assert / sync-deassert); the two releases may land on different
   cycles and the FIFO still returns to empty (T6, **measured**). Single-domain
