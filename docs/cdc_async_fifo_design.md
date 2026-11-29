@@ -39,7 +39,7 @@ Core `async_fifo` + wrapper `axis_async_fifo`. Key parameters:
 
 | param | default | rationale |
 |---|---|---|
-| `DATA_W` | 65 (2R2T: 4×16 + tlast) / 33 (1R1T) | one valid sample-set per FIFO word; one word per `adc_valid` strobe, so the FIFO runs at the per-channel sample rate, not the l_clk bus rate |
+| `DATA_W` | **33 as integrated and verified** (16b I + 16b Q + tlast; `cdc_top` WD=16, functional TB DATA_W=33) | one FIFO word per `adc_valid` strobe, so the FIFO runs at the per-channel-pair sample rate (30.72 MHz), not the l_clk bus rate. **Correction vs the plan**: the plan proposed a 65-bit 2R2T packing ({I0,Q0,I1,Q1}+tlast); the integration top carries **one receive chain (33b)** because `sync_top_l1` consumes a single {Q,I} stream — a second 2R2T chain would be dead payload through this FIFO (it belongs to its own consumer/DMA path). Wider packing stays a plain parameter change but is **unverified** (no 65-bit functional run) and is not claimed |
 | `ADDR_W` | 9 → depth 512 | covers reader/DMA stalls; 512 words ≈ 16.6 µs at 30.72 MS/s; matches the ~650-cycle `iq_capture_pingpong` frame-gap stalls. **Memory mapping (corrected after Phase 2 synthesis):** the earlier draft claimed "fits one RAMB36"; synthesis shows the FWFT array is inferred as **distributed RAM (352 LUTRAM, 0 RAMB)**, because FWFT needs an asynchronous (combinational) read, which block RAM cannot provide — see §11.3 |
 | `SYNC_STAGES` | 2 | 2FF; parameterized for the MTBF comparison (§5) |
 | `SRC_BACKPRESSURE` | 1 | 1=AXIS (tready=~full, no drop); 0=streaming (ADC, drop+count) |
@@ -301,6 +301,18 @@ passes, which is exactly why timing alone is not CDC evidence (see 11.4).
 | `u_sync` (sync_top_l1) | 6577 | 0 | 11875 | 2/2 | 9 |
 | `u_regs` (AXI-Lite) | 106 | 0 | 110 | 0 | 0 |
 
+**Width/depth of the inferred memory (Run A = Run B): DATA_W=33 × depth 512.**
+The 352 LUTRAM LUTs are **88 × RAM64M macros** (each 4 RAMD64E LUTs): the
+33-bit × 512 array tiles as 8 depth-slices (64 deep each) × 11 three-bit
+groups — visible in cell names like `mem_reg_256_319_0_2/RAMA..C` (depth range
+256–319, bits 0–2). **Channel count in the 2R2T run**: one receive chain
+({Q,I} = 32b + tlast) crosses the FIFO, not all four 2R2T channels — see the
+`DATA_W` correction in §3. **Valid duty**: in deployment `adc_valid_i0/q0`
+strobes once per 4 l_clk at 122.88 MHz (word rate 30.72 MHz); in the OOC top
+`s_axis_tvalid` is an input port, so P&R is duty-independent, and the
+functional TB drives duties from always-on (pessimistic vs real) down to 1/8
+plus bursts, which brackets the 1-in-4 deployment pattern.
+
 **The FIFO array infers as distributed RAM (352 LUTRAM), not RAMB36.** Cause:
 FWFT uses an asynchronous (combinational) read port; block RAM is synchronous-
 read only, so the tool cannot map it. The plan's "fits one RAMB36" claim was
@@ -318,7 +330,7 @@ Baseline (A and B identical classes):
 |---|---|--:|---|
 | CDC-3 Info | info | 5 | the five 1-bit crossings (sticky, clear toggle, req, ack, bin-MSB gray bit), each 2FF+ASYNC_REG — correct |
 | CDC-6 Warn | warn | 2 | the two gray pointer buses, 2FF+ASYNC_REG. "Warning" is report_cdc's standing caveat that plain multi-bit sync is unsafe in general; safe here **only because** the bus is gray-coded with one-bit-change (Phase 1 SVA 3) and skew-bounded (`report_bus_skew`: requirement 8.138/10.0 ns vs actual 1.04/1.12 ns, slack +7.09/+8.88; B: +15.26/+9.00) |
-| CDC-13 Crit | crit | 104→0 | FWFT mem data path landing on non-FD capture (BRAM DIADI/DIPADIP, DSP48 A/B input regs). **Waived with recorded justification** (handshake-safe, datapath_only-bounded, Phase-1-verified); first waiver attempt silently failed (`-quiet` hid a syntax error) and was fixed — kept in history as an honest note |
+| CDC-13 Crit | crit | 0 Critical after a **104-endpoint waiver** (recorded in the report's Waived section) | FWFT mem data path landing on non-FD capture (BRAM DIADI/DIPADIP, DSP48 A/B input regs). **Waived with recorded justification** (handshake-safe, datapath_only-bounded, Phase-1-verified); first waiver attempt silently failed (`-quiet` hid a syntax error) and was fixed — kept in history as an honest note |
 | CDC-15 Warn | warn | 48 | clock-enable-controlled crossings = the same mem/snapshot paths gated by valid/handshake enables; benign duplicates of the two classes above |
 | TIMING-18 Warn | warn | 164 | no I/O delays — inherent to the no-pinout OOC top (documented, not waived) |
 | SYNTH-6 Warn | warn | 4 | sync_top_l1's own BRAM pipeline note, pre-existing from Phase-1-era RTL, unrelated to CDC |
