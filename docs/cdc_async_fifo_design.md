@@ -40,7 +40,7 @@ Core `async_fifo` + wrapper `axis_async_fifo`. Key parameters:
 | param | default | rationale |
 |---|---|---|
 | `DATA_W` | 65 (2R2T: 4×16 + tlast) / 33 (1R1T) | one valid sample-set per FIFO word; one word per `adc_valid` strobe, so the FIFO runs at the per-channel sample rate, not the l_clk bus rate |
-| `ADDR_W` | 9 → depth 512 | covers reader/DMA stalls; 512 words ≈ 16.6 µs at 30.72 MS/s; matches the ~650-cycle `iq_capture_pingpong` frame-gap stalls; 65b×512 fits one RAMB36 |
+| `ADDR_W` | 9 → depth 512 | covers reader/DMA stalls; 512 words ≈ 16.6 µs at 30.72 MS/s; matches the ~650-cycle `iq_capture_pingpong` frame-gap stalls. **Memory mapping (corrected after Phase 2 synthesis):** the earlier draft claimed "fits one RAMB36"; synthesis shows the FWFT array is inferred as **distributed RAM (352 LUTRAM, 0 RAMB)**, because FWFT needs an asynchronous (combinational) read, which block RAM cannot provide — see §11.3 |
 | `SYNC_STAGES` | 2 | 2FF; parameterized for the MTBF comparison (§5) |
 | `SRC_BACKPRESSURE` | 1 | 1=AXIS (tready=~full, no drop); 0=streaming (ADC, drop+count) |
 | `CNT_W` | 16 | saturating drop counter |
@@ -247,3 +247,98 @@ Notes (no result hidden):
   both are supported and tested.
 - **Timing closure** of the two-clock top (real XDC, `report_timing_summary`,
   `report_cdc`) is Phase 2.
+
+## 11. Phase 2 — two-clock P&R, CDC constraints, report_cdc (measured)
+
+Top: `rtl_zedboard/cdc_top.v` = `axis_async_fifo` (streaming, l_clk) →
+`sync_top_l1` (aclk) + `phase3_axi_lite_regs` (aclk) with the FIFO status
+plane wired. Flow: `impl_cdc.tcl` — OOC synth + place + route on
+xc7z020clg484-1 with **two real clocks and no board pinout** (no PACKAGE_PIN /
+I/O delay constraints; I/O timing is **unverified** here — this is an OOC top
+with real two-clock CDC constraints, not a pin-placed board design;
+`report_methodology` TIMING-18 "missing input/output delay" ×164 is this fact
+and is expected). Reports: `out_corr/p2_*` per tag.
+
+### 11.1 Constraints as applied (`out_corr/p2_applied_*.xdc`)
+
+- `create_clock` l_clk + aclk, deliberately **not** `set_clock_groups
+  -asynchronous` (that would false-path the crossings and disable the
+  bus-skew/max-delay checks we want).
+- Gray pointer crossings: `set_max_delay -datapath_only` = 1 destination
+  period, `-from [get_clocks <src>]` (synthesis launches the gray MSB from
+  `wr_bin_reg[9]`/`rd_bin_reg[9]` since gray MSB == binary MSB — a cell-list
+  `-from` missed it, found in closure iteration 2); `set_bus_skew` = 1
+  destination period over the gray∪bin source set.
+- **FIFO RAM data path** (FWFT LUTRAM async read → first aclk capture):
+  `set_max_delay -datapath_only` = 1 aclk period to `[get_clocks aclk]`.
+  Found in iteration 1 (see 11.2). Safe by the gray-pointer handshake (data at
+  a cell is stable before the synced read pointer can reach it) — exactly the
+  property Phase 1's `no_overtake`/`occ_bound` SVA and mutation M3/M12 verify.
+- status_cdc: per-crossing `-from/-to` max_delay (sticky, clear toggle,
+  req/ack, snapshot bus + bus_skew).
+- reset_sync: no max_delay — async-assert has no cross-domain D path;
+  ASYNC_REG + recovery/removal cover release.
+- `ASYNC_REG TRUE` on all synchronizer stages (RTL + XDC).
+
+### 11.2 Timing-closure iterations (cap 3, used 2)
+
+| iter | WNS (A: 122.88↔100) | critical path | action |
+|---|---|---|---|
+| 0 | **−4.029 ns** | FIFO LUTRAM (l_clk) → `u_sync` BRAM input (aclk): the FWFT **data** crossing, analyzed as a normal inter-clock setup path against the 6 ps l_clk↔aclk alignment | add `set_max_delay -datapath_only` on the mem data path (constraint, not RTL — the path is handshake-safe by design) |
+| 1 | **−0.927 ns** | `wr_bin_reg[9]` (l_clk) → `wr_gray_rd1_reg[9]` (aclk): gray MSB launched from the **binary** MSB register, missed by the cell-pattern `-from` | gray max_delay changed to `-from [get_clocks …]`; bus_skew source set = gray∪bin regs |
+| 2 | **+0.191 ns — MET** (0 failing EP) | — | done |
+
+Run B (61.44↔100): **WNS +1.168 ns MET** with the same constraint set.
+Negative-control C3b (1-FF sync, constraints kept): WNS +0.721 — *timing*
+passes, which is exactly why timing alone is not CDC evidence (see 11.4).
+
+### 11.3 Utilization & memory inference (run A, hierarchical)
+
+| block | LUT | LUTRAM | FF | RAMB36/18 | DSP |
+|---|--:|--:|--:|--:|--:|
+| cdc_top total | 7193 | 352 | 12146 | 2/2 | 9 |
+| `u_fifo` (async_fifo+status_cdc) | 510 | 352 | 161 | 0 | 0 |
+| `u_sync` (sync_top_l1) | 6577 | 0 | 11875 | 2/2 | 9 |
+| `u_regs` (AXI-Lite) | 106 | 0 | 110 | 0 | 0 |
+
+**The FIFO array infers as distributed RAM (352 LUTRAM), not RAMB36.** Cause:
+FWFT uses an asynchronous (combinational) read port; block RAM is synchronous-
+read only, so the tool cannot map it. The plan's "fits one RAMB36" claim was
+wrong and is corrected. Decision: **keep LUTRAM** — (a) 352 LUTs of a 53k-LUT
+part is cheap; (b) converting to BRAM requires a registered-read + FWFT skid
+stage (new RTL + re-verification) for no functional gain at these rates;
+(c) the extra l_clk→aclk mem path is already CDC-bounded. Revisit only if
+depth ≥2k words is ever needed.
+
+### 11.4 report_cdc / report_methodology / report_bus_skew
+
+Baseline (A and B identical classes):
+
+| ID | sev | n | explanation |
+|---|---|--:|---|
+| CDC-3 Info | info | 5 | the five 1-bit crossings (sticky, clear toggle, req, ack, bin-MSB gray bit), each 2FF+ASYNC_REG — correct |
+| CDC-6 Warn | warn | 2 | the two gray pointer buses, 2FF+ASYNC_REG. "Warning" is report_cdc's standing caveat that plain multi-bit sync is unsafe in general; safe here **only because** the bus is gray-coded with one-bit-change (Phase 1 SVA 3) and skew-bounded (`report_bus_skew`: requirement 8.138/10.0 ns vs actual 1.04/1.12 ns, slack +7.09/+8.88; B: +15.26/+9.00) |
+| CDC-13 Crit | crit | 104→0 | FWFT mem data path landing on non-FD capture (BRAM DIADI/DIPADIP, DSP48 A/B input regs). **Waived with recorded justification** (handshake-safe, datapath_only-bounded, Phase-1-verified); first waiver attempt silently failed (`-quiet` hid a syntax error) and was fixed — kept in history as an honest note |
+| CDC-15 Warn | warn | 48 | clock-enable-controlled crossings = the same mem/snapshot paths gated by valid/handshake enables; benign duplicates of the two classes above |
+| TIMING-18 Warn | warn | 164 | no I/O delays — inherent to the no-pinout OOC top (documented, not waived) |
+| SYNTH-6 Warn | warn | 4 | sync_top_l1's own BRAM pipeline note, pre-existing from Phase-1-era RTL, unrelated to CDC |
+
+### 11.5 Negative controls — does the flow catch broken CDC?
+
+| control | injected defect | timing | report_cdc | caught? |
+|---|---|---|---|---|
+| C1 `noconstr` | no CDC constraints, ASYNC_REG stripped | WNS **−3.957**, TNS −497.8 (230 EP) | CDC-2/CDC-5 "missing ASYNC_REG" ×7; methodology TIMING-6/7/8 Critical ("no common clock/node/period") | **YES** — three independent flags |
+| C2 `binptr` | gray omitted (binary bus crosses) | MET (+1.014) | **identical classes to baseline** (CDC-6 on `wr_bin_reg[9:0]→wr_gray_rd1`) | **NO — honestly reported.** report_cdc sees "multi-bit, 2FF, ASYNC_REG" and cannot know the coding is not gray. This hole is covered by Phase 1: SVA `gray_onehot_wr/rd` + mutation M4 (9 tests + 10 property hits) |
+| C3 `nosync` (2FF→direct, no ASYNC_REG) | unsynchronized crossing | WNS −1.227 | **CDC-4 Critical ×2 "multi-bit unknown CDC circuitry"** | **YES** |
+| C3b `1ff` (1-FF sync, constraints kept) | single-flop synchronizer | MET (+0.721) | **CDC-1 Critical ×1 + CDC-4 Critical ×2** | **YES** — and note timing passed: report_cdc, not timing, is the detector |
+
+Conclusion of 11.5: the P&R flow catches missing-synchronizer and
+missing-constraint classes (C1/C3/C3b); it structurally **cannot** catch
+wrong-coding (C2), which only the simulation-side evidence (SVA+mutation)
+catches. The two layers are complementary, and both are committed.
+
+### 11.6 Phase 2 unverified list
+
+- I/O timing (no pinout; needs the block design / board — backlog).
+- Actual metastability (unchanged from §10; MTBF remains an estimate).
+- The 122.88 vs 61.44 MHz board port mode (both closed, mode unverified).
