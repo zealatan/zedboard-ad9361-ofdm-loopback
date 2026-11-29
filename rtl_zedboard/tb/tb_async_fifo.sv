@@ -21,7 +21,12 @@ module tb_async_fifo;
     localparam integer PAY_W  = DATA_W-1;
     localparam integer AFM    = 16;        // almost-full margin
     localparam integer AEM    = 16;        // almost-empty margin
-    localparam integer T5_TOL = 8;         // T5 scoreboard-occupancy tolerance (sync latency, words)
+    localparam integer SYNC   = 2;         // synchronizer stages (matches DUT SYNC_STAGES)
+    // T5 tolerance is per-ratio: during the flag's sync latency of (SYNC+1)
+    // destination cycles, the OPPOSITE side can move this many words.
+    //   tol_full  (wr-domain flag) = ceil((SYNC+1) * T_wr / T_rd)   [reader moves]
+    //   tol_empty (rd-domain flag) = ceil((SYNC+1) * T_rd / T_wr)   [writer moves]
+    integer tol_full = 1000, tol_empty = 1000;   // large until MAIN computes (no early false-fail)
 
     // ---- plusarg config ----
     real    wrp = 8.138, rdp = 10.0, rdph = 0.0;
@@ -241,13 +246,13 @@ module tb_async_fifo;
             if (errors<=8) $display("  [%0t] T5 almost_empty!=own-count cnt=%0d", $time, rd_count_s);
         end
         // (b) banded vs scoreboard occupancy
-        if (almost_empty_s && (sb.size() > (AEM + T5_TOL))) begin
+        if (almost_empty_s && (sb.size() > (AEM + tol_empty))) begin
             errors=errors+1;
-            if (errors<=8) $display("  [%0t] T5 almost_empty asserted but sb_occ=%0d >> AEM", $time, sb.size());
+            if (errors<=8) $display("  [%0t] T5 almost_empty asserted but sb_occ=%0d >> AEM (tol=%0d)", $time, sb.size(), tol_empty);
         end
-        if (!almost_empty_s && (sb.size() + T5_TOL <= AEM)) begin
+        if (!almost_empty_s && (sb.size() + tol_empty <= AEM)) begin
             errors=errors+1;
-            if (errors<=8) $display("  [%0t] T5 almost_empty deasserted but sb_occ=%0d << AEM", $time, sb.size());
+            if (errors<=8) $display("  [%0t] T5 almost_empty deasserted but sb_occ=%0d << AEM (tol=%0d)", $time, sb.size(), tol_empty);
         end
     end
     always @(posedge s_aclk) if (arst_n && test=="T5") begin
@@ -257,13 +262,13 @@ module tb_async_fifo;
             if (errors<=8) $display("  [%0t] T5 almost_full!=own-count cnt=%0d", $time, wr_count_s);
         end
         // (b) banded vs scoreboard occupancy
-        if (almost_full_s && (sb.size() + T5_TOL < (DEPTH-AFM))) begin
+        if (almost_full_s && (sb.size() + tol_full < (DEPTH-AFM))) begin
             errors=errors+1;
-            if (errors<=8) $display("  [%0t] T5 almost_full asserted but sb_occ=%0d << DEPTH-AFM", $time, sb.size());
+            if (errors<=8) $display("  [%0t] T5 almost_full asserted but sb_occ=%0d << DEPTH-AFM (tol=%0d)", $time, sb.size(), tol_full);
         end
-        if (!almost_full_s && (sb.size() > (DEPTH-AFM) + T5_TOL)) begin
+        if (!almost_full_s && (sb.size() > (DEPTH-AFM) + tol_full)) begin
             errors=errors+1;
-            if (errors<=8) $display("  [%0t] T5 almost_full deasserted but sb_occ=%0d >> DEPTH-AFM", $time, sb.size());
+            if (errors<=8) $display("  [%0t] T5 almost_full deasserted but sb_occ=%0d >> DEPTH-AFM (tol=%0d)", $time, sb.size(), tol_full);
         end
     end
 
@@ -290,6 +295,14 @@ module tb_async_fifo;
     initial begin : MAIN
         set_knobs();
         do_reset();
+        // per-ratio T5 tolerance (words the opposite side moves during the
+        // flag's (SYNC+1)-destination-cycle sync latency); >=1.
+        tol_full  = $rtoi($ceil((SYNC+1) * wrp / rdp));
+        tol_empty = $rtoi($ceil((SYNC+1) * rdp / wrp));
+        if (tol_full  < 1) tol_full  = 1;
+        if (tol_empty < 1) tol_empty = 1;
+        if (test=="T5") $display("  T5 tol_full=%0d tol_empty=%0d (WRP=%0.3f RDP=%0.3f)",
+                                 tol_full, tol_empty, wrp, rdp);
 
         if (reset_midrun) begin
             // quiesce both sides, assert reset, flush (FIFO content is lost),

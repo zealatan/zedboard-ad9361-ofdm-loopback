@@ -68,6 +68,32 @@ This is a **measured** figure, not a contract: like ADI's `util_wfifo`, the
 crossing has no fixed enable-to-enable latency. Values are
 `results`-reproducible via `cdc_fifo_gates.py` (T8).
 
+### T5 almost-flag tolerance (per-ratio, computed)
+
+The almost-full/empty flags are derived from the opposite domain's synced
+pointer, which lags the true pointer by the synchronizer latency ≈
+`(SYNC_STAGES+1)` destination cycles. During that lag the opposite side moves
+some words, so the scoreboard-occupancy cross-check (T5, part b) uses a
+per-ratio tolerance band, not a fixed constant:
+
+- `tol_full  = ceil((SYNC_STAGES+1) · T_wr / T_rd)`  (reader moves; wr-domain flag)
+- `tol_empty = ceil((SYNC_STAGES+1) · T_rd / T_wr)`  (writer moves; rd-domain flag)
+
+With `SYNC_STAGES=2` (so factor 3):
+
+| ratio | wr:rd (MHz) | T_wr:T_rd (ns) | tol_full | tol_empty |
+|---|---|---|---:|---:|
+| R1a | 122.88:100 | 8.138:10.0 | 3 | 4 |
+| R1b | 61.44:100 | 16.276:10.0 | 5 | 2 |
+| R2 | 100:122.88 | 10.0:8.138 | 4 | 3 |
+| R3 | 100:100 | 10.0:10.0 | 3 | 3 |
+| R4 | 122.88:30.72 | 8.138:32.552 | 1 | 12 |
+| R5 | 25:100 | 40.0:10.0 | 12 | 1 |
+| R6 | 122.88:100 | 8.138:10.0 | 3 | 4 |
+
+The exact same-domain check (flag == function of the DUT's own-domain count)
+remains, and is tolerance-free. T5 passes all ratios with these bands.
+
 ## 5. Synchronizer depth & MTBF (estimate)
 
 2FF is the baseline; `SYNC_STAGES` lets a 3FF build be compared.
