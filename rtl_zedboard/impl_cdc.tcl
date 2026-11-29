@@ -9,6 +9,7 @@ set P_RD  [lindex $argv 1]
 set TAG   [lindex $argv 2]
 set MODE  [lindex $argv 3]
 set RTLD  [expr {[llength $argv] > 4 ? [lindex $argv 4] : "$HERE/rtl_src"}]
+set RSTYLE [expr {[llength $argv] > 5 ? [lindex $argv 5] : "distributed"}]
 set OUT $HERE/out_corr
 file mkdir $OUT
 
@@ -19,7 +20,16 @@ read_verilog [list \
   $HERE/complex_mult_iq_sat.v $HERE/cfo_corrector.v $HERE/sync_top_l1.v \
   $RTLD/reset_sync.v $RTLD/status_cdc.v $RTLD/async_fifo.v $RTLD/axis_async_fifo.v \
   $HERE/rtl_src/phase3_axi_lite_regs.v $HERE/cdc_top.v]
-synth_design -top cdc_top -mode out_of_context -part $PART -include_dirs $HERE
+if {$RSTYLE eq "block"} {
+    synth_design -top cdc_top -mode out_of_context -part $PART -include_dirs $HERE -verilog_define RAMSTYLE_BLOCK
+} else {
+    synth_design -top cdc_top -mode out_of_context -part $PART -include_dirs $HERE
+}
+# BRAM output-register check: DOA_REG/DOB_REG must be 0 (1-cycle read latency,
+# as the prefetch FSM assumes). Any =1 means a 2-cycle latency was inferred.
+foreach c [get_cells -quiet -hier -filter {REF_NAME =~ RAMB*}] {
+    puts "ZZZ_DOREG $c DOA_REG=[get_property DOA_REG $c] DOB_REG=[get_property DOB_REG $c]"
+}
 
 create_clock -name l_clk -period $P_WR [get_ports l_clk]
 create_clock -name aclk  -period $P_RD [get_ports aclk]

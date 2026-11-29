@@ -21,7 +21,8 @@ module axis_async_fifo #(
     parameter integer SRC_BACKPRESSURE  = 1,
     parameter integer ALMOST_FULL_MARGIN  = 16,
     parameter integer ALMOST_EMPTY_MARGIN = 16,
-    parameter integer CNT_W             = 16
+    parameter integer CNT_W             = 16,
+    parameter         RAM_STYLE         = "distributed"
 ) (
     input  wire                  arst_n,
 
@@ -73,7 +74,7 @@ module axis_async_fifo #(
         .SRC_BACKPRESSURE(SRC_BACKPRESSURE),
         .ALMOST_FULL_MARGIN(ALMOST_FULL_MARGIN),
         .ALMOST_EMPTY_MARGIN(ALMOST_EMPTY_MARGIN),
-        .CNT_W(CNT_W)
+        .CNT_W(CNT_W), .RAM_STYLE(RAM_STYLE)
     ) u_fifo (
         .arst_n(arst_n),
         .wr_clk(s_axis_aclk), .wr_en(wr_en), .wr_data(s_axis_tdata),

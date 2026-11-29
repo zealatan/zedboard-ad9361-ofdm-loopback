@@ -9,8 +9,15 @@
 // their own domain from the synchronized opposite pointer -- so a stale synced
 // pointer is always pessimistic (never reports more space/data than exists).
 //
-// Output is first-word-fall-through: rd_data shows mem[rd_ptr] combinationally,
-// so the AXI-Stream wrapper needs no extra skid stage.
+// Output is first-word-fall-through in both RAM_STYLE variants:
+//   "distributed": rd_data shows mem[rd_ptr] combinationally (LUTRAM).
+//   "block":       registered-read dual-clock RAM (BRAM-inferable) + a 2-entry
+//                  output prefetch stage that keeps FWFT semantics; the read
+//                  pointer advances on PREFETCH ISSUE, not on external pop, so
+//                  external rd_count/empty/almost_empty include the prefetch
+//                  occupancy (occ+inflight) and effective capacity is
+//                  DEPTH + occ + inflight (<= DEPTH+3).  See
+//                  docs/fwft_prefetch_plan.md for the state table.
 //
 // Streaming overflow (SRC_BACKPRESSURE=0): when a write is requested while
 // full, the word is dropped at the tail; `overflow` pulses, `overflow_sticky`
@@ -34,7 +41,8 @@ module async_fifo #(
     parameter integer SRC_BACKPRESSURE  = 1,    // 1=AXIS (no drop), 0=streaming (drop)
     parameter integer ALMOST_FULL_MARGIN  = 16,
     parameter integer ALMOST_EMPTY_MARGIN = 16,
-    parameter integer CNT_W             = 16    // drop-counter width (saturating)
+    parameter integer CNT_W             = 16,   // drop-counter width (saturating)
+    parameter         RAM_STYLE         = "distributed" // "distributed" | "block"
 ) (
     input  wire                  arst_n,        // single async reset, both domains
 
@@ -95,8 +103,9 @@ module async_fifo #(
         .clk(rd_clk), .arst_n(arst_n), .rst_n_sync(rd_rst_n));
 
     // ---------------- storage ----------------
-    // Combinational-read memory for FWFT.  Maps to LUTRAM/BRAM in synthesis.
-    reg [DATA_W-1:0] mem [0:DEPTH-1];
+    // "distributed": combinational read (LUTRAM).  "block": registered read
+    // (BRAM-inferable); the attribute only matters in the block branch.
+    (* ram_style = RAM_STYLE *) reg [DATA_W-1:0] mem [0:DEPTH-1];
 
     // Pointer registers declared up front (each crosses into the other domain).
     reg  [ADDR_W:0] wr_bin, wr_gray;
@@ -182,9 +191,12 @@ module async_fifo #(
         end
     end
 
-    assign empty = (rd_gray == wr_gray_rd2);
+    // ram_empty: pointer-level empty (words still in RAM), used by both styles.
+    wire ram_empty = (rd_gray == wr_gray_rd2);
 
-    wire do_read = rd_en & ~empty;
+    // do_read = read-pointer advance.  distributed: external pop.  block:
+    // prefetch issue.  Driven from the generate branch below.
+    wire do_read;
 
     always @(posedge rd_clk or negedge rd_rst_n) begin
         if (!rd_rst_n) begin
@@ -196,16 +208,71 @@ module async_fifo #(
         end
     end
 
-    // FWFT combinational read
-    wire [DATA_W-1:0] rd_word = mem[rd_bin[ADDR_W-1:0]];
-    assign rd_data = rd_word[DATA_W-2:0];
-    assign rd_last = rd_word[DATA_W-1];
-
-    // occupancy (read side): gray2bin(synced wr_gray) - rd_bin
+    // RAM-level occupancy (words in RAM, excludes any prefetch stage)
     wire [ADDR_W:0] wr_bin_rd = gray2bin(wr_gray_rd2);
-    wire [ADDR_W:0] rd_occ    = wr_bin_rd - rd_bin;
-    assign rd_count     = rd_occ;
-    assign almost_empty = (rd_occ <= ALMOST_EMPTY_MARGIN);
+    wire [ADDR_W:0] ram_occ   = wr_bin_rd - rd_bin;
+
+    // Debug/bind-visible prefetch state (tied off in the distributed branch)
+    wire [1:0] dbg_occ;
+    wire       dbg_inflight, dbg_issue;
+
+    generate if (RAM_STYLE == "block") begin : g_block
+        // ---- registered RAM read (1 rd_clk latency; BRAM-inferable) ----
+        reg [DATA_W-1:0] ram_q;
+        reg  [1:0] occ;
+        reg        inflight;
+        reg [DATA_W-1:0] slot0, slot1;
+
+        wire pop   = rd_en & (occ != 2'd0);
+        // prefetch whenever RAM has data and the buffer will have room
+        wire issue = ~ram_empty & (({1'b0, occ} + {2'b0, inflight} - {2'b0, pop}) < 3'd2);
+        assign do_read   = issue;
+        wire arrive      = inflight;
+
+        always @(posedge rd_clk) begin
+            if (issue)
+                ram_q <= mem[rd_bin[ADDR_W-1:0]];
+        end
+
+        always @(posedge rd_clk or negedge rd_rst_n) begin
+            if (!rd_rst_n) begin
+                occ      <= 2'd0;
+                inflight <= 1'b0;
+                slot0    <= {DATA_W{1'b0}};
+                slot1    <= {DATA_W{1'b0}};
+            end else begin
+                inflight <= issue;
+                occ      <= occ - {1'b0, pop} + {1'b0, arrive};
+                // head: bypass an arriving word straight into slot0 when the
+                // only held word is popped this cycle; shift on pop at occ==2
+                if (pop && occ == 2'd1 && arrive)      slot0 <= ram_q;
+                else if (pop && occ == 2'd2)           slot0 <= slot1;
+                else if (!pop && occ == 2'd0 && arrive) slot0 <= ram_q;
+                // tail: fill when a word arrives and slot0 stays held
+                if (!pop && occ == 2'd1 && arrive)     slot1 <= ram_q;
+                else if (pop && occ == 2'd2 && arrive) slot1 <= ram_q;
+            end
+        end
+
+        assign empty   = (occ == 2'd0);
+        assign rd_data = slot0[DATA_W-2:0];
+        assign rd_last = slot0[DATA_W-1];
+        // external count includes the prefetch stage (occ+inflight)
+        assign rd_count     = ram_occ + {{(ADDR_W-1){1'b0}}, occ} + {{ADDR_W{1'b0}}, inflight};
+        assign almost_empty = (rd_count <= ALMOST_EMPTY_MARGIN);
+
+        assign dbg_occ = occ; assign dbg_inflight = inflight; assign dbg_issue = issue;
+    end else begin : g_dist
+        // ---- FWFT combinational read (unchanged original path) ----
+        assign do_read = rd_en & ~ram_empty;
+        wire [DATA_W-1:0] rd_word = mem[rd_bin[ADDR_W-1:0]];
+        assign empty   = ram_empty;
+        assign rd_data = rd_word[DATA_W-2:0];
+        assign rd_last = rd_word[DATA_W-1];
+        assign rd_count     = ram_occ;
+        assign almost_empty = (ram_occ <= ALMOST_EMPTY_MARGIN);
+        assign dbg_occ = 2'd0; assign dbg_inflight = 1'b0; assign dbg_issue = 1'b0;
+    end endgenerate
 
     // ================= STATUS CDC =================
     status_cdc #(.CNT_W(CNT_W), .SYNC_STAGES(SYNC_STAGES)) u_status (

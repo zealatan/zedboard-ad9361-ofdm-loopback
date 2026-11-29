@@ -30,8 +30,8 @@ MUTANTS = [
          new="                   {~rd_gray_wr2[ADDR_W], rd_gray_wr2[ADDR_W-1:0]});",
          desc="full wrap inverts only the top bit (classic broken full detection)"),
     dict(name="M2_empty_optimistic", file="async_fifo.v",
-         old="assign empty = (rd_gray == wr_gray_rd2);",
-         new="assign empty = (rd_gray == wr_gray);",
+         old="    wire ram_empty = (rd_gray == wr_gray_rd2);",
+         new="    wire ram_empty = (rd_gray == wr_gray);",
          desc="empty uses pre-sync wr_gray (optimistic CDC read)"),
     dict(name="M3_no_full_gate", file="async_fifo.v",
          old="wire do_write = wr_en & ~full;",
@@ -116,6 +116,23 @@ MUTANTS = [
          old="    wire rd_en           = m_axis_tvalid & m_axis_tready;",
          new="    wire rd_en           = m_axis_tvalid;",
          desc="read advances ignoring tready (targets axis_tvalid_hold)"),
+    # --- block-variant (prefetch) mutants: run with --style 1 ---
+    dict(name="MP1_bypass_to_tail", file="async_fifo.v", style=1,
+         old="                if (pop && occ == 2'd1 && arrive)      slot0 <= ram_q;",
+         new="                if (pop && occ == 2'd1 && arrive)      slot1 <= ram_q;",
+         desc="pop&occ1&arrive bypass word routed to tail slot1 (head goes stale)"),
+    dict(name="MP2_issue_off_by_one", file="async_fifo.v", style=1,
+         old="- {2'b0, pop}) < 3'd2);",
+         new="- {2'b0, pop}) < 3'd3);",
+         desc="issue rule allows occ+inflight==3 -> state (2,1) reachable, buffer overwrite"),
+    dict(name="MP3_ptr_on_pop", file="async_fifo.v", style=1,
+         old="        assign do_read   = issue;",
+         new="        assign do_read   = pop;",
+         desc="read pointer advances on pop not prefetch issue (same cell fetched twice)"),
+    dict(name="MC1_empty_one_early", file="async_fifo.v", style=1,
+         old="    wire ram_empty = (rd_gray == wr_gray_rd2);",
+         new="    wire ram_empty = (rd_gray == wr_gray_rd1);",
+         desc="ram_empty from 1st sync stage (one rd cycle early) -> targets addr-collision margin"),
 ]
 
 # M5 needs a declaration for mut_seen_first.
@@ -137,12 +154,21 @@ def apply_mutant(mut, dst):
         f.write(txt)
 
 
-def run_gate(rtl_dir):
+def run_gate(rtl_dir, styles):
     r = subprocess.run(
         [sys.executable, GATE, "--rtl", rtl_dir, "--ratio", RATIO,
-         "--tests", TESTS, "--nwords", "4096"],
+         "--tests", TESTS, "--nwords", "4096",
+         "--style", *[str(x) for x in styles]],
         capture_output=True, text=True)
     return r.stdout
+
+
+def mutant_styles(mut):
+    if "style" in mut:
+        return [mut["style"]]
+    if mut["name"].startswith("M7"):
+        return [0]   # distributed-only semantics (dist read-path stall)
+    return [0, 1]    # shared logic: must be caught in BOTH variants
 
 
 def parse(out):
@@ -163,7 +189,7 @@ def main():
         shutil.rmtree(dst)  # copytree needs non-existent dst
         try:
             apply_mutant(mut, dst)
-            out = run_gate(dst)
+            out = run_gate(dst, mutant_styles(mut))
             failed, sva_props, detected = parse(out)
             results.append((mut, failed, sva_props, detected, out))
             print(f"{mut['name']}: detected={detected!r} "
@@ -172,7 +198,7 @@ def main():
             shutil.rmtree(dst, ignore_errors=True)
 
     # table
-    lines = ["mutation testing — golden RTL untouched; ratio R1a, tests " + TESTS, ""]
+    lines = ["mutation testing — golden RTL untouched; ratio R1a, tests " + TESTS, "styles: shared mutants run style 0+1; MP*/MC1 style 1; M7 style 0", ""]
     lines.append(f"{'mutant':26s} {'detected':9s} {'failing tests':28s} {'SVA violations'}")
     lines.append("-" * 100)
     def detstr(d):

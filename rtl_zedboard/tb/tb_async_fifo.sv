@@ -55,66 +55,94 @@ module tb_async_fifo;
     reg               m_tready;
     reg               stat_clear;
 
-    // ---- AXIS-mode DUT (SRC_BACKPRESSURE=1) ----
-    wire              a_s_tready, a_m_tvalid, a_m_tlast;
-    wire [PAY_W-1:0]  a_m_tdata;
-    wire              a_overflow, a_overflow_sticky, a_almost_full, a_almost_empty;
-    wire [ADDR_W:0]   a_wr_count, a_rd_count;
-    wire              a_sticky_rd, a_dc_valid;
-    wire [15:0]       a_dc_rd;
-    axis_async_fifo #(.DATA_W(DATA_W), .ADDR_W(ADDR_W), .SYNC_STAGES(2),
-                      .SRC_BACKPRESSURE(1), .ALMOST_FULL_MARGIN(AFM),
-                      .ALMOST_EMPTY_MARGIN(AEM)) dut_axis (
-        .arst_n(arst_n),
-        .s_axis_aclk(s_aclk), .s_axis_tdata(s_tdata), .s_axis_tvalid(s_tvalid),
-        .s_axis_tready(a_s_tready), .s_axis_tlast(s_tlast),
-        .m_axis_aclk(m_aclk), .m_axis_tdata(a_m_tdata), .m_axis_tvalid(a_m_tvalid),
-        .m_axis_tready(m_tready), .m_axis_tlast(a_m_tlast),
-        .overflow(a_overflow), .overflow_sticky(a_overflow_sticky),
-        .almost_full(a_almost_full), .wr_count(a_wr_count),
-        .almost_empty(a_almost_empty), .rd_count(a_rd_count),
-        .stat_clear(stat_clear), .overflow_sticky_rd(a_sticky_rd),
-        .drop_count_rd(a_dc_rd), .drop_count_rd_valid(a_dc_valid));
+    // ---- DUT matrix: [mode][style]; mode 1=AXIS/0=streaming, style 0=dist/1=block ----
+    integer style = 0;                     // selected by plusarg STYLE (0/1)
+    initial void'($value$plusargs("STYLE=%d", style));
 
-    // ---- streaming-mode DUT (SRC_BACKPRESSURE=0) ----
-    wire              s_s_tready, s_m_tvalid, s_m_tlast;
-    wire [PAY_W-1:0]  s_m_tdata;
-    wire              s_overflow, s_overflow_sticky, s_almost_full, s_almost_empty;
-    wire [ADDR_W:0]   s_wr_count, s_rd_count;
-    wire              s_sticky_rd, s_dc_valid;
-    wire [15:0]       s_dc_rd;
-    axis_async_fifo #(.DATA_W(DATA_W), .ADDR_W(ADDR_W), .SYNC_STAGES(2),
-                      .SRC_BACKPRESSURE(0), .ALMOST_FULL_MARGIN(AFM),
-                      .ALMOST_EMPTY_MARGIN(AEM)) dut_strm (
-        .arst_n(arst_n),
-        .s_axis_aclk(s_aclk), .s_axis_tdata(s_tdata), .s_axis_tvalid(s_tvalid),
-        .s_axis_tready(s_s_tready), .s_axis_tlast(s_tlast),
-        .m_axis_aclk(m_aclk), .m_axis_tdata(s_m_tdata), .m_axis_tvalid(s_m_tvalid),
-        .m_axis_tready(m_tready), .m_axis_tlast(s_m_tlast),
-        .overflow(s_overflow), .overflow_sticky(s_overflow_sticky),
-        .almost_full(s_almost_full), .wr_count(s_wr_count),
-        .almost_empty(s_almost_empty), .rd_count(s_rd_count),
-        .stat_clear(stat_clear), .overflow_sticky_rd(s_sticky_rd),
-        .drop_count_rd(s_dc_rd), .drop_count_rd_valid(s_dc_valid));
+    wire              x_tready   [0:1][0:1];
+    wire              x_mtvalid  [0:1][0:1];
+    wire              x_mtlast   [0:1][0:1];
+    wire [PAY_W-1:0]  x_mtdata   [0:1][0:1];
+    wire              x_ovf      [0:1][0:1];
+    wire              x_afull    [0:1][0:1];
+    wire              x_aempty   [0:1][0:1];
+    wire [ADDR_W:0]   x_wcnt     [0:1][0:1];
+    wire [ADDR_W:0]   x_rcnt     [0:1][0:1];
+    wire              x_sticky   [0:1][0:1];
+    wire [15:0]       x_dcrd     [0:1][0:1];
+    wire              x_dcv      [0:1][0:1];
 
-    // ---- muxed observation (selected DUT) ----
+    genvar gm, gs;
+    generate for (gm = 0; gm < 2; gm = gm + 1) begin : MD
+        for (gs = 0; gs < 2; gs = gs + 1) begin : STY
+            axis_async_fifo #(.DATA_W(DATA_W), .ADDR_W(ADDR_W), .SYNC_STAGES(2),
+                              .SRC_BACKPRESSURE(gm), .ALMOST_FULL_MARGIN(AFM),
+                              .ALMOST_EMPTY_MARGIN(AEM),
+                              .RAM_STYLE(gs ? "block" : "distributed")) dut (
+                .arst_n(arst_n),
+                .s_axis_aclk(s_aclk), .s_axis_tdata(s_tdata), .s_axis_tvalid(s_tvalid),
+                .s_axis_tready(x_tready[gm][gs]), .s_axis_tlast(s_tlast),
+                .m_axis_aclk(m_aclk), .m_axis_tdata(x_mtdata[gm][gs]),
+                .m_axis_tvalid(x_mtvalid[gm][gs]),
+                .m_axis_tready(m_tready), .m_axis_tlast(x_mtlast[gm][gs]),
+                .overflow(x_ovf[gm][gs]), .overflow_sticky(),
+                .almost_full(x_afull[gm][gs]), .wr_count(x_wcnt[gm][gs]),
+                .almost_empty(x_aempty[gm][gs]), .rd_count(x_rcnt[gm][gs]),
+                .stat_clear(stat_clear), .overflow_sticky_rd(x_sticky[gm][gs]),
+                .drop_count_rd(x_dcrd[gm][gs]), .drop_count_rd_valid(x_dcv[gm][gs]));
+        end
+    end endgenerate
+
+    // ---- muxed observation (selected DUT = [mode][style]) ----
     // In streaming mode s_tready is tied high, so full is read from wr_count.
-    wire              full_now    = mode ? ~a_s_tready : (s_wr_count >= DEPTH);
-    wire              m_tvalid_s  = mode ? a_m_tvalid : s_m_tvalid;
-    wire [PAY_W-1:0]  m_tdata_s   = mode ? a_m_tdata  : s_m_tdata;
-    wire              m_tlast_s   = mode ? a_m_tlast  : s_m_tlast;
-    wire [ADDR_W:0]   wr_count_s  = mode ? a_wr_count : s_wr_count;
-    wire [ADDR_W:0]   rd_count_s  = mode ? a_rd_count : s_rd_count;
-    wire              almost_full_s  = mode ? a_almost_full  : s_almost_full;
-    wire              almost_empty_s = mode ? a_almost_empty : s_almost_empty;
-    wire              sticky_rd_s    = mode ? a_sticky_rd    : s_sticky_rd;
-    wire [15:0]       dc_rd_s        = mode ? a_dc_rd        : s_dc_rd;
-    wire              dc_valid_s     = mode ? a_dc_valid     : s_dc_valid;
+    wire sel_tready = x_tready[mode][style];
+    wire sel_ovf    = x_ovf[0][style];             // streaming DUT of this style
+    wire              full_now    = mode ? ~sel_tready : (x_wcnt[0][style] >= DEPTH);
+    wire              m_tvalid_s  = x_mtvalid[mode][style];
+    wire [PAY_W-1:0]  m_tdata_s   = x_mtdata[mode][style];
+    wire              m_tlast_s   = x_mtlast[mode][style];
+    wire [ADDR_W:0]   wr_count_s  = x_wcnt[mode][style];
+    wire [ADDR_W:0]   rd_count_s  = x_rcnt[mode][style];
+    wire              almost_full_s  = x_afull[mode][style];
+    wire              almost_empty_s = x_aempty[mode][style];
+    wire              sticky_rd_s    = x_sticky[mode][style];
+    wire [15:0]       dc_rd_s        = x_dcrd[mode][style];
+    wire              dc_valid_s     = x_dcv[mode][style];
+
 
     // ---- scoreboard + counters ----
     reg [DATA_W-1:0] sb[$];
     integer sent = 0, recv = 0, errors = 0, exp_drops = 0, flushed = 0;
     reg     tb_quiesce = 1'b0;    // pause writer/reader around a mid-run reset
+
+    // ---- cross-domain address-collision check (block DUTs, TB level) ----
+    // On every prefetch issue to RAM address X, the last write to X must be at
+    // least ~2 rd periods old (conservative 2FF empty). Threshold 1.5*T_rd
+    // discriminates the correct design from an "empty one stage early" mutant.
+    // Watches BOTH block-style DUTs (they always receive the shared stimulus).
+    integer n_coll_checks = 0;
+    real    min_margin = 1.0e18;
+    generate for (gm = 0; gm < 2; gm = gm + 1) begin : COLL
+        real last_wr_t [0:(1<<ADDR_W)-1];
+        integer k;
+        initial for (k = 0; k < (1<<ADDR_W); k = k + 1) last_wr_t[k] = -1.0e18;
+        always @(posedge s_aclk)
+            if (MD[gm].STY[1].dut.u_fifo.do_write)
+                last_wr_t[MD[gm].STY[1].dut.u_fifo.wr_bin[ADDR_W-1:0]] = $realtime;
+        always @(posedge m_aclk)
+            if (arst_n && MD[gm].STY[1].dut.u_fifo.dbg_issue) begin
+                automatic real d = $realtime
+                    - last_wr_t[MD[gm].STY[1].dut.u_fifo.rd_bin[ADDR_W-1:0]];
+                n_coll_checks = n_coll_checks + 1;
+                if (d < min_margin) min_margin = d;
+                if (d < 1.5 * rdp) begin
+                    errors = errors + 1;
+                    if (errors <= 8)
+                        $display("  [%0t] ADDR_COLLISION margin=%0.2fns < %0.2fns (mode=%0d)",
+                                 $time, d, 1.5*rdp, gm);
+                end
+            end
+    end endgenerate
 
     function [PAY_W-1:0] next_pay(input [PAY_W-1:0] x);
         reg [PAY_W-1:0] v; begin
@@ -187,13 +215,13 @@ module tb_async_fifo;
                 @(posedge s_aclk);
                 if (present && !tb_quiesce) begin
                     if (mode==1) begin                    // AXIS: accept iff tready
-                        if (a_s_tready) begin
+                        if (sel_tready) begin
                             sb.push_back({s_tlast, wpay});
                             wpay = next_pay(wpay); frame_cnt=frame_cnt+1; sent=sent+1;
                         end
                         // else backpressured: hold same word, retry next cycle
                     end else begin                        // streaming: DUT overflow = drop
-                        if (!s_overflow) sb.push_back({1'b0, wpay});
+                        if (!sel_ovf) sb.push_back({1'b0, wpay});
                         else             exp_drops = exp_drops + 1;
                         wpay = next_pay(wpay); sent=sent+1;
                     end
@@ -317,6 +345,14 @@ module tb_async_fifo;
             sb.delete();
             @(posedge m_aclk); @(posedge s_aclk);   // stagger release edges
             arst_n <= 1'b1;
+            // stale-output check: writer still quiesced, so NO data may be
+            // presented (block variant: RAM output reg / slots hold pre-reset
+            // bits and must not be issued as valid).
+            repeat (20) @(posedge m_aclk);
+            if (m_tvalid_s) begin
+                errors = errors + 1;
+                $display("  [%0t] T6 STALE DATA: tvalid after reset w/o writes", $time);
+            end
             repeat (6) @(posedge s_aclk);
             tb_quiesce <= 1'b0;
         end
@@ -372,8 +408,12 @@ module tb_async_fifo;
             $display("  T8 FWFT first_write=%0dns first_read=%0dns latency=%0dns",
                      t_first_write, t_first_read, t_first_read - t_first_write);
 
-        $display("TEST=%s MODE=%0d WRP=%0.3f RDP=%0.3f sent=%0d recv=%0d drops=%0d errors=%0d",
-                 test, mode, wrp, rdp, sent, recv, exp_drops, errors);
+        if (n_coll_checks > 0)
+            $display("PF_MIN_MARGIN %0.3f ns over %0d issues (thresh %0.3f)",
+                     min_margin, n_coll_checks, 1.5*rdp);
+        $display("SVA_COVER addr_collision %0d", n_coll_checks);
+        $display("TEST=%s MODE=%0d STYLE=%0d WRP=%0.3f RDP=%0.3f sent=%0d recv=%0d drops=%0d errors=%0d",
+                 test, mode, style, wrp, rdp, sent, recv, exp_drops, errors);
         if (errors==0) $display("RESULT: PASS"); else $display("RESULT: FAIL");
         $finish;
     end

@@ -17,7 +17,12 @@ module cdc_top #(
     parameter integer WD     = 16,         // per-component sample width (I or Q)
     parameter integer FIFO_AW = 9,
     parameter integer CNT_W  = 16,
-    parameter integer AXI_AW = 7
+    parameter integer AXI_AW = 7,
+`ifdef RAMSTYLE_BLOCK
+    parameter         RAM_STYLE = "block"
+`else
+    parameter         RAM_STYLE = "distributed"
+`endif
 ) (
     // ---- write / radio domain ----
     input  wire                 l_clk,
@@ -65,7 +70,7 @@ module cdc_top #(
 
     axis_async_fifo #(
         .DATA_W(DATA_W), .ADDR_W(FIFO_AW), .SYNC_STAGES(2),
-        .SRC_BACKPRESSURE(0), .CNT_W(CNT_W)
+        .SRC_BACKPRESSURE(0), .CNT_W(CNT_W), .RAM_STYLE(RAM_STYLE)
     ) u_fifo (
         .arst_n(arst_n),
         .s_axis_aclk(l_clk), .s_axis_tdata(s_axis_tdata), .s_axis_tvalid(s_axis_tvalid),

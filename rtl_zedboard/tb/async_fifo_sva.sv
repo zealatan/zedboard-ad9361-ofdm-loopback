@@ -19,7 +19,8 @@ module async_fifo_sva #(
     parameter integer ADDR_W           = 9,
     parameter integer DEPTH            = 512,
     parameter integer CNT_W            = 16,
-    parameter integer SRC_BACKPRESSURE = 1
+    parameter integer SRC_BACKPRESSURE = 1,
+    parameter         RAM_STYLE        = "distributed"
 ) (
     input wire               wr_clk, wr_rst_n,
     input wire               rd_clk, rd_rst_n,
@@ -33,7 +34,13 @@ module async_fifo_sva #(
     input wire               overflow,
     input wire               sticky,
     input wire               clear_wr,
-    input wire [CNT_W-1:0]   drop_count
+    input wire [CNT_W-1:0]   drop_count,
+    // block-variant prefetch observables (tied 0 in distributed)
+    input wire               ext_empty,
+    input wire [ADDR_W:0]    ext_count,
+    input wire [1:0]         occ,
+    input wire               inflight,
+    input wire               issue
 );
     localparam [ADDR_W:0] MASK = (2*DEPTH) - 1;  // (ADDR_W+1)-bit modulo mask
 
@@ -103,11 +110,50 @@ module async_fifo_sva #(
         ((wr_bin - wr_bin_rd) & MASK) <= DEPTH)
         else $display("SVA_VIOLATION no_overtake_rd");
 
-    // FWFT hold (core level): while a word is presented but not read, the read
-    // pointer is stable (rd_data/rd_last stable) and stays non-empty.
-    a_fwft_hold: assert property (@(posedge rd_clk) disable iff(!rd_rst_n)
-        (!empty && !do_read) |=> (!empty && $stable(rd_bin)))
-        else $display("SVA_VIOLATION fwft_hold");
+    // FWFT hold (core level): distributed only — in the block variant rd_bin
+    // legitimately advances (prefetch) while the external word is held; the
+    // external FWFT contract there is covered by axis_tvalid_hold + the
+    // prefetch properties below.
+    generate if (RAM_STYLE != "block") begin : g_fwft
+        a_fwft_hold: assert property (@(posedge rd_clk) disable iff(!rd_rst_n)
+            (!empty && !do_read) |=> (!empty && $stable(rd_bin)))
+            else $display("SVA_VIOLATION fwft_hold");
+    end endgenerate
+
+    // ---- block-variant prefetch properties ----
+    integer c_issue=0, c_bypass=0, c_buf2=0;
+    generate if (RAM_STYLE == "block") begin : g_pf
+        always @(posedge rd_clk) if (rd_rst_n) begin
+            if (issue)                           c_issue  <= c_issue+1;
+            if (issue && occ==2'd1 && inflight)  c_bypass <= c_bypass+1; // head-bypass window
+            if (occ==2'd2)                       c_buf2   <= c_buf2+1;
+        end
+        a_pf_occ_bound: assert property (@(posedge rd_clk) disable iff(!rd_rst_n)
+            (occ <= 2'd2) && (({1'b0,occ} + {2'b0,inflight}) <= 3'd2))
+            else $display("SVA_VIOLATION pf_occ_bound");
+        a_pf_no_issue_when_ram_empty: assert property (@(posedge rd_clk) disable iff(!rd_rst_n)
+            !(issue && empty))   // 'empty' port is bound to ram_empty
+            else $display("SVA_VIOLATION pf_no_issue_when_ram_empty");
+        a_pf_inflight_follows_issue: assert property (@(posedge rd_clk) disable iff(!rd_rst_n)
+            $past(rd_rst_n) |-> (inflight == $past(issue)))
+            else $display("SVA_VIOLATION pf_inflight_follows_issue");
+        // NOTE (xsim workaround): sampling the bound `ext_count` port inside
+        // this property returned X in the streaming-block instance even though
+        // its three addends sampled 0 (see design note 12.x); the equivalent
+        // bound is therefore computed locally from the addends.
+        localparam [ADDR_W:0] EXT_MAX = DEPTH + 3;
+        wire [ADDR_W:0] ext_total = rd_occ + {{(ADDR_W-1){1'b0}}, occ} + {{ADDR_W{1'b0}}, inflight};
+        a_pf_ext_count_bound: assert property (@(posedge rd_clk) disable iff(!rd_rst_n)
+            ext_total <= EXT_MAX)
+            else $display("SVA_VIOLATION pf_ext_count_bound");
+        // the exported rd_count must equal that sum (checked procedurally,
+        // reactive region, where the port samples cleanly)
+        always @(posedge rd_clk) if (rd_rst_n && (ext_count !== ext_total))
+            $display("SVA_VIOLATION pf_ext_count_mismatch");
+        a_pf_ext_empty: assert property (@(posedge rd_clk) disable iff(!rd_rst_n)
+            ext_empty == (occ == 2'd0))
+            else $display("SVA_VIOLATION pf_ext_empty");
+    end endgenerate
 
     // reset: while a domain's reset is asserted, that domain's pointers are 0.
     a_reset_ptr_wr: assert property (@(posedge wr_clk) !wr_rst_n |-> (wr_bin==0 && wr_gray==0))
@@ -136,7 +182,13 @@ module async_fifo_sva #(
         $display("SVA_COVER occ_bound_rd %0d", c_occ_data);
         $display("SVA_COVER no_overtake_wr %0d", c_novr_wr);
         $display("SVA_COVER no_overtake_rd %0d", c_novr_rd);
-        $display("SVA_COVER fwft_hold %0d", c_hold);
+        if (RAM_STYLE != "block")
+            $display("SVA_COVER fwft_hold %0d", c_hold);
+        else begin
+            $display("SVA_COVER pf_issue %0d", c_issue);
+            $display("SVA_COVER pf_bypass_window %0d", c_bypass);
+            $display("SVA_COVER pf_buf_full %0d", c_buf2);
+        end
         $display("SVA_COVER reset_ptr_wr %0d", c_wrst);
         $display("SVA_COVER reset_ptr_rd %0d", c_rrst);
         $display("SVA_COVER sticky_hold %0d", c_sticky);
@@ -147,13 +199,15 @@ endmodule
 
 bind async_fifo async_fifo_sva #(
     .ADDR_W(ADDR_W), .DEPTH(DEPTH), .CNT_W(CNT_W),
-    .SRC_BACKPRESSURE(SRC_BACKPRESSURE)
+    .SRC_BACKPRESSURE(SRC_BACKPRESSURE), .RAM_STYLE(RAM_STYLE)
 ) u_sva (
     .wr_clk(wr_clk), .wr_rst_n(wr_rst_n), .rd_clk(rd_clk), .rd_rst_n(rd_rst_n),
-    .full(full), .empty(empty), .do_write(do_write), .do_read(do_read),
+    .full(full), .empty(ram_empty), .do_write(do_write), .do_read(do_read),
     .wr_gray(wr_gray), .rd_gray(rd_gray), .wr_bin(wr_bin), .rd_bin(rd_bin),
-    .wr_occ(wr_occ), .rd_occ(rd_occ), .rd_bin_wr(rd_bin_wr), .wr_bin_rd(wr_bin_rd),
-    .overflow(overflow), .sticky(sticky), .clear_wr(clear_wr), .drop_count(drop_count)
+    .wr_occ(wr_occ), .rd_occ(ram_occ), .rd_bin_wr(rd_bin_wr), .wr_bin_rd(wr_bin_rd),
+    .overflow(overflow), .sticky(sticky), .clear_wr(clear_wr), .drop_count(drop_count),
+    .ext_empty(empty), .ext_count(rd_count), .occ(dbg_occ), .inflight(dbg_inflight),
+    .issue(dbg_issue)
 );
 
 // -------------------------------------------------------------------------

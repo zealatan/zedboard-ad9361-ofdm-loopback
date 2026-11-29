@@ -39,12 +39,16 @@ FUNC_TESTS = ["T1", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10"]
 FUNC_NWORDS = 4096
 SOAK_NWORDS = 200_000  # feasible xsim soak/ratio; printed in the log (no silent cap)
 
+# Both styles' DUTs are instantiated in every run (STYLE only selects which
+# one the scoreboard observes), so dist-only (fwft_hold) and block-only
+# (pf_*, addr_collision) covers all print in every run -> one combined list.
 ALL_PROPS = [
     "no_write_when_full", "no_read_when_empty", "gray_onehot_wr",
     "gray_onehot_rd", "occ_bound_wr", "occ_bound_rd", "no_overtake_wr",
     "no_overtake_rd", "fwft_hold", "reset_ptr_wr", "reset_ptr_rd",
     "sticky_hold", "drop_accounting", "snapshot_update",
     "clear_single_pulse", "axis_tvalid_hold",
+    "pf_issue", "pf_bypass_window", "pf_buf_full", "addr_collision",
 ]
 
 
@@ -62,11 +66,12 @@ def compile_once(workdir, rtl_dir):
         print(r.stdout[-2000:]); raise SystemExit("xelab failed")
 
 
-def run_case(workdir, wrp, rdp, rdph, seed, nwords, test):
+def run_case(workdir, wrp, rdp, rdph, seed, nwords, test, style):
     args = ["xsim", "tb_snap", "-runall",
             "-testplusarg", f"WRP={wrp}", "-testplusarg", f"RDP={rdp}",
             "-testplusarg", f"RDPH={rdph}", "-testplusarg", f"SEED={seed}",
-            "-testplusarg", f"NWORDS={nwords}", "-testplusarg", f"TEST={test}"]
+            "-testplusarg", f"NWORDS={nwords}", "-testplusarg", f"TEST={test}",
+            "-testplusarg", f"STYLE={style}"]
     out = run(args, workdir).stdout
     passed = bool(re.search(r"RESULT:\s*PASS", out))
     violations = re.findall(r"SVA_VIOLATION (\w+)", out)
@@ -80,7 +85,7 @@ def run_case(workdir, wrp, rdp, rdph, seed, nwords, test):
             if any(k in line for k in ("MISMATCH", "UNDERRUN", "TIMEOUT",
                                        "LEFTOVER", "T9", "T10", "T5")):
                 summary += "\n    " + line.strip()
-    extra = [l for l in out.splitlines() if "T8 FWFT" in l]
+    extra = [l for l in out.splitlines() if "T8 FWFT" in l or "PF_MIN_MARGIN" in l]
     return passed, violations, covers, summary, extra
 
 
@@ -91,6 +96,8 @@ def main():
     ap.add_argument("--rtl", default=os.path.join(HERE, "rtl_src"))
     ap.add_argument("--seeds", type=int, nargs="+", default=[1])
     ap.add_argument("--ratio", default=None, help="run only this ratio name")
+    ap.add_argument("--style", type=int, nargs="+", default=[0, 1],
+                    help="RAM_STYLE selections to observe (0=dist,1=block)")
     ap.add_argument("--tests", default=None, help="comma list, e.g. T1,T9")
     ap.add_argument("--nwords", type=int, default=None)
     args = ap.parse_args()
@@ -112,15 +119,16 @@ def main():
     all_violations = []
     for test in tests:
         for (rname, wrp, rdp, rdph) in ratios:
+          for style in args.style:
             for seed in args.seeds:
                 ok, viol, covers, summary, extra = run_case(
-                    workdir, wrp, rdp, rdph, seed, nwords, test)
+                    workdir, wrp, rdp, rdph, seed, nwords, test, style)
                 for p, c in covers.items():
                     agg_cover[p] = agg_cover.get(p, 0) + c
                 if viol:
                     all_violations += [(test, rname, v) for v in viol]
                 tag = "PASS" if (ok and not viol) else "FAIL"
-                print(f"[{tag}] {test} {rname} seed={seed}: {summary}")
+                print(f"[{tag}] {test} {rname} style={style} seed={seed}: {summary}")
                 for e in extra:
                     print("    " + e.strip())
                 if tag == "PASS":
