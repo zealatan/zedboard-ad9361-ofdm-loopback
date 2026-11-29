@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
-| Date         : Sun Nov 29 14:55:00 2026
+| Date         : Sun Nov 29 19:27:44 2026
 | Host         : LAPTOP-7G1FKVMC running 64-bit Ubuntu 20.04.6 LTS
 | Command      : report_bus_skew -file /home/zealatan/zed-isac-portfolio/rtl_zedboard/out_corr/p2_busskew_A_122x100.rpt
 | Design       : cdc_top

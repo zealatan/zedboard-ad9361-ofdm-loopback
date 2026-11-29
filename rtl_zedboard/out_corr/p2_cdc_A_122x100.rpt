@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
-| Date         : Sun Nov 29 14:54:40 2026
+| Date         : Sun Nov 29 19:27:27 2026
 | Host         : LAPTOP-7G1FKVMC running 64-bit Ubuntu 20.04.6 LTS
 | Command      : report_cdc -details -file /home/zealatan/zed-isac-portfolio/rtl_zedboard/out_corr/p2_cdc_A_122x100.rpt
 | Design       : cdc_top
@@ -16,12 +16,11 @@ ID      Severity  Count  Description
 ------  --------  -----  ----------------------------------------------
 CDC-3   Info          5  1-bit synchronized with ASYNC_REG property
 CDC-6   Warning       2  Multi-bit synchronized with ASYNC_REG property
-CDC-13  Critical     74  1-bit CDC path on a non-FD primitive
 CDC-15  Warning      48  Clock enable controlled CDC structure detected
 
 ID      Waived Endpoints  
 ------  ----------------  
-CDC-13                30  
+CDC-13               104  
 
 Source Clock: l_clk
 Destination Clock: aclk
@@ -81,80 +80,6 @@ Row  ID      Severity  Description                                     Depth  Ex
  50  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_12_14/RAMB/CLK  u_sync/u_corr/u_corr/sr_re_reg[0][13]/D
  51  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_12_14/RAMC/CLK  u_sync/u_corr/u_corr/sr_re_reg[0][14]/D
  52  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMA/CLK  u_sync/u_corr/u_corr/sr_re_reg[0][15]/D
- 53  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMB/CLK  u_sync/u_corr_rot/mem_reg_0/DIPADIP[0]
- 54  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMC/CLK  u_sync/u_corr_rot/mem_reg_0/DIPADIP[1]
- 55  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMB/CLK  u_sync/u_est/u_ac/a_ii_reg/B[0]
- 56  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMC/CLK  u_sync/u_est/u_ac/a_ii_reg/B[1]
- 57  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_18_20/RAMA/CLK  u_sync/u_est/u_ac/a_ii_reg/B[2]
- 58  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_18_20/RAMB/CLK  u_sync/u_est/u_ac/a_ii_reg/B[3]
- 59  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_18_20/RAMC/CLK  u_sync/u_est/u_ac/a_ii_reg/B[4]
- 60  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_21_23/RAMA/CLK  u_sync/u_est/u_ac/a_ii_reg/B[5]
- 61  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_21_23/RAMB/CLK  u_sync/u_est/u_ac/a_ii_reg/B[6]
- 62  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_21_23/RAMC/CLK  u_sync/u_est/u_ac/a_ii_reg/B[7]
- 63  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_24_26/RAMA/CLK  u_sync/u_est/u_ac/a_ii_reg/B[8]
- 64  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_24_26/RAMB/CLK  u_sync/u_est/u_ac/a_ii_reg/B[9]
- 65  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_24_26/RAMC/CLK  u_sync/u_est/u_ac/a_ii_reg/B[10]
- 66  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_27_29/RAMA/CLK  u_sync/u_est/u_ac/a_ii_reg/B[11]
- 67  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_27_29/RAMB/CLK  u_sync/u_est/u_ac/a_ii_reg/B[12]
- 68  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_27_29/RAMC/CLK  u_sync/u_est/u_ac/a_ii_reg/B[13]
- 69  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_30_31/RAMA/CLK  u_sync/u_est/u_ac/a_ii_reg/B[14]
- 70  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_30_31/RAMB/CLK  u_sync/u_est/u_ac/a_ii_reg/B[15]
- 71  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_30_31/RAMB/CLK  u_sync/u_est/u_ac/a_ii_reg/B[16]
- 72  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_30_31/RAMB/CLK  u_sync/u_est/u_ac/a_ii_reg/B[17]
- 73  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_0_2/RAMA/CLK    u_sync/u_est/u_ac/a_ir_reg/B[0]
- 74  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_0_2/RAMB/CLK    u_sync/u_est/u_ac/a_ir_reg/B[1]
- 75  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_0_2/RAMC/CLK    u_sync/u_est/u_ac/a_ir_reg/B[2]
- 76  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_3_5/RAMA/CLK    u_sync/u_est/u_ac/a_ir_reg/B[3]
- 77  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_3_5/RAMB/CLK    u_sync/u_est/u_ac/a_ir_reg/B[4]
- 78  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_3_5/RAMC/CLK    u_sync/u_est/u_ac/a_ir_reg/B[5]
- 79  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_6_8/RAMA/CLK    u_sync/u_est/u_ac/a_ir_reg/B[6]
- 80  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_6_8/RAMB/CLK    u_sync/u_est/u_ac/a_ir_reg/B[7]
- 81  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_6_8/RAMC/CLK    u_sync/u_est/u_ac/a_ir_reg/B[8]
- 82  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_9_11/RAMA/CLK   u_sync/u_est/u_ac/a_ir_reg/B[9]
- 83  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_9_11/RAMB/CLK   u_sync/u_est/u_ac/a_ir_reg/B[10]
- 84  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_9_11/RAMC/CLK   u_sync/u_est/u_ac/a_ir_reg/B[11]
- 85  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_12_14/RAMA/CLK  u_sync/u_est/u_ac/a_ir_reg/B[12]
- 86  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_12_14/RAMB/CLK  u_sync/u_est/u_ac/a_ir_reg/B[13]
- 87  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_12_14/RAMC/CLK  u_sync/u_est/u_ac/a_ir_reg/B[14]
- 88  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMA/CLK  u_sync/u_est/u_ac/a_ir_reg/B[15]
- 89  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMA/CLK  u_sync/u_est/u_ac/a_ir_reg/B[16]
- 90  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMA/CLK  u_sync/u_est/u_ac/a_ir_reg/B[17]
- 91  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMB/CLK  u_sync/u_est/u_ac/a_ri_reg/B[0]
- 92  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMC/CLK  u_sync/u_est/u_ac/a_ri_reg/B[1]
- 93  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_18_20/RAMA/CLK  u_sync/u_est/u_ac/a_ri_reg/B[2]
- 94  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_18_20/RAMB/CLK  u_sync/u_est/u_ac/a_ri_reg/B[3]
- 95  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_18_20/RAMC/CLK  u_sync/u_est/u_ac/a_ri_reg/B[4]
- 96  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_21_23/RAMA/CLK  u_sync/u_est/u_ac/a_ri_reg/B[5]
- 97  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_21_23/RAMB/CLK  u_sync/u_est/u_ac/a_ri_reg/B[6]
- 98  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_21_23/RAMC/CLK  u_sync/u_est/u_ac/a_ri_reg/B[7]
- 99  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_24_26/RAMA/CLK  u_sync/u_est/u_ac/a_ri_reg/B[8]
-100  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_24_26/RAMB/CLK  u_sync/u_est/u_ac/a_ri_reg/B[9]
-101  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_24_26/RAMC/CLK  u_sync/u_est/u_ac/a_ri_reg/B[10]
-102  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_27_29/RAMA/CLK  u_sync/u_est/u_ac/a_ri_reg/B[11]
-103  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_27_29/RAMB/CLK  u_sync/u_est/u_ac/a_ri_reg/B[12]
-104  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_27_29/RAMC/CLK  u_sync/u_est/u_ac/a_ri_reg/B[13]
-105  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_30_31/RAMA/CLK  u_sync/u_est/u_ac/a_ri_reg/B[14]
-106  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_30_31/RAMB/CLK  u_sync/u_est/u_ac/a_ri_reg/B[15]
-107  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_30_31/RAMB/CLK  u_sync/u_est/u_ac/a_ri_reg/B[16]
-108  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_30_31/RAMB/CLK  u_sync/u_est/u_ac/a_ri_reg/B[17]
-109  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_0_2/RAMA/CLK    u_sync/u_est/u_ac/a_rr_reg/B[0]
-110  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_0_2/RAMB/CLK    u_sync/u_est/u_ac/a_rr_reg/B[1]
-111  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_0_2/RAMC/CLK    u_sync/u_est/u_ac/a_rr_reg/B[2]
-112  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_3_5/RAMA/CLK    u_sync/u_est/u_ac/a_rr_reg/B[3]
-113  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_3_5/RAMB/CLK    u_sync/u_est/u_ac/a_rr_reg/B[4]
-114  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_3_5/RAMC/CLK    u_sync/u_est/u_ac/a_rr_reg/B[5]
-115  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_6_8/RAMA/CLK    u_sync/u_est/u_ac/a_rr_reg/B[6]
-116  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_6_8/RAMB/CLK    u_sync/u_est/u_ac/a_rr_reg/B[7]
-117  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_6_8/RAMC/CLK    u_sync/u_est/u_ac/a_rr_reg/B[8]
-118  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_9_11/RAMA/CLK   u_sync/u_est/u_ac/a_rr_reg/B[9]
-119  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_9_11/RAMB/CLK   u_sync/u_est/u_ac/a_rr_reg/B[10]
-120  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_9_11/RAMC/CLK   u_sync/u_est/u_ac/a_rr_reg/B[11]
-121  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_12_14/RAMA/CLK  u_sync/u_est/u_ac/a_rr_reg/B[12]
-122  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_12_14/RAMB/CLK  u_sync/u_est/u_ac/a_rr_reg/B[13]
-123  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_12_14/RAMC/CLK  u_sync/u_est/u_ac/a_rr_reg/B[14]
-124  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMA/CLK  u_sync/u_est/u_ac/a_rr_reg/B[15]
-125  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMA/CLK  u_sync/u_est/u_ac/a_rr_reg/B[16]
-126  CDC-13  Critical  1-bit CDC path on a non-FD primitive                0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMA/CLK  u_sync/u_est/u_ac/a_rr_reg/B[17]
 
 Source Clock: aclk
 Destination Clock: l_clk
