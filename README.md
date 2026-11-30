@@ -28,12 +28,20 @@ survive are marked **unverified** rather than deleted. Negative results
   [`rtl_zedboard/out_corr/timing_sync_v3_p8.130.rpt`](rtl_zedboard/out_corr/timing_sync_v3_p8.130.rpt),
   [`rtl_zedboard/synth_results.md`](rtl_zedboard/synth_results.md) §12
 - **CDC: hand-written dual-clock async FIFO (gray pointers, 2FF, status-plane
-  crossings), closed on a real two-clock OOC top** — 122.88↔100 MHz WNS +0.191
-  and 61.44↔100 MHz WNS +1.168 both MET; report_cdc **0 Critical after a
-  104-endpoint recorded waiver**; 16 bound SVA properties, 1e6-word soak ×7
-  ratios ×3 seeds, 14-mutant fault injection, 4 P&R negative controls —
+  crossings, selectable RAM_STYLE), closed on a real two-clock OOC top** — in
+  the recommended **block-RAM configuration**: 122.88↔100 MHz WNS +1.705 and 61.44↔100 MHz WNS +1.687 both MET,
+  FIFO = 1×RAMB18 / 0 LUTRAM (read latency 1 cycle, DOA/DOB_REG=0), and
+  report_cdc **0 Critical with no waiver needed** (the data crossing lives
+  inside the dual-clock BRAM). Verified by 20 bound SVA properties, a
+  1e6-word soak ×7 ratios ×3 seeds ×both variants, 17-mutant fault injection
+  (16/16 real bugs caught), a cross-domain address-collision margin check
+  (measured ≥16.3 ns vs 2·T_rd theory), and 4 P&R negative controls. The
+  distributed variant's numbers (WNS +0.191; 104-endpoint recorded waiver) are
+  in the evidence index and design note. Module default is "distributed"
+  (keeps all committed history the default build); the integration top selects
+  "block" — fewer LUTs, more margin, structurally cleaner report_cdc —
   [`rtl_zedboard/rtl_src/async_fifo.v`](rtl_zedboard/rtl_src/async_fifo.v),
-  [`docs/cdc_async_fifo_design.md`](docs/cdc_async_fifo_design.md),
+  [`docs/cdc_async_fifo_design.md`](docs/cdc_async_fifo_design.md) §12,
   `rtl_zedboard/out_corr/p2_*`
 - **Reported timing FAILs kept as results**: sync_top_l2 @123 MHz (WNS −0.994),
   ternary L2 @150 MHz —
@@ -68,7 +76,8 @@ claimed during a session, evidence not preserved; **estimate** = calculation.
 | RTL timing closure: sync_top_l1 123 MHz met on xc7z020 | measured | `rtl_zedboard/out_corr/timing_sync_v3_p8.130.rpt` (WNS +0.232), narrative `rtl_zedboard/synth_results.md` §12 |
 | RTL timing misses (sync_top_l2 @123 MHz, ternary L2 @150 MHz) | measured (reported FAILs) | `out_corr/timing_syncl2_p8.130.rpt` (WNS −0.994), `out_corr/timing_tern_L2_p6.667.rpt` |
 | CDC FIFO — simulation evidence (16 SVA all exercised/0 violations, 1e6 soak, 14 injected bugs: 13 real ones caught, safe-direction M1 correctly not) | measured | `rtl_zedboard/out_corr/{func_gate3,soak1m}.log`, `out_corr/cdc_mutation.txt`, `tb/async_fifo_sva.sv` |
-| CDC FIFO — P&R evidence (two-clock closure 122.88/61.44↔100 MET; report_cdc 0 Critical after 104-endpoint waiver; bus-skew slack +7.1/+8.9 ns) | measured | `out_corr/p2_timing_A_122x100.rpt`, `p2_cdc_A/B_*.rpt` (Waived section), `p2_busskew_*`, constraints `rtl_zedboard/cdc_top.xdc` |
+| CDC FIFO — P&R evidence, block config (two-clock closure MET; 1×RAMB18; report_cdc 0 Critical, **no waiver needed**) | measured | `out_corr/p2_timing_Ablk_122x100.rpt` (+ Bblk run), `p2_cdc_Ablk_*.rpt`, `p2_util_Ablk_*.rpt` |
+| CDC FIFO — P&R evidence, distributed config (122.88/61.44↔100 WNS +0.191/+1.168 MET; report_cdc 0 Critical **after 104-endpoint recorded waiver**; bus-skew slack +7.1/+8.9 ns) | measured | `out_corr/p2_timing_A_122x100.rpt`, `p2_cdc_A/B_*.rpt` (Waived section), `p2_busskew_*`, constraints `rtl_zedboard/cdc_top.xdc` |
 | CDC negative controls (no-constraints, no-sync, 1-FF caught by report_cdc/methodology; **binary-pointer mutant NOT caught by any P&R report** — covered by SVA+mutation) | measured (incl. reported miss) | `out_corr/p2_cdc_C*_*.rpt`, design note §11.5 |
 | CDC unverified remainder: real metastability (MTBF is an estimate), I/O timing (no pinout), board port mode 2R2T vs 1R1T | **unverified** | design note §5, §11.6 |
 | radio PHY potential ~66 Mbps | estimate | arithmetic only |

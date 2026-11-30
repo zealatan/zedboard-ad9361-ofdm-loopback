@@ -378,11 +378,12 @@ T5's exact same-domain check and the banded scoreboard cross-check pass on
 **both** variants unchanged (the block definitions above are exactly what make
 `almost_empty == (rd_count <= AEM)` hold same-domain-exactly).
 
-### 12.2 P&R comparison, 122.88↔100 MHz (xc7z020, OOC)
+### 12.2 P&R comparison (xc7z020, OOC)
 
 | metric | distributed (`p2_*_A_122x100`) | block (`p2_*_Ablk_122x100`) |
 |---|---|---|
-| post-route WNS | +0.191 ns MET | **+1.705 ns MET** |
+| post-route WNS 122.88↔100 | +0.191 ns MET | **+1.705 ns MET** |
+| post-route WNS 61.44↔100 | +1.168 ns MET (`p2_*_B_61x100`) | **+1.687 ns MET** (`p2_*_Bblk_61x100`; same RAMB18/DOREG=0/no-CDC-13 pattern) |
 | FIFO memory | 352 LUTRAM (88×RAM64M), 0 RAMB | **0 LUTRAM, 1× RAMB18** |
 | u_fifo LUT / FF | 510 / 161 | **109** / 212 |
 | **DOA_REG/DOB_REG** | n/a | **0/0 — read latency exactly 1 cycle** (prefetch FSM assumption verified in synth) |
