@@ -22,7 +22,9 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "isac_rd"))
 from analyze_empty_room import frame_align            # (A) legacy, UNMODIFIED
 
-PY_OFDM = os.path.expanduser("~/imec-application/repos/PY_OFDM")
+PY_OFDM = os.environ.get("PY_OFDM_PATH")
+if not PY_OFDM:
+    sys.exit('PY_OFDM_PATH not set: point it at a PY_OFDM checkout (external dependency, not in this repo; see README "Reproducibility limits")')
 sys.path.insert(0, PY_OFDM)
 from py_ofdm_sim.config import OFDMConfig
 from py_ofdm_sim.sync import detect_sync_start_by_correlation, sync_correlation_metric, generate_sync_blocks

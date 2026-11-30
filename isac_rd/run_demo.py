@@ -27,7 +27,9 @@ import rd_processing as rdp
 
 C = 299_792_458.0
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PY_OFDM = os.path.expanduser("~/imec-application/repos/PY_OFDM")
+PY_OFDM = os.environ.get("PY_OFDM_PATH")
+if not PY_OFDM:
+    sys.exit('PY_OFDM_PATH not set: point it at a PY_OFDM checkout (external dependency, not in this repo; see README "Reproducibility limits")')
 
 
 def read_ofdm_config():

@@ -32,7 +32,9 @@ import rd_processing as rdp
 from chan_sim import simulate_rx, range_to_delay_samples, velocity_to_doppler_hz
 from analyze_empty_room import frame_align            # UNMODIFIED (A)
 
-PY_OFDM = os.path.expanduser("~/imec-application/repos/PY_OFDM")
+PY_OFDM = os.environ.get("PY_OFDM_PATH")
+if not PY_OFDM:
+    sys.exit('PY_OFDM_PATH not set: point it at a PY_OFDM checkout (external dependency, not in this repo; see README "Reproducibility limits")')
 sys.path.insert(0, PY_OFDM)
 from py_ofdm_sim.config import OFDMConfig
 from py_ofdm_sim.sync import detect_sync_start_by_correlation   # (가), B = port of C golden

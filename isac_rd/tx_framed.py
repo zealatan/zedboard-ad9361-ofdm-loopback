@@ -29,7 +29,9 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "isac_rd"))
 import run_demo  # read_ofdm_config, generate_frames, gray16  (NOT modified)
 
-PY_OFDM = os.path.expanduser("~/imec-application/repos/PY_OFDM")
+PY_OFDM = os.environ.get("PY_OFDM_PATH")
+if not PY_OFDM:
+    sys.exit('PY_OFDM_PATH not set: point it at a PY_OFDM checkout (external dependency, not in this repo; see README "Reproducibility limits")')
 sys.path.insert(0, PY_OFDM)
 
 N_FRAME_DATA = 256      # same as the original tx_radar.bin

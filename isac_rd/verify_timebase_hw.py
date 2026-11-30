@@ -26,7 +26,9 @@ import mti_analysis as mti
 import rd_processing as rdp
 from analyze_empty_room import frame_align            # UNMODIFIED (A)
 
-PY_OFDM = os.path.expanduser("~/imec-application/repos/PY_OFDM")
+PY_OFDM = os.environ.get("PY_OFDM_PATH")
+if not PY_OFDM:
+    sys.exit('PY_OFDM_PATH not set: point it at a PY_OFDM checkout (external dependency, not in this repo; see README "Reproducibility limits")')
 sys.path.insert(0, PY_OFDM)
 from py_ofdm_sim.config import OFDMConfig
 from py_ofdm_sim.sync import generate_sync_blocks, sync_correlation_metric

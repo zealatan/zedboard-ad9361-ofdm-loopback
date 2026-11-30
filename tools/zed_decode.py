@@ -1,5 +1,8 @@
-import sys, numpy as np
-sys.path.insert(0,'/home/messi/imec-application/repos/PY_OFDM')
+import os, sys, numpy as np
+PY_OFDM = os.environ.get("PY_OFDM_PATH")
+if not PY_OFDM:
+    sys.exit('PY_OFDM_PATH not set: point it at a PY_OFDM checkout (external dependency, not in this repo; see README "Reproducibility limits")')
+sys.path.insert(0, PY_OFDM)
 from py_ofdm_sim.pluto_loopback import decode_loopback_rx_samples
 def analyze(path, fs=30.72e6):
     d=np.fromfile(path,dtype='<i2').astype(float); rx=d[0::2]+1j*d[1::2]

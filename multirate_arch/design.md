@@ -1,7 +1,7 @@
 # Multi-rate / multi-RAT signal-processing architecture — space map & topic candidates
 
 **Status:** architecture research + design only. No RTL yet. This document draws the
-space before any code. Target roles: Apple modem PHY, imec, low-latency modem
+space before any code. Target domain: modem PHY / low-latency modem R&D
 (multi-RAT rate handling is a core modem problem). Existing ISAC / correlator code is
 untouched; this is a new, standalone planning directory.
 
@@ -28,7 +28,7 @@ The dominant architecture is a **wide shared ADC + a digital front-end** that (a
 **channelizes** the captured wideband into per-carrier / per-RAT subbands, and (b)
 **resamples** each subband to that RAT's processing rate. Carrier aggregation (CA)
 stitches several component carriers of possibly different BW; dual connectivity
-(EN-DC) runs LTE and NR concurrently on shared silicon. Publicly, Qualcomm/Apple-class
+(EN-DC) runs LTE and NR concurrently on shared silicon. Publicly, flagship commercial
 modems describe DFEs built from **polyphase resamplers, polyphase-FFT channelizers,
 CIC + compensation stages, and Farrow interpolators** — the exact blocks mapped below.
 
@@ -132,7 +132,7 @@ order: **(1) smallest clear end** — a single block, ≤2 LSB + BER-0/EVM PASS,
 **(2) maximum reuse** of proven assets (AD9361 capture, golden bit-match harness, OFDM
 loopback as EVM oracle) → low setup risk; **(3) all three positioning axes at once**
 (multirate DSP algorithm + fixed-point FPGA + hardware verification), which is exactly
-the Apple/imec/low-latency-modem profile; **(4) it is the dependency root** — B's
+the modem-PHY R&D profile; **(4) it is the dependency root** — B's
 channelizer needs a solid polyphase FIR, C's SSR is A parallelized, so A de-risks both
 follow-ons; **(5) it plugs straight back into ISAC** (on-PL multi-rate sensing instead
 of reprogramming the AD9361), making the north-star narrative concrete.

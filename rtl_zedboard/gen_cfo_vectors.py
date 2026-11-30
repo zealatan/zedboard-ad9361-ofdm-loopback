@@ -20,7 +20,10 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.join(REPO, "rtl_zedboard")
 VDIR = os.path.join(HERE, "vectors")
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.expanduser("~/imec-application/repos/PY_OFDM"))
+PY_OFDM = os.environ.get("PY_OFDM_PATH")
+if not PY_OFDM:
+    sys.exit('PY_OFDM_PATH not set: point it at a PY_OFDM checkout (external dependency, not in this repo; see README "Reproducibility limits")')
+sys.path.insert(0, PY_OFDM)
 import gen_taps
 import corr_golden
 import cfo_golden

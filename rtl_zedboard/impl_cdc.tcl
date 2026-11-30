@@ -3,7 +3,7 @@
 # MODE: base | noconstr   (noconstr = skip CDC constraints + ASYNC_REG=false)
 # RTLDIR overrides the directory for the FIFO RTL (for mutant runs); default rtl_src.
 set PART xc7z020clg484-1
-set HERE /home/zealatan/zed-isac-portfolio/rtl_zedboard
+set HERE [file normalize [file dirname [info script]]]
 set P_WR  [lindex $argv 0]
 set P_RD  [lindex $argv 1]
 set TAG   [lindex $argv 2]

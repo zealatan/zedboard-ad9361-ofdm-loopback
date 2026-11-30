@@ -132,8 +132,10 @@ This section is the line between "operated" and "designed".
   repo unedited.
 - OFDM generation/decode and the ISAC pipeline import `py_ofdm_sim` from an
   external PY_OFDM checkout that is **not** in this repo (and not on the
-  current working machine). Until it is vendored or replaced, the decode-side
-  numbers cannot be recomputed from the repo alone.
+  current working machine). Set `PY_OFDM_PATH=<path to a PY_OFDM checkout>`
+  before running those scripts (they exit with a pointer here otherwise).
+  Until it is vendored or replaced, the decode-side numbers cannot be
+  recomputed from the repo alone.
 - ADI binaries (`artifacts/ad9361.zip`, `artifacts/iio/*`) are gitignored;
   re-download per [`docs/session_b_bringup.md`](docs/session_b_bringup.md) and
   check with `sha256sum -c logs/SHA256SUMS`.
