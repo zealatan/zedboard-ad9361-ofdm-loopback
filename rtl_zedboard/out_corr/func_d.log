@@ -1,0 +1,292 @@
+workdir: /tmp/cdc_fifo_1fled9uo  rtl: /home/zealatan/zed-isac-portfolio/rtl_zedboard/rtl_src  nwords: 4096
+[PASS] T1 R1a_122.88x100 style=0 seed=1: TEST=T1 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.275 ns over 8192 issues (thresh 15.000)
+[PASS] T1 R1a_122.88x100 style=1 seed=1: TEST=T1 MODE=1 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.275 ns over 8192 issues (thresh 15.000)
+[PASS] T1 R1b_61.44x100 style=0 seed=1: TEST=T1 MODE=1 STYLE=0 WRP=16.276 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 20.002 ns over 8192 issues (thresh 15.000)
+[PASS] T1 R1b_61.44x100 style=1 seed=1: TEST=T1 MODE=1 STYLE=1 WRP=16.276 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 20.002 ns over 8192 issues (thresh 15.000)
+[PASS] T1 R2_100x122.88 style=0 seed=1: TEST=T1 MODE=1 STYLE=0 WRP=10.000 RDP=8.138 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 16.277 ns over 8192 issues (thresh 12.207)
+[PASS] T1 R2_100x122.88 style=1 seed=1: TEST=T1 MODE=1 STYLE=1 WRP=10.000 RDP=8.138 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 16.277 ns over 8192 issues (thresh 12.207)
+[PASS] T1 R3_100x100ph style=0 seed=1: TEST=T1 MODE=1 STYLE=0 WRP=10.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.300 ns over 8192 issues (thresh 15.000)
+[PASS] T1 R3_100x100ph style=1 seed=1: TEST=T1 MODE=1 STYLE=1 WRP=10.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.300 ns over 8192 issues (thresh 15.000)
+[PASS] T1 R4_122.88x30.72 style=0 seed=1: TEST=T1 MODE=1 STYLE=0 WRP=8.138 RDP=32.552 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 93.587 ns over 8194 issues (thresh 48.828)
+[PASS] T1 R4_122.88x30.72 style=1 seed=1: TEST=T1 MODE=1 STYLE=1 WRP=8.138 RDP=32.552 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 93.587 ns over 8192 issues (thresh 48.828)
+[PASS] T1 R5_25x100 style=0 seed=1: TEST=T1 MODE=1 STYLE=0 WRP=40.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 25.000 ns over 8192 issues (thresh 15.000)
+[PASS] T1 R5_25x100 style=1 seed=1: TEST=T1 MODE=1 STYLE=1 WRP=40.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 25.000 ns over 8192 issues (thresh 15.000)
+[PASS] T1 R6_122.88x100ph style=0 seed=1: TEST=T1 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 24.975 ns over 8192 issues (thresh 15.000)
+[PASS] T1 R6_122.88x100ph style=1 seed=1: TEST=T1 MODE=1 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 24.975 ns over 8192 issues (thresh 15.000)
+[PASS] T3 R1a_122.88x100 style=0 seed=1: TEST=T3 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.275 ns over 8192 issues (thresh 15.000)
+[PASS] T3 R1a_122.88x100 style=1 seed=1: TEST=T3 MODE=1 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.275 ns over 8192 issues (thresh 15.000)
+[PASS] T3 R1b_61.44x100 style=0 seed=1: TEST=T3 MODE=1 STYLE=0 WRP=16.276 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 21.550 ns over 8196 issues (thresh 15.000)
+[PASS] T3 R1b_61.44x100 style=1 seed=1: TEST=T3 MODE=1 STYLE=1 WRP=16.276 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 21.550 ns over 8192 issues (thresh 15.000)
+[PASS] T3 R2_100x122.88 style=0 seed=1: TEST=T3 MODE=1 STYLE=0 WRP=10.000 RDP=8.138 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 17.415 ns over 8196 issues (thresh 12.207)
+[PASS] T3 R2_100x122.88 style=1 seed=1: TEST=T3 MODE=1 STYLE=1 WRP=10.000 RDP=8.138 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 17.415 ns over 8192 issues (thresh 12.207)
+[PASS] T3 R3_100x100ph style=0 seed=1: TEST=T3 MODE=1 STYLE=0 WRP=10.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.300 ns over 8196 issues (thresh 15.000)
+[PASS] T3 R3_100x100ph style=1 seed=1: TEST=T3 MODE=1 STYLE=1 WRP=10.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.300 ns over 8192 issues (thresh 15.000)
+[PASS] T3 R4_122.88x30.72 style=0 seed=1: TEST=T3 MODE=1 STYLE=0 WRP=8.138 RDP=32.552 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 93.587 ns over 8196 issues (thresh 48.828)
+[PASS] T3 R4_122.88x30.72 style=1 seed=1: TEST=T3 MODE=1 STYLE=1 WRP=8.138 RDP=32.552 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 93.587 ns over 8192 issues (thresh 48.828)
+[PASS] T3 R5_25x100 style=0 seed=1: TEST=T3 MODE=1 STYLE=0 WRP=40.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 25.000 ns over 8194 issues (thresh 15.000)
+[PASS] T3 R5_25x100 style=1 seed=1: TEST=T3 MODE=1 STYLE=1 WRP=40.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 25.000 ns over 8192 issues (thresh 15.000)
+[PASS] T3 R6_122.88x100ph style=0 seed=1: TEST=T3 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 24.975 ns over 8194 issues (thresh 15.000)
+[PASS] T3 R6_122.88x100ph style=1 seed=1: TEST=T3 MODE=1 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 24.975 ns over 8192 issues (thresh 15.000)
+[PASS] T4 R1a_122.88x100 style=0 seed=1: TEST=T4 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 20.001 ns over 8192 issues (thresh 15.000)
+[PASS] T4 R1a_122.88x100 style=1 seed=1: TEST=T4 MODE=1 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 20.001 ns over 8192 issues (thresh 15.000)
+[PASS] T4 R1b_61.44x100 style=0 seed=1: TEST=T4 MODE=1 STYLE=0 WRP=16.276 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 20.002 ns over 8192 issues (thresh 15.000)
+[PASS] T4 R1b_61.44x100 style=1 seed=1: TEST=T4 MODE=1 STYLE=1 WRP=16.276 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 20.002 ns over 8192 issues (thresh 15.000)
+[PASS] T4 R2_100x122.88 style=0 seed=1: TEST=T4 MODE=1 STYLE=0 WRP=10.000 RDP=8.138 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 16.277 ns over 8192 issues (thresh 12.207)
+[PASS] T4 R2_100x122.88 style=1 seed=1: TEST=T4 MODE=1 STYLE=1 WRP=10.000 RDP=8.138 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 16.277 ns over 8192 issues (thresh 12.207)
+[PASS] T4 R3_100x100ph style=0 seed=1: TEST=T4 MODE=1 STYLE=0 WRP=10.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.300 ns over 8192 issues (thresh 15.000)
+[PASS] T4 R3_100x100ph style=1 seed=1: TEST=T4 MODE=1 STYLE=1 WRP=10.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.300 ns over 8192 issues (thresh 15.000)
+[PASS] T4 R4_122.88x30.72 style=0 seed=1: TEST=T4 MODE=1 STYLE=0 WRP=8.138 RDP=32.552 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 69.173 ns over 8192 issues (thresh 48.828)
+[PASS] T4 R4_122.88x30.72 style=1 seed=1: TEST=T4 MODE=1 STYLE=1 WRP=8.138 RDP=32.552 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 69.173 ns over 8192 issues (thresh 48.828)
+[PASS] T4 R5_25x100 style=0 seed=1: TEST=T4 MODE=1 STYLE=0 WRP=40.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 25.000 ns over 8192 issues (thresh 15.000)
+[PASS] T4 R5_25x100 style=1 seed=1: TEST=T4 MODE=1 STYLE=1 WRP=40.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 25.000 ns over 8192 issues (thresh 15.000)
+[PASS] T4 R6_122.88x100ph style=0 seed=1: TEST=T4 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 20.001 ns over 8192 issues (thresh 15.000)
+[PASS] T4 R6_122.88x100ph style=1 seed=1: TEST=T4 MODE=1 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 20.001 ns over 8192 issues (thresh 15.000)
+[PASS] T5 R1a_122.88x100 style=0 seed=1: TEST=T5 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.275 ns over 8192 issues (thresh 15.000)
+[PASS] T5 R1a_122.88x100 style=1 seed=1: TEST=T5 MODE=1 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.275 ns over 8192 issues (thresh 15.000)
+[PASS] T5 R1b_61.44x100 style=0 seed=1: TEST=T5 MODE=1 STYLE=0 WRP=16.276 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 20.002 ns over 8192 issues (thresh 15.000)
+[PASS] T5 R1b_61.44x100 style=1 seed=1: TEST=T5 MODE=1 STYLE=1 WRP=16.276 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 20.002 ns over 8192 issues (thresh 15.000)
+[PASS] T5 R2_100x122.88 style=0 seed=1: TEST=T5 MODE=1 STYLE=0 WRP=10.000 RDP=8.138 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 16.277 ns over 8192 issues (thresh 12.207)
+[PASS] T5 R2_100x122.88 style=1 seed=1: TEST=T5 MODE=1 STYLE=1 WRP=10.000 RDP=8.138 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 16.277 ns over 8192 issues (thresh 12.207)
+[PASS] T5 R3_100x100ph style=0 seed=1: TEST=T5 MODE=1 STYLE=0 WRP=10.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.300 ns over 8192 issues (thresh 15.000)
+[PASS] T5 R3_100x100ph style=1 seed=1: TEST=T5 MODE=1 STYLE=1 WRP=10.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.300 ns over 8192 issues (thresh 15.000)
+[PASS] T5 R4_122.88x30.72 style=0 seed=1: TEST=T5 MODE=1 STYLE=0 WRP=8.138 RDP=32.552 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 93.587 ns over 8194 issues (thresh 48.828)
+[PASS] T5 R4_122.88x30.72 style=1 seed=1: TEST=T5 MODE=1 STYLE=1 WRP=8.138 RDP=32.552 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 93.587 ns over 8192 issues (thresh 48.828)
+[PASS] T5 R5_25x100 style=0 seed=1: TEST=T5 MODE=1 STYLE=0 WRP=40.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 25.000 ns over 8192 issues (thresh 15.000)
+[PASS] T5 R5_25x100 style=1 seed=1: TEST=T5 MODE=1 STYLE=1 WRP=40.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 25.000 ns over 8192 issues (thresh 15.000)
+[PASS] T5 R6_122.88x100ph style=0 seed=1: TEST=T5 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 24.975 ns over 8192 issues (thresh 15.000)
+[PASS] T5 R6_122.88x100ph style=1 seed=1: TEST=T5 MODE=1 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 24.975 ns over 8192 issues (thresh 15.000)
+[PASS] T6 R1a_122.88x100 style=0 seed=1: TEST=T6 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=3691 drops=0 errors=0
+    PF_MIN_MARGIN 20.033 ns over 7386 issues (thresh 15.000)
+[PASS] T6 R1a_122.88x100 style=1 seed=1: TEST=T6 MODE=1 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=3690 drops=0 errors=0
+    PF_MIN_MARGIN 20.033 ns over 7386 issues (thresh 15.000)
+[PASS] T6 R1b_61.44x100 style=0 seed=1: TEST=T6 MODE=1 STYLE=0 WRP=16.276 RDP=10.000 sent=4096 recv=4095 drops=0 errors=0
+    PF_MIN_MARGIN 20.006 ns over 8194 issues (thresh 15.000)
+[PASS] T6 R1b_61.44x100 style=1 seed=1: TEST=T6 MODE=1 STYLE=1 WRP=16.276 RDP=10.000 sent=4096 recv=4094 drops=0 errors=0
+    PF_MIN_MARGIN 20.006 ns over 8194 issues (thresh 15.000)
+[PASS] T6 R2_100x122.88 style=0 seed=1: TEST=T6 MODE=1 STYLE=0 WRP=10.000 RDP=8.138 sent=4096 recv=4092 drops=0 errors=0
+    PF_MIN_MARGIN 16.279 ns over 8186 issues (thresh 12.207)
+[PASS] T6 R2_100x122.88 style=1 seed=1: TEST=T6 MODE=1 STYLE=1 WRP=10.000 RDP=8.138 sent=4096 recv=4091 drops=0 errors=0
+    PF_MIN_MARGIN 16.279 ns over 8186 issues (thresh 12.207)
+[PASS] T6 R3_100x100ph style=0 seed=1: TEST=T6 MODE=1 STYLE=0 WRP=10.000 RDP=10.000 sent=4096 recv=4073 drops=0 errors=0
+    PF_MIN_MARGIN 23.300 ns over 8148 issues (thresh 15.000)
+[PASS] T6 R3_100x100ph style=1 seed=1: TEST=T6 MODE=1 STYLE=1 WRP=10.000 RDP=10.000 sent=4096 recv=4072 drops=0 errors=0
+    PF_MIN_MARGIN 23.300 ns over 8148 issues (thresh 15.000)
+[PASS] T6 R4_122.88x30.72 style=0 seed=1: TEST=T6 MODE=1 STYLE=0 WRP=8.138 RDP=32.552 sent=4096 recv=3585 drops=0 errors=0
+    PF_MIN_MARGIN 69.173 ns over 7176 issues (thresh 48.828)
+[PASS] T6 R4_122.88x30.72 style=1 seed=1: TEST=T6 MODE=1 STYLE=1 WRP=8.138 RDP=32.552 sent=4096 recv=3583 drops=0 errors=0
+    PF_MIN_MARGIN 85.449 ns over 7170 issues (thresh 48.828)
+[PASS] T6 R5_25x100 style=0 seed=1: TEST=T6 MODE=1 STYLE=0 WRP=40.000 RDP=10.000 sent=4096 recv=4094 drops=0 errors=0
+    PF_MIN_MARGIN 25.000 ns over 8192 issues (thresh 15.000)
+[PASS] T6 R5_25x100 style=1 seed=1: TEST=T6 MODE=1 STYLE=1 WRP=40.000 RDP=10.000 sent=4096 recv=4094 drops=0 errors=0
+    PF_MIN_MARGIN 25.000 ns over 8192 issues (thresh 15.000)
+[PASS] T6 R6_122.88x100ph style=0 seed=1: TEST=T6 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=3712 drops=0 errors=0
+    PF_MIN_MARGIN 21.733 ns over 7428 issues (thresh 15.000)
+[PASS] T6 R6_122.88x100ph style=1 seed=1: TEST=T6 MODE=1 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=3711 drops=0 errors=0
+    PF_MIN_MARGIN 21.733 ns over 7428 issues (thresh 15.000)
+[PASS] T7 R1a_122.88x100 style=0 seed=1: TEST=T7 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.275 ns over 8192 issues (thresh 15.000)
+[PASS] T7 R1a_122.88x100 style=1 seed=1: TEST=T7 MODE=1 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.275 ns over 8192 issues (thresh 15.000)
+[PASS] T7 R1b_61.44x100 style=0 seed=1: TEST=T7 MODE=1 STYLE=0 WRP=16.276 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 20.170 ns over 8194 issues (thresh 15.000)
+[PASS] T7 R1b_61.44x100 style=1 seed=1: TEST=T7 MODE=1 STYLE=1 WRP=16.276 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 20.170 ns over 8192 issues (thresh 15.000)
+[PASS] T7 R2_100x122.88 style=0 seed=1: TEST=T7 MODE=1 STYLE=0 WRP=10.000 RDP=8.138 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 17.415 ns over 8194 issues (thresh 12.207)
+[PASS] T7 R2_100x122.88 style=1 seed=1: TEST=T7 MODE=1 STYLE=1 WRP=10.000 RDP=8.138 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 17.415 ns over 8192 issues (thresh 12.207)
+[PASS] T7 R3_100x100ph style=0 seed=1: TEST=T7 MODE=1 STYLE=0 WRP=10.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.300 ns over 8194 issues (thresh 15.000)
+[PASS] T7 R3_100x100ph style=1 seed=1: TEST=T7 MODE=1 STYLE=1 WRP=10.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 23.300 ns over 8192 issues (thresh 15.000)
+[PASS] T7 R4_122.88x30.72 style=0 seed=1: TEST=T7 MODE=1 STYLE=0 WRP=8.138 RDP=32.552 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 93.587 ns over 8196 issues (thresh 48.828)
+[PASS] T7 R4_122.88x30.72 style=1 seed=1: TEST=T7 MODE=1 STYLE=1 WRP=8.138 RDP=32.552 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 93.587 ns over 8192 issues (thresh 48.828)
+[PASS] T7 R5_25x100 style=0 seed=1: TEST=T7 MODE=1 STYLE=0 WRP=40.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 25.000 ns over 8192 issues (thresh 15.000)
+[PASS] T7 R5_25x100 style=1 seed=1: TEST=T7 MODE=1 STYLE=1 WRP=40.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 25.000 ns over 8192 issues (thresh 15.000)
+[PASS] T7 R6_122.88x100ph style=0 seed=1: TEST=T7 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 24.975 ns over 8192 issues (thresh 15.000)
+[PASS] T7 R6_122.88x100ph style=1 seed=1: TEST=T7 MODE=1 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    PF_MIN_MARGIN 24.975 ns over 8192 issues (thresh 15.000)
+[PASS] T8 R1a_122.88x100 style=0 seed=1: TEST=T8 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    T8 FWFT first_write=134ns first_read=155ns latency=21ns
+    PF_MIN_MARGIN 20.001 ns over 8192 issues (thresh 15.000)
+[PASS] T8 R1a_122.88x100 style=1 seed=1: TEST=T8 MODE=1 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    T8 FWFT first_write=134ns first_read=175ns latency=41ns
+    PF_MIN_MARGIN 20.001 ns over 8192 issues (thresh 15.000)
+[PASS] T8 R1b_61.44x100 style=0 seed=1: TEST=T8 MODE=1 STYLE=0 WRP=16.276 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    T8 FWFT first_write=269ns first_read=295ns latency=26ns
+    PF_MIN_MARGIN 20.006 ns over 8192 issues (thresh 15.000)
+[PASS] T8 R1b_61.44x100 style=1 seed=1: TEST=T8 MODE=1 STYLE=1 WRP=16.276 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    T8 FWFT first_write=269ns first_read=315ns latency=46ns
+    PF_MIN_MARGIN 20.006 ns over 8192 issues (thresh 15.000)
+[PASS] T8 R2_100x122.88 style=0 seed=1: TEST=T8 MODE=1 STYLE=0 WRP=10.000 RDP=8.138 sent=4096 recv=4096 drops=0 errors=0
+    T8 FWFT first_write=165ns first_read=183ns latency=18ns
+    PF_MIN_MARGIN 16.277 ns over 8192 issues (thresh 12.207)
+[PASS] T8 R2_100x122.88 style=1 seed=1: TEST=T8 MODE=1 STYLE=1 WRP=10.000 RDP=8.138 sent=4096 recv=4096 drops=0 errors=0
+    T8 FWFT first_write=165ns first_read=199ns latency=34ns
+    PF_MIN_MARGIN 16.277 ns over 8192 issues (thresh 12.207)
+[PASS] T8 R3_100x100ph style=0 seed=1: TEST=T8 MODE=1 STYLE=0 WRP=10.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    T8 FWFT first_write=165ns first_read=188ns latency=23ns
+    PF_MIN_MARGIN 23.300 ns over 8192 issues (thresh 15.000)
+[PASS] T8 R3_100x100ph style=1 seed=1: TEST=T8 MODE=1 STYLE=1 WRP=10.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    T8 FWFT first_write=165ns first_read=208ns latency=43ns
+    PF_MIN_MARGIN 23.300 ns over 8192 issues (thresh 15.000)
+[PASS] T8 R4_122.88x30.72 style=0 seed=1: TEST=T8 MODE=1 STYLE=0 WRP=8.138 RDP=32.552 sent=4096 recv=4096 drops=0 errors=0
+    T8 FWFT first_write=151ns first_read=244ns latency=93ns
+    PF_MIN_MARGIN 69.173 ns over 8192 issues (thresh 48.828)
+[PASS] T8 R4_122.88x30.72 style=1 seed=1: TEST=T8 MODE=1 STYLE=1 WRP=8.138 RDP=32.552 sent=4096 recv=4096 drops=0 errors=0
+    T8 FWFT first_write=151ns first_read=309ns latency=158ns
+    PF_MIN_MARGIN 69.173 ns over 8192 issues (thresh 48.828)
+[PASS] T8 R5_25x100 style=0 seed=1: TEST=T8 MODE=1 STYLE=0 WRP=40.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    T8 FWFT first_write=660ns first_read=685ns latency=25ns
+    PF_MIN_MARGIN 25.000 ns over 8192 issues (thresh 15.000)
+[PASS] T8 R5_25x100 style=1 seed=1: TEST=T8 MODE=1 STYLE=1 WRP=40.000 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    T8 FWFT first_write=660ns first_read=705ns latency=45ns
+    PF_MIN_MARGIN 25.000 ns over 8192 issues (thresh 15.000)
+[PASS] T8 R6_122.88x100ph style=0 seed=1: TEST=T8 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    T8 FWFT first_write=134ns first_read=157ns latency=23ns
+    PF_MIN_MARGIN 20.005 ns over 8192 issues (thresh 15.000)
+[PASS] T8 R6_122.88x100ph style=1 seed=1: TEST=T8 MODE=1 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=4096 drops=0 errors=0
+    T8 FWFT first_write=134ns first_read=177ns latency=43ns
+    PF_MIN_MARGIN 20.005 ns over 8192 issues (thresh 15.000)
+[PASS] T9 R1a_122.88x100 style=0 seed=1: TEST=T9 MODE=0 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=739 drops=3357 errors=0
+    PF_MIN_MARGIN 23.275 ns over 1482 issues (thresh 15.000)
+[PASS] T9 R1a_122.88x100 style=1 seed=1: TEST=T9 MODE=0 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=741 drops=3355 errors=0
+    PF_MIN_MARGIN 23.275 ns over 1482 issues (thresh 15.000)
+[PASS] T9 R1b_61.44x100 style=0 seed=1: TEST=T9 MODE=0 STYLE=0 WRP=16.276 RDP=10.000 sent=4096 recv=965 drops=3131 errors=0
+    PF_MIN_MARGIN 21.550 ns over 1932 issues (thresh 15.000)
+[PASS] T9 R1b_61.44x100 style=1 seed=1: TEST=T9 MODE=0 STYLE=1 WRP=16.276 RDP=10.000 sent=4096 recv=966 drops=3130 errors=0
+    PF_MIN_MARGIN 21.550 ns over 1932 issues (thresh 15.000)
+[PASS] T9 R2_100x122.88 style=0 seed=1: TEST=T9 MODE=0 STYLE=0 WRP=10.000 RDP=8.138 sent=4096 recv=857 drops=3239 errors=0
+    PF_MIN_MARGIN 17.415 ns over 1716 issues (thresh 12.207)
+[PASS] T9 R2_100x122.88 style=1 seed=1: TEST=T9 MODE=0 STYLE=1 WRP=10.000 RDP=8.138 sent=4096 recv=858 drops=3238 errors=0
+    PF_MIN_MARGIN 17.415 ns over 1716 issues (thresh 12.207)
+[PASS] T9 R3_100x100ph style=0 seed=1: TEST=T9 MODE=0 STYLE=0 WRP=10.000 RDP=10.000 sent=4096 recv=795 drops=3301 errors=0
+    PF_MIN_MARGIN 23.300 ns over 1594 issues (thresh 15.000)
+[PASS] T9 R3_100x100ph style=1 seed=1: TEST=T9 MODE=0 STYLE=1 WRP=10.000 RDP=10.000 sent=4096 recv=797 drops=3299 errors=0
+    PF_MIN_MARGIN 23.300 ns over 1594 issues (thresh 15.000)
+[PASS] T9 R4_122.88x30.72 style=0 seed=1: TEST=T9 MODE=0 STYLE=0 WRP=8.138 RDP=32.552 sent=4096 recv=574 drops=3522 errors=0
+    PF_MIN_MARGIN 93.587 ns over 1152 issues (thresh 48.828)
+[PASS] T9 R4_122.88x30.72 style=1 seed=1: TEST=T9 MODE=0 STYLE=1 WRP=8.138 RDP=32.552 sent=4096 recv=576 drops=3520 errors=0
+    PF_MIN_MARGIN 93.587 ns over 1152 issues (thresh 48.828)
+[PASS] T9 R5_25x100 style=0 seed=1: TEST=T9 MODE=0 STYLE=0 WRP=40.000 RDP=10.000 sent=4096 recv=1551 drops=2545 errors=0
+    PF_MIN_MARGIN 25.000 ns over 3104 issues (thresh 15.000)
+[PASS] T9 R5_25x100 style=1 seed=1: TEST=T9 MODE=0 STYLE=1 WRP=40.000 RDP=10.000 sent=4096 recv=1552 drops=2544 errors=0
+    PF_MIN_MARGIN 25.000 ns over 3104 issues (thresh 15.000)
+[PASS] T9 R6_122.88x100ph style=0 seed=1: TEST=T9 MODE=0 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=739 drops=3357 errors=0
+    PF_MIN_MARGIN 24.975 ns over 1482 issues (thresh 15.000)
+[PASS] T9 R6_122.88x100ph style=1 seed=1: TEST=T9 MODE=0 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=741 drops=3355 errors=0
+    PF_MIN_MARGIN 24.975 ns over 1482 issues (thresh 15.000)
+[PASS] T10 R1a_122.88x100 style=0 seed=1: TEST=T10 MODE=0 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=739 drops=3357 errors=0
+    PF_MIN_MARGIN 23.275 ns over 1482 issues (thresh 15.000)
+[PASS] T10 R1a_122.88x100 style=1 seed=1: TEST=T10 MODE=0 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=741 drops=3355 errors=0
+    PF_MIN_MARGIN 23.275 ns over 1482 issues (thresh 15.000)
+[PASS] T10 R1b_61.44x100 style=0 seed=1: TEST=T10 MODE=0 STYLE=0 WRP=16.276 RDP=10.000 sent=4096 recv=965 drops=3131 errors=0
+    PF_MIN_MARGIN 21.550 ns over 1932 issues (thresh 15.000)
+[PASS] T10 R1b_61.44x100 style=1 seed=1: TEST=T10 MODE=0 STYLE=1 WRP=16.276 RDP=10.000 sent=4096 recv=966 drops=3130 errors=0
+    PF_MIN_MARGIN 21.550 ns over 1932 issues (thresh 15.000)
+[PASS] T10 R2_100x122.88 style=0 seed=1: TEST=T10 MODE=0 STYLE=0 WRP=10.000 RDP=8.138 sent=4096 recv=857 drops=3239 errors=0
+    PF_MIN_MARGIN 17.415 ns over 1716 issues (thresh 12.207)
+[PASS] T10 R2_100x122.88 style=1 seed=1: TEST=T10 MODE=0 STYLE=1 WRP=10.000 RDP=8.138 sent=4096 recv=858 drops=3238 errors=0
+    PF_MIN_MARGIN 17.415 ns over 1716 issues (thresh 12.207)
+[PASS] T10 R3_100x100ph style=0 seed=1: TEST=T10 MODE=0 STYLE=0 WRP=10.000 RDP=10.000 sent=4096 recv=795 drops=3301 errors=0
+    PF_MIN_MARGIN 23.300 ns over 1594 issues (thresh 15.000)
+[PASS] T10 R3_100x100ph style=1 seed=1: TEST=T10 MODE=0 STYLE=1 WRP=10.000 RDP=10.000 sent=4096 recv=797 drops=3299 errors=0
+    PF_MIN_MARGIN 23.300 ns over 1594 issues (thresh 15.000)
+[PASS] T10 R4_122.88x30.72 style=0 seed=1: TEST=T10 MODE=0 STYLE=0 WRP=8.138 RDP=32.552 sent=4096 recv=574 drops=3522 errors=0
+    PF_MIN_MARGIN 93.587 ns over 1152 issues (thresh 48.828)
+[PASS] T10 R4_122.88x30.72 style=1 seed=1: TEST=T10 MODE=0 STYLE=1 WRP=8.138 RDP=32.552 sent=4096 recv=576 drops=3520 errors=0
+    PF_MIN_MARGIN 93.587 ns over 1152 issues (thresh 48.828)
+[PASS] T10 R5_25x100 style=0 seed=1: TEST=T10 MODE=0 STYLE=0 WRP=40.000 RDP=10.000 sent=4096 recv=1551 drops=2545 errors=0
+    PF_MIN_MARGIN 25.000 ns over 3104 issues (thresh 15.000)
+[PASS] T10 R5_25x100 style=1 seed=1: TEST=T10 MODE=0 STYLE=1 WRP=40.000 RDP=10.000 sent=4096 recv=1552 drops=2544 errors=0
+    PF_MIN_MARGIN 25.000 ns over 3104 issues (thresh 15.000)
+[PASS] T10 R6_122.88x100ph style=0 seed=1: TEST=T10 MODE=0 STYLE=0 WRP=8.138 RDP=10.000 sent=4096 recv=739 drops=3357 errors=0
+    PF_MIN_MARGIN 24.975 ns over 1482 issues (thresh 15.000)
+[PASS] T10 R6_122.88x100ph style=1 seed=1: TEST=T10 MODE=0 STYLE=1 WRP=8.138 RDP=10.000 sent=4096 recv=741 drops=3355 errors=0
+    PF_MIN_MARGIN 24.975 ns over 1482 issues (thresh 15.000)
+
+--- SVA antecedent coverage (aggregated across runs) ---
+  no_write_when_full     2869722
+  no_read_when_empty     4024444
+  gray_onehot_wr         1705270
+  gray_onehot_rd         1694650
+  occ_bound_wr           3430372
+  occ_bound_rd           5152308
+  no_overtake_wr         2664840
+  no_overtake_rd         2592422
+  fwft_hold              1754988
+  reset_ptr_wr           5584
+  reset_ptr_rd           6664
+  sticky_hold            2498280
+  drop_accounting        1401041
+  snapshot_update        1562352
+  clear_single_pulse     56
+  axis_tvalid_hold       3510694
+  pf_issue               847424
+  pf_bypass_window       279524
+  pf_buf_full            1714292
+  addr_collision         847424
+
+126 passed, 0 failed; 0 SVA violations; 0 properties never fired
+EXIT=0 ALLDONE

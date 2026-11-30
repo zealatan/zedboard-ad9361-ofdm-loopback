@@ -1,21 +1,26 @@
 mutation testing — golden RTL untouched; ratio R1a, tests T1,T3,T4,T5,T6,T7,T8,T9,T10
+styles: shared mutants run style 0+1; MP*/MC1 style 1; M7 style 0
 
 mutant                     detected  failing tests                SVA violations
 ----------------------------------------------------------------------------------------------------
 M1_full_minus1_safe        NO          -                            -
-M1b_full_1bit_wrap         YES         T1,T10,T3,T4,T5,T7,T8,T9     axis_tvalid_hold,fwft_hold,occ_bound_rd,occ_bound_wr
-M2_empty_optimistic        YES         T4,T6,T8                     occ_bound_rd
-M3_no_full_gate            YES         T1,T10,T3,T5,T7,T9           axis_tvalid_hold,fwft_hold,no_write_when_full,occ_bound_rd,occ_bound_wr
-M4_gray_omitted            YES         T1,T10,T3,T4,T5,T6,T7,T8,T9  axis_tvalid_hold,fwft_hold,gray_onehot_rd,gray_onehot_wr,no_overtake_rd,no_overtake_wr,occ_bound_rd,occ_bound_wr,ptr_mono_rd,ptr_mono_wr
-M5_drop_miss_one           YES         T1,T10,T3,T5,T7,T9           drop_accounting
+M1b_full_1bit_wrap         YES         T1,T10,T3,T4,T5,T7,T8,T9     fwft_hold,occ_bound_rd,occ_bound_wr,pf_ext_count_bound
+M2_empty_optimistic        YES         T1,T10,T3,T4,T5,T6,T7,T8,T9  occ_bound_rd
+M3_no_full_gate            YES         T1,T10,T3,T5,T7,T9           fwft_hold,no_write_when_full,occ_bound_rd,occ_bound_wr,pf_ext_count_bound
+M4_gray_omitted            YES         T1,T10,T3,T4,T5,T6,T7,T8,T9  fwft_hold,gray_onehot_rd,gray_onehot_wr,no_overtake_rd,no_overtake_wr,occ_bound_rd,occ_bound_wr,pf_ext_count_bound,ptr_mono_rd,ptr_mono_wr
+M5_drop_miss_one           YES         T9                           -
 M6_reset_ptr_nonzero       YES         T1,T10,T3,T4,T5,T6,T7,T8,T9  gray_onehot_wr,reset_ptr_wr
 M7_fwft_dup_near_empty     YES         T1,T10,T3,T4,T5,T6,T7,T8,T9  gray_onehot_rd
-M8_reset_ptr_rd            YES         T1,T10,T3,T4,T5,T6,T7,T8,T9  axis_tvalid_hold,fwft_hold,gray_onehot_rd,occ_bound_rd,occ_bound_wr,reset_ptr_rd
+M8_reset_ptr_rd            YES         T1,T10,T3,T4,T5,T6,T7,T8,T9  fwft_hold,gray_onehot_rd,occ_bound_rd,occ_bound_wr,pf_ext_count_bound,reset_ptr_rd
 M9_sticky_no_hold          YES         T1,T10,T3,T5,T7,T9           sticky_hold
 M10_snapshot_raw           YES         T1,T10,T3,T5,T7,T9           snapshot_update
 M11_clear_level            YES         T10                          clear_single_pulse
 M12_ptr_overtake           YES         T1,T10,T3,T4,T5,T6,T7,T8,T9  no_overtake_wr,occ_bound_wr
 M13_axis_ignore_tready     YES         T10,T3,T6,T7,T9              axis_tvalid_hold
+MP1_bypass_to_tail         YES         T1,T10,T3,T4,T5,T6,T7,T8,T9  -
+MP2_issue_off_by_one       YES         T10,T3,T6,T7,T9              pf_occ_bound
+MP3_ptr_on_pop             YES         T1,T10,T3,T4,T5,T6,T7,T8,T9  no_read_when_empty,occ_bound_rd,occ_bound_wr,pf_ext_count_bound
+MC1_empty_one_early        YES         T1,T10,T3,T4,T5,T6,T7,T8,T9  -
 
   M1_full_minus1_safe: full compares wr_gray not wr_gray_next (early full -> capacity DEPTH-1, SAFE direction)
   M1b_full_1bit_wrap: full wrap inverts only the top bit (classic broken full detection)
@@ -31,3 +36,7 @@ M13_axis_ignore_tready     YES         T10,T3,T6,T7,T9              axis_tvalid_
   M11_clear_level: clear is a level not a one-cycle pulse (targets clear_single_pulse)
   M12_ptr_overtake: synced read pointer forced ahead of true (artificial; targets no_overtake_wr)
   M13_axis_ignore_tready: read advances ignoring tready (targets axis_tvalid_hold)
+  MP1_bypass_to_tail: pop&occ1&arrive bypass word routed to tail slot1 (head goes stale)
+  MP2_issue_off_by_one: issue rule allows occ+inflight==3 -> state (2,1) reachable, buffer overwrite
+  MP3_ptr_on_pop: read pointer advances on pop not prefetch issue (same cell fetched twice)
+  MC1_empty_one_early: ram_empty from 1st sync stage (one rd cycle early) -> targets addr-collision margin

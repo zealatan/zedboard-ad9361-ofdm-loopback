@@ -40,7 +40,7 @@ Core `async_fifo` + wrapper `axis_async_fifo`. Key parameters:
 | param | default | rationale |
 |---|---|---|
 | `DATA_W` | **33 as integrated and verified** (16b I + 16b Q + tlast; `cdc_top` WD=16, functional TB DATA_W=33) | one FIFO word per `adc_valid` strobe, so the FIFO runs at the per-channel-pair sample rate (30.72 MHz), not the l_clk bus rate. **Correction vs the plan**: the plan proposed a 65-bit 2R2T packing ({I0,Q0,I1,Q1}+tlast); the integration top carries **one receive chain (33b)** because `sync_top_l1` consumes a single {Q,I} stream — a second 2R2T chain would be dead payload through this FIFO (it belongs to its own consumer/DMA path). Wider packing stays a plain parameter change but is **unverified** (no 65-bit functional run) and is not claimed |
-| `ADDR_W` | 9 → depth 512 | covers reader/DMA stalls; 512 words ≈ 16.6 µs at 30.72 MS/s; matches the ~650-cycle `iq_capture_pingpong` frame-gap stalls. **Memory mapping (corrected after Phase 2 synthesis):** the earlier draft claimed "fits one RAMB36"; synthesis shows the FWFT array is inferred as **distributed RAM (352 LUTRAM, 0 RAMB)**, because FWFT needs an asynchronous (combinational) read, which block RAM cannot provide — see §11.3 |
+| `ADDR_W` | 9 → depth 512 | covers reader/DMA stalls; 512 words ≈ 16.6 µs at 30.72 MS/s; matches the ~650-cycle `iq_capture_pingpong` frame-gap stalls. **Memory mapping (corrected after Phase 2 synthesis):** the earlier draft claimed "fits one RAMB36"; synthesis shows the FWFT array is inferred as **distributed RAM (352 LUTRAM, 0 RAMB)**, because FWFT needs an asynchronous (combinational) read, which block RAM cannot provide — see §11.3. The `RAM_STYLE="block"` variant adds a registered-read + prefetch stage and maps to **1×RAMB18** — see §12 |
 | `SYNC_STAGES` | 2 | 2FF; parameterized for the MTBF comparison (§5) |
 | `SRC_BACKPRESSURE` | 1 | 1=AXIS (tready=~full, no drop); 0=streaming (ADC, drop+count) |
 | `CNT_W` | 16 | saturating drop counter |
@@ -354,3 +354,82 @@ catches. The two layers are complementary, and both are committed.
 - I/O timing (no pinout; needs the block design / board — backlog).
 - Actual metastability (unchanged from §10; MTBF remains an estimate).
 - The 122.88 vs 61.44 MHz board port mode (both closed, mode unverified).
+
+## 12. RAM_STYLE variants — distributed vs block (measured comparison)
+
+`async_fifo` carries a `RAM_STYLE` parameter: `"distributed"` (original
+combinational-read FWFT) and `"block"` (registered-read dual-clock RAM + a
+2-entry output prefetch keeping FWFT; state machine per
+`docs/fwft_prefetch_plan.md`). Both variants pass the full functional suite
+(T1,T3–T10 ×7 ratios ×2 styles = **126/126**, `out_corr/func_d.log`), the 1e6
+soak (21 runs per style, `out_corr/soak_s{0,1}.log`), all SVA, and mutation.
+
+### 12.1 Count/flag definitions per variant
+
+| signal | distributed | block |
+|---|---|---|
+| `empty` | RAM pointer empty | output-buffer empty (`occ==0`) |
+| `rd_count` | RAM occupancy | RAM occupancy **+ occ + inflight** (all words reader-visible) |
+| `almost_empty` | RAM occ ≤ margin | `rd_count` ≤ margin |
+| `full` / `almost_full` / `wr_count` | RAM-based | **unchanged formulas**, but the read pointer frees RAM at prefetch, so total effective capacity = **DEPTH + occ + inflight ≤ DEPTH+3** (SVA `pf_ext_count_bound`) |
+| FWFT contract | `rd_data` comb from RAM | `rd_data` = prefetch head slot; identical external semantics |
+
+T5's exact same-domain check and the banded scoreboard cross-check pass on
+**both** variants unchanged (the block definitions above are exactly what make
+`almost_empty == (rd_count <= AEM)` hold same-domain-exactly).
+
+### 12.2 P&R comparison, 122.88↔100 MHz (xc7z020, OOC)
+
+| metric | distributed (`p2_*_A_122x100`) | block (`p2_*_Ablk_122x100`) |
+|---|---|---|
+| post-route WNS | +0.191 ns MET | **+1.705 ns MET** |
+| FIFO memory | 352 LUTRAM (88×RAM64M), 0 RAMB | **0 LUTRAM, 1× RAMB18** |
+| u_fifo LUT / FF | 510 / 161 | **109** / 212 |
+| **DOA_REG/DOB_REG** | n/a | **0/0 — read latency exactly 1 cycle** (prefetch FSM assumption verified in synth) |
+| report_cdc | CDC-13 Critical ×104 → **waived (104)**, CDC-15 ×48 | **CDC-13 class absent entirely (0, no waiver needed)** — the data crossing lives inside the dual-clock BRAM primitive; CDC-15 ×16 |
+| report_cdc remaining | CDC-3 ×5 Info, CDC-6 ×2 Warn | identical (CDC-3 ×5, CDC-6 ×2) |
+| T8 FWFT latency (R1a) | 21 ns | 41 ns (+2 rd cycles: RAM read + slot fill — as designed) |
+
+### 12.3 Address-collision margin (TB-level cross-domain check)
+
+For every prefetch issue to address X, the TB asserts the last write to X is
+older than **1.5·T_rd**. Derivation of the safe margin: a write commits at wr
+edge W; its gray pointer needs two rd edges (2FF) before `ram_empty` can
+deassert, and the issue fires on the third edge → **min margin ≈ 2·T_rd**
+(minus phase). Measured across the whole suite: **min 16.28 ns** (≈1.63·T_rd;
+R1a/R6 phase-jitter cases), 23.28 ns at zero phase — consistent. The
+**MC1 mutant** (ram_empty from the first sync stage, one cycle early) lands at
+**10.7–14.5 ns < threshold** and is caught by exactly this check (plus
+scoreboard failures): `out_corr/cdc_mutation.txt`.
+
+### 12.4 Mutation summary (both variants)
+
+17 mutants (`out_corr/mutation_d.log`): shared core mutants M1b–M13 run under
+**both** styles; M7 distributed-only; MP1–MP3 + MC1 block-only. All 16 real
+bugs detected; M1 (safe-direction early-full) correctly not flagged. Prefetch
+mutants: MP1 (bypass-to-tail) caught by scoreboard order checks in 9 tests;
+MP2 (issue off-by-one → state (2,1)) caught by `pf_occ_bound` + 5 tests;
+MP3 (pointer-on-pop) caught by `no_read_when_empty`/`occ_bound`/
+`pf_ext_count_bound` + 9 tests; MC1 by the §12.3 margin check.
+
+### 12.5 xsim quirk (recorded)
+
+While bringing up the block-variant SVA, `$sampled` of the **bound port**
+`ext_count` returned X in one instance (streaming-block) at every edge even
+though its three addends sampled 0 and the reactive-region value was 0. The
+property now computes the sum locally from the addends (semantically
+identical) and a procedural reactive-region check asserts the port equals the
+sum — both committed in `tb/async_fifo_sva.sv` with the workaround note.
+
+### 12.6 Default choice
+
+**Recommendation: `"block"` for the board integration top; the module-level
+default stays `"distributed"`.** Rationale: block wins on every deployment
+metric — one RAMB18 instead of 401 LUTs/352 LUTRAM, +1.5 ns more timing
+margin, and a structurally cleaner CDC story (the RAM data crossing moves
+inside the BRAM primitive, eliminating the CDC-13 waiver class entirely). Its
+only cost is +2 rd cycles of FWFT latency (41 vs 21 ns), irrelevant against
+the frame-scale latencies of the sync chain. The module default remains
+"distributed" so every previously committed result remains the default-build
+behavior (no silent history rewrite); `cdc_top` selects block via
+`RAMSTYLE_BLOCK` (and the deployment BD should do the same).

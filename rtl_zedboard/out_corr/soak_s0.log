@@ -1,0 +1,70 @@
+workdir: /tmp/cdc_fifo_0fq4vpzr  rtl: /home/zealatan/zed-isac-portfolio/rtl_zedboard/rtl_src  nwords: 1000000
+[PASS] T2 R1a_122.88x100 style=0 seed=1: TEST=T2 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 20.033 ns over 2000002 issues (thresh 15.000)
+[PASS] T2 R1a_122.88x100 style=0 seed=7: TEST=T2 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 20.033 ns over 2000002 issues (thresh 15.000)
+[PASS] T2 R1a_122.88x100 style=0 seed=42: TEST=T2 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 20.033 ns over 2000002 issues (thresh 15.000)
+[PASS] T2 R1b_61.44x100 style=0 seed=1: TEST=T2 MODE=1 STYLE=0 WRP=16.276 RDP=10.000 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 20.002 ns over 2000000 issues (thresh 15.000)
+[PASS] T2 R1b_61.44x100 style=0 seed=7: TEST=T2 MODE=1 STYLE=0 WRP=16.276 RDP=10.000 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 20.002 ns over 2000000 issues (thresh 15.000)
+[PASS] T2 R1b_61.44x100 style=0 seed=42: TEST=T2 MODE=1 STYLE=0 WRP=16.276 RDP=10.000 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 20.002 ns over 2000000 issues (thresh 15.000)
+[PASS] T2 R2_100x122.88 style=0 seed=1: TEST=T2 MODE=1 STYLE=0 WRP=10.000 RDP=8.138 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 16.277 ns over 2000000 issues (thresh 12.207)
+[PASS] T2 R2_100x122.88 style=0 seed=7: TEST=T2 MODE=1 STYLE=0 WRP=10.000 RDP=8.138 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 16.277 ns over 2000000 issues (thresh 12.207)
+[PASS] T2 R2_100x122.88 style=0 seed=42: TEST=T2 MODE=1 STYLE=0 WRP=10.000 RDP=8.138 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 16.277 ns over 2000000 issues (thresh 12.207)
+[PASS] T2 R3_100x100ph style=0 seed=1: TEST=T2 MODE=1 STYLE=0 WRP=10.000 RDP=10.000 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 23.300 ns over 2000004 issues (thresh 15.000)
+[PASS] T2 R3_100x100ph style=0 seed=7: TEST=T2 MODE=1 STYLE=0 WRP=10.000 RDP=10.000 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 23.300 ns over 2000004 issues (thresh 15.000)
+[PASS] T2 R3_100x100ph style=0 seed=42: TEST=T2 MODE=1 STYLE=0 WRP=10.000 RDP=10.000 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 23.300 ns over 2000004 issues (thresh 15.000)
+[PASS] T2 R4_122.88x30.72 style=0 seed=1: TEST=T2 MODE=1 STYLE=0 WRP=8.138 RDP=32.552 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 85.449 ns over 2000004 issues (thresh 48.828)
+[PASS] T2 R4_122.88x30.72 style=0 seed=7: TEST=T2 MODE=1 STYLE=0 WRP=8.138 RDP=32.552 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 85.449 ns over 2000004 issues (thresh 48.828)
+[PASS] T2 R4_122.88x30.72 style=0 seed=42: TEST=T2 MODE=1 STYLE=0 WRP=8.138 RDP=32.552 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 85.449 ns over 2000004 issues (thresh 48.828)
+[PASS] T2 R5_25x100 style=0 seed=1: TEST=T2 MODE=1 STYLE=0 WRP=40.000 RDP=10.000 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 25.000 ns over 2000000 issues (thresh 15.000)
+[PASS] T2 R5_25x100 style=0 seed=7: TEST=T2 MODE=1 STYLE=0 WRP=40.000 RDP=10.000 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 25.000 ns over 2000000 issues (thresh 15.000)
+[PASS] T2 R5_25x100 style=0 seed=42: TEST=T2 MODE=1 STYLE=0 WRP=40.000 RDP=10.000 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 25.000 ns over 2000000 issues (thresh 15.000)
+[PASS] T2 R6_122.88x100ph style=0 seed=1: TEST=T2 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 21.733 ns over 2000002 issues (thresh 15.000)
+[PASS] T2 R6_122.88x100ph style=0 seed=7: TEST=T2 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 21.733 ns over 2000002 issues (thresh 15.000)
+[PASS] T2 R6_122.88x100ph style=0 seed=42: TEST=T2 MODE=1 STYLE=0 WRP=8.138 RDP=10.000 sent=1000000 recv=1000000 drops=0 errors=0
+    PF_MIN_MARGIN 21.733 ns over 2000002 issues (thresh 15.000)
+
+--- SVA antecedent coverage (aggregated across runs) ---
+  no_write_when_full     83090886
+  no_read_when_empty     104936844
+  gray_onehot_wr         84000036
+  gray_onehot_rd         84000036
+  occ_bound_wr           155755746
+  occ_bound_rd           155753736
+  no_overtake_wr         133169706
+  no_overtake_rd         134740224
+  fwft_hold              42040878
+  reset_ptr_wr           864
+  reset_ptr_rd           1032
+  sticky_hold            88453023
+  drop_accounting        20771292
+  snapshot_update        43298616
+  clear_single_pulse     0
+  axis_tvalid_hold       84087246
+  pf_issue               42000036
+  pf_bypass_window       14313990
+  pf_buf_full            32648598
+  addr_collision         42000036
+
+PROPERTIES NEVER EXERCISED: ['clear_single_pulse']
+
+21 passed, 0 failed; 0 SVA violations; 1 properties never fired
+EXIT=0 ALLDONE
