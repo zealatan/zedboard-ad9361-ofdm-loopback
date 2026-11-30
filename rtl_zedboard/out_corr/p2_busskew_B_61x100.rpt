@@ -1,0 +1,278 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
+| Date         : Sun Nov 29 19:27:41 2026
+| Host         : LAPTOP-7G1FKVMC running 64-bit Ubuntu 20.04.6 LTS
+| Command      : report_bus_skew -file /home/zealatan/zed-isac-portfolio/rtl_zedboard/out_corr/p2_busskew_B_61x100.rpt
+| Design       : cdc_top
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.12 2019-11-22
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Bus Skew Report
+
+Table of Contents
+-----------------
+1. Bus Skew Report Summary
+2. Bus Skew Report Per Constraint
+
+1. Bus Skew Report Summary
+--------------------------
+
+Id  Position  From                            To                              Corner  Requirement(ns)  Actual(ns)  Slack(ns)
+--  --------  ------------------------------  ------------------------------  ------  ---------------  ----------  ---------
+1   4         [get_cells -quiet -hier -filter {NAME =~ *u_fifo/u_fifo/rd_gray_reg[*] || NAME =~ *u_fifo/u_fifo/rd_bin_reg[*]}]
+                                              [get_cells -quiet -hier -filter {NAME =~ *u_fifo/u_fifo/rd_gray_wr1_reg[*]}]
+                                                                              Slow             16.276       1.017     15.259
+2   6         [get_cells -quiet -hier -filter {NAME =~ *u_fifo/u_fifo/wr_gray_reg[*] || NAME =~ *u_fifo/u_fifo/wr_bin_reg[*]}]
+                                              [get_cells -quiet -hier -filter {NAME =~ *u_fifo/u_fifo/wr_gray_rd1_reg[*]}]
+                                                                              Slow             10.000       0.999      9.001
+3   13        [get_cells -quiet -hier -filter {NAME =~ *u_status/snap_wr_reg[*]}]
+                                              [get_cells -quiet -hier -filter {NAME =~ *u_status/drop_count_rd_reg[*]}]
+                                                                              Slow             10.000       1.109      8.891
+
+
+2. Bus Skew Report Per Constraint
+---------------------------------
+
+Id: 1
+set_bus_skew -from [get_cells -quiet -hier -filter {NAME =~ *u_fifo/u_fifo/rd_gray_reg[*] || NAME =~ *u_fifo/u_fifo/rd_bin_reg[*]}] -to [get_cells -quiet -hier -filter {NAME =~ *u_fifo/u_fifo/rd_gray_wr1_reg[*]}] 16.276
+Requirement: 16.276ns
+Endpoints: 10
+
+From Clock            To Clock              Endpoint Pin                    Reference Pin                   Corner  Actual(ns)  Slack(ns)
+--------------------  --------------------  ------------------------------  ------------------------------  ------  ----------  ---------
+aclk                  l_clk                 u_fifo/u_fifo/rd_gray_wr1_reg[6]/D
+                                                                            u_fifo/u_fifo/rd_gray_wr1_reg[0]/D
+                                                                                                            Slow         1.017     15.259
+
+
+Slack (MET) :             15.259ns  (requirement - actual skew)
+  Endpoint Source:        u_fifo/u_fifo/rd_gray_reg[6]/C
+                            (rising edge-triggered cell FDCE clocked by aclk)
+  Endpoint Destination:   u_fifo/u_fifo/rd_gray_wr1_reg[6]/D
+                            (rising edge-triggered cell FDCE clocked by l_clk)
+  Reference Source:       u_fifo/u_fifo/rd_gray_reg[0]/C
+                            (rising edge-triggered cell FDCE clocked by aclk)
+  Reference Destination:  u_fifo/u_fifo/rd_gray_wr1_reg[0]/D
+                            (rising edge-triggered cell FDCE clocked by l_clk)
+  Path Type:              Bus Skew (Max at Slow Process Corner)
+  Requirement:            16.276ns
+  Endpoint Relative Delay:    1.641ns
+  Reference Relative Delay:   0.624ns
+  Relative CRPR:              0.000ns
+  Actual Bus Skew:            1.017ns  (Endpoint Relative Delay - Reference Relative Delay - Relative CRPR)
+
+Endpoint path:
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock aclk rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  aclk (IN)
+                         net (fo=12664, unset)        0.973     0.973    u_fifo/u_fifo/aclk
+    SLICE_X41Y48         FDCE                                         r  u_fifo/u_fifo/rd_gray_reg[6]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X41Y48         FDCE (Prop_fdce_C_Q)         0.419     1.392 r  u_fifo/u_fifo/rd_gray_reg[6]/Q
+                         net (fo=2, routed)           0.907     2.299    u_fifo/u_fifo/rd_gray[6]
+    SLICE_X45Y52         FDCE                                         r  u_fifo/u_fifo/rd_gray_wr1_reg[6]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock l_clk rise edge)      0.000     0.000 r  
+                                                      0.000     0.000 r  l_clk (IN)
+                         net (fo=432, unset)          0.924     0.924    u_fifo/u_fifo/l_clk
+    SLICE_X45Y52         FDCE                                         r  u_fifo/u_fifo/rd_gray_wr1_reg[6]/C
+                         clock pessimism              0.000     0.924    
+    SLICE_X45Y52         FDCE (Setup_fdce_C_D)       -0.267     0.657    u_fifo/u_fifo/rd_gray_wr1_reg[6]
+  -------------------------------------------------------------------
+                         data arrival                           2.299    
+                         clock arrival                          0.657    
+  -------------------------------------------------------------------
+                         relative delay                         1.641    
+
+Reference path:
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock aclk rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  aclk (IN)
+                         net (fo=12664, unset)        0.924     0.924    u_fifo/u_fifo/aclk
+    SLICE_X41Y48         FDCE                                         r  u_fifo/u_fifo/rd_gray_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X41Y48         FDCE (Prop_fdce_C_Q)         0.367     1.291 r  u_fifo/u_fifo/rd_gray_reg[0]/Q
+                         net (fo=2, routed)           0.536     1.827    u_fifo/u_fifo/rd_gray[0]
+    SLICE_X42Y49         FDCE                                         r  u_fifo/u_fifo/rd_gray_wr1_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock l_clk rise edge)      0.000     0.000 r  
+                                                      0.000     0.000 r  l_clk (IN)
+                         net (fo=432, unset)          0.973     0.973    u_fifo/u_fifo/l_clk
+    SLICE_X42Y49         FDCE                                         r  u_fifo/u_fifo/rd_gray_wr1_reg[0]/C
+                         clock pessimism              0.000     0.973    
+    SLICE_X42Y49         FDCE (Hold_fdce_C_D)         0.230     1.203    u_fifo/u_fifo/rd_gray_wr1_reg[0]
+  -------------------------------------------------------------------
+                         data arrival                           1.827    
+                         clock arrival                          1.203    
+  -------------------------------------------------------------------
+                         relative delay                         0.624    
+
+
+
+Id: 2
+set_bus_skew -from [get_cells -quiet -hier -filter {NAME =~ *u_fifo/u_fifo/wr_gray_reg[*] || NAME =~ *u_fifo/u_fifo/wr_bin_reg[*]}] -to [get_cells -quiet -hier -filter {NAME =~ *u_fifo/u_fifo/wr_gray_rd1_reg[*]}] 10.000
+Requirement: 10.000ns
+Endpoints: 10
+
+From Clock            To Clock              Endpoint Pin                    Reference Pin                   Corner  Actual(ns)  Slack(ns)
+--------------------  --------------------  ------------------------------  ------------------------------  ------  ----------  ---------
+l_clk                 aclk                  u_fifo/u_fifo/wr_gray_rd1_reg[2]/D
+                                                                            u_fifo/u_fifo/wr_gray_rd1_reg[8]/D
+                                                                                                            Slow         0.999      9.001
+
+
+Slack (MET) :             9.001ns  (requirement - actual skew)
+  Endpoint Source:        u_fifo/u_fifo/wr_gray_reg[2]/C
+                            (rising edge-triggered cell FDCE clocked by l_clk)
+  Endpoint Destination:   u_fifo/u_fifo/wr_gray_rd1_reg[2]/D
+                            (rising edge-triggered cell FDCE clocked by aclk)
+  Reference Source:       u_fifo/u_fifo/wr_gray_reg[8]/C
+                            (rising edge-triggered cell FDCE clocked by l_clk)
+  Reference Destination:  u_fifo/u_fifo/wr_gray_rd1_reg[8]/D
+                            (rising edge-triggered cell FDCE clocked by aclk)
+  Path Type:              Bus Skew (Max at Slow Process Corner)
+  Requirement:            10.000ns
+  Endpoint Relative Delay:    1.454ns
+  Reference Relative Delay:   0.454ns
+  Relative CRPR:              0.000ns
+  Actual Bus Skew:            0.999ns  (Endpoint Relative Delay - Reference Relative Delay - Relative CRPR)
+
+Endpoint path:
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock l_clk rise edge)      0.000     0.000 r  
+                                                      0.000     0.000 r  l_clk (IN)
+                         net (fo=432, unset)          0.973     0.973    u_fifo/u_fifo/l_clk
+    SLICE_X37Y50         FDCE                                         r  u_fifo/u_fifo/wr_gray_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X37Y50         FDCE (Prop_fdce_C_Q)         0.456     1.429 r  u_fifo/u_fifo/wr_gray_reg[2]/Q
+                         net (fo=1, routed)           0.856     2.285    u_fifo/u_fifo/wr_gray[2]
+    SLICE_X37Y51         FDCE                                         r  u_fifo/u_fifo/wr_gray_rd1_reg[2]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock aclk rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  aclk (IN)
+                         net (fo=12664, unset)        0.924     0.924    u_fifo/u_fifo/aclk
+    SLICE_X37Y51         FDCE                                         r  u_fifo/u_fifo/wr_gray_rd1_reg[2]/C
+                         clock pessimism              0.000     0.924    
+    SLICE_X37Y51         FDCE (Setup_fdce_C_D)       -0.093     0.831    u_fifo/u_fifo/wr_gray_rd1_reg[2]
+  -------------------------------------------------------------------
+                         data arrival                           2.285    
+                         clock arrival                          0.831    
+  -------------------------------------------------------------------
+                         relative delay                         1.454    
+
+Reference path:
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock l_clk rise edge)      0.000     0.000 r  
+                                                      0.000     0.000 r  l_clk (IN)
+                         net (fo=432, unset)          0.924     0.924    u_fifo/u_fifo/l_clk
+    SLICE_X41Y51         FDCE                                         r  u_fifo/u_fifo/wr_gray_reg[8]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X41Y51         FDCE (Prop_fdce_C_Q)         0.367     1.291 r  u_fifo/u_fifo/wr_gray_reg[8]/Q
+                         net (fo=1, routed)           0.367     1.658    u_fifo/u_fifo/wr_gray[8]
+    SLICE_X42Y51         FDCE                                         r  u_fifo/u_fifo/wr_gray_rd1_reg[8]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock aclk rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  aclk (IN)
+                         net (fo=12664, unset)        0.973     0.973    u_fifo/u_fifo/aclk
+    SLICE_X42Y51         FDCE                                         r  u_fifo/u_fifo/wr_gray_rd1_reg[8]/C
+                         clock pessimism              0.000     0.973    
+    SLICE_X42Y51         FDCE (Hold_fdce_C_D)         0.231     1.204    u_fifo/u_fifo/wr_gray_rd1_reg[8]
+  -------------------------------------------------------------------
+                         data arrival                           1.658    
+                         clock arrival                          1.204    
+  -------------------------------------------------------------------
+                         relative delay                         0.454    
+
+
+
+Id: 3
+set_bus_skew -from [get_cells -quiet -hier -filter {NAME =~ *u_status/snap_wr_reg[*]}] -to [get_cells -quiet -hier -filter {NAME =~ *u_status/drop_count_rd_reg[*]}] 10.000
+Requirement: 10.000ns
+Endpoints: 16
+
+From Clock            To Clock              Endpoint Pin                    Reference Pin                   Corner  Actual(ns)  Slack(ns)
+--------------------  --------------------  ------------------------------  ------------------------------  ------  ----------  ---------
+l_clk                 aclk                  u_fifo/u_fifo/u_status/drop_count_rd_reg[6]/D
+                                                                            u_fifo/u_fifo/u_status/drop_count_rd_reg[2]/D
+                                                                                                            Slow         1.109      8.891
+
+
+Slack (MET) :             8.891ns  (requirement - actual skew)
+  Endpoint Source:        u_fifo/u_fifo/u_status/snap_wr_reg[6]/C
+                            (rising edge-triggered cell FDCE clocked by l_clk)
+  Endpoint Destination:   u_fifo/u_fifo/u_status/drop_count_rd_reg[6]/D
+                            (rising edge-triggered cell FDCE clocked by aclk)
+  Reference Source:       u_fifo/u_fifo/u_status/snap_wr_reg[2]/C
+                            (rising edge-triggered cell FDCE clocked by l_clk)
+  Reference Destination:  u_fifo/u_fifo/u_status/drop_count_rd_reg[2]/D
+                            (rising edge-triggered cell FDCE clocked by aclk)
+  Path Type:              Bus Skew (Max at Slow Process Corner)
+  Requirement:            10.000ns
+  Endpoint Relative Delay:    1.628ns
+  Reference Relative Delay:   0.519ns
+  Relative CRPR:              0.000ns
+  Actual Bus Skew:            1.109ns  (Endpoint Relative Delay - Reference Relative Delay - Relative CRPR)
+
+Endpoint path:
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock l_clk rise edge)      0.000     0.000 r  
+                                                      0.000     0.000 r  l_clk (IN)
+                         net (fo=432, unset)          0.973     0.973    u_fifo/u_fifo/u_status/l_clk
+    SLICE_X27Y53         FDCE                                         r  u_fifo/u_fifo/u_status/snap_wr_reg[6]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X27Y53         FDCE (Prop_fdce_C_Q)         0.419     1.392 r  u_fifo/u_fifo/u_status/snap_wr_reg[6]/Q
+                         net (fo=1, routed)           0.938     2.330    u_fifo/u_fifo/u_status/snap_wr[6]
+    SLICE_X31Y53         FDCE                                         r  u_fifo/u_fifo/u_status/drop_count_rd_reg[6]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock aclk rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  aclk (IN)
+                         net (fo=12664, unset)        0.924     0.924    u_fifo/u_fifo/u_status/aclk
+    SLICE_X31Y53         FDCE                                         r  u_fifo/u_fifo/u_status/drop_count_rd_reg[6]/C
+                         clock pessimism              0.000     0.924    
+    SLICE_X31Y53         FDCE (Setup_fdce_C_D)       -0.222     0.702    u_fifo/u_fifo/u_status/drop_count_rd_reg[6]
+  -------------------------------------------------------------------
+                         data arrival                           2.330    
+                         clock arrival                          0.702    
+  -------------------------------------------------------------------
+                         relative delay                         1.628    
+
+Reference path:
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock l_clk rise edge)      0.000     0.000 r  
+                                                      0.000     0.000 r  l_clk (IN)
+                         net (fo=432, unset)          0.924     0.924    u_fifo/u_fifo/u_status/l_clk
+    SLICE_X27Y53         FDCE                                         r  u_fifo/u_fifo/u_status/snap_wr_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X27Y53         FDCE (Prop_fdce_C_Q)         0.367     1.291 r  u_fifo/u_fifo/u_status/snap_wr_reg[2]/Q
+                         net (fo=1, routed)           0.397     1.688    u_fifo/u_fifo/u_status/snap_wr[2]
+    SLICE_X31Y53         FDCE                                         r  u_fifo/u_fifo/u_status/drop_count_rd_reg[2]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock aclk rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  aclk (IN)
+                         net (fo=12664, unset)        0.973     0.973    u_fifo/u_fifo/u_status/aclk
+    SLICE_X31Y53         FDCE                                         r  u_fifo/u_fifo/u_status/drop_count_rd_reg[2]/C
+                         clock pessimism              0.000     0.973    
+    SLICE_X31Y53         FDCE (Hold_fdce_C_D)         0.196     1.169    u_fifo/u_fifo/u_status/drop_count_rd_reg[2]
+  -------------------------------------------------------------------
+                         data arrival                           1.688    
+                         clock arrival                          1.169    
+  -------------------------------------------------------------------
+                         relative delay                         0.519    
+
+
+

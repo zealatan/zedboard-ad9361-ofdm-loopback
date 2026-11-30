@@ -1,0 +1,14 @@
+chk ok   VERSION = 00316001
+chk ok   CONTROL.enable=1 = 00000001
+chk ok   CONTROL.enable=0 = 00000000
+chk ok   FRAME_LEN default = 00000fc0
+chk ok   FRAME_LEN rw = 00000800
+chk ok   DEBUG.bypass=1 = 00000001
+chk ok   DEBUG.bypass=0 = 00000000
+chk ok   INPUT_PERIOD rw = 00001040
+chk ok   ERROR_FLAGS set = 00000002
+chk ok   ERROR_FLAGS W1C = 00000000
+chk ok   OVERFLOW_STATUS.sticky=1 = 00000001
+chk ok   DROP_COUNT = 000004d2
+OVERFLOW_STATUS after clear = 00000001
+RESULT: PASS

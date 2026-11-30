@@ -1,0 +1,186 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
+| Date         : Sun Nov 29 14:30:54 2026
+| Host         : LAPTOP-7G1FKVMC running 64-bit Ubuntu 20.04.6 LTS
+| Command      : report_cdc -details -file /home/zealatan/zed-isac-portfolio/rtl_zedboard/out_corr/p2_cdc_C1_noconstr.rpt
+| Design       : cdc_top
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.12 2019-11-22
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+CDC Report
+
+ID      Severity  Count  Description
+------  --------  -----  ------------------------------------------------------
+CDC-2   Warning       5  1-bit synchronized with missing ASYNC_REG property
+CDC-5   Warning       2  Multi-bit synchronized with missing ASYNC_REG property
+CDC-13  Critical     32  1-bit CDC path on a non-FD primitive
+CDC-15  Warning     112  Clock enable controlled CDC structure detected
+
+Source Clock: l_clk
+Destination Clock: aclk
+CDC Type: No Common Primary Clock
+
+Row  ID      Severity  Description                                             Depth  Exception  Source (From)                                 Destination (To)
+---  ------  --------  ------------------------------------------------------  -----  ---------  --------------------------------------------  ----------------------------------------------
+  1  CDC-2   Warning   1-bit synchronized with missing ASYNC_REG property          2  None       u_fifo/u_fifo/u_status/ack_tog_wr_reg/C       u_fifo/u_fifo/u_status/ack_sync_reg[0]/D
+  2  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/u_status/snap_wr_reg[0]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[0]/D
+  3  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/u_status/snap_wr_reg[1]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[1]/D
+  4  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/u_status/snap_wr_reg[2]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[2]/D
+  5  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/u_status/snap_wr_reg[3]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[3]/D
+  6  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/u_status/snap_wr_reg[4]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[4]/D
+  7  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/u_status/snap_wr_reg[5]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[5]/D
+  8  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/u_status/snap_wr_reg[6]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[6]/D
+  9  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/u_status/snap_wr_reg[7]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[7]/D
+ 10  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/u_status/snap_wr_reg[8]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[8]/D
+ 11  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/u_status/snap_wr_reg[9]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[9]/D
+ 12  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/u_status/snap_wr_reg[10]/C      u_fifo/u_fifo/u_status/drop_count_rd_reg[10]/D
+ 13  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/u_status/snap_wr_reg[11]/C      u_fifo/u_fifo/u_status/drop_count_rd_reg[11]/D
+ 14  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/u_status/snap_wr_reg[12]/C      u_fifo/u_fifo/u_status/drop_count_rd_reg[12]/D
+ 15  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/u_status/snap_wr_reg[13]/C      u_fifo/u_fifo/u_status/drop_count_rd_reg[13]/D
+ 16  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/u_status/snap_wr_reg[14]/C      u_fifo/u_fifo/u_status/drop_count_rd_reg[14]/D
+ 17  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/u_status/snap_wr_reg[15]/C      u_fifo/u_fifo/u_status/drop_count_rd_reg[15]/D
+ 18  CDC-2   Warning   1-bit synchronized with missing ASYNC_REG property          2  None       u_fifo/u_fifo/sticky_reg/C                    u_fifo/u_fifo/u_status/sticky_sync_reg[0]/D
+ 19  CDC-5   Warning   Multi-bit synchronized with missing ASYNC_REG property      2  None       u_fifo/u_fifo/wr_gray_reg[8:0]/C              u_fifo/u_fifo/wr_gray_rd1_reg[8:0]/D
+ 20  CDC-2   Warning   1-bit synchronized with missing ASYNC_REG property          2  None       u_fifo/u_fifo/wr_bin_reg[9]/C                 u_fifo/u_fifo/wr_gray_rd1_reg[9]/D
+ 21  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_15_17/RAMB/CLK  u_sync/u_corr/u_corr/sr_im_reg[0][0]/D
+ 22  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_15_17/RAMC/CLK  u_sync/u_corr/u_corr/sr_im_reg[0][1]/D
+ 23  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_18_20/RAMA/CLK  u_sync/u_corr/u_corr/sr_im_reg[0][2]/D
+ 24  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_18_20/RAMB/CLK  u_sync/u_corr/u_corr/sr_im_reg[0][3]/D
+ 25  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_18_20/RAMC/CLK  u_sync/u_corr/u_corr/sr_im_reg[0][4]/D
+ 26  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_21_23/RAMA/CLK  u_sync/u_corr/u_corr/sr_im_reg[0][5]/D
+ 27  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_21_23/RAMB/CLK  u_sync/u_corr/u_corr/sr_im_reg[0][6]/D
+ 28  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_21_23/RAMC/CLK  u_sync/u_corr/u_corr/sr_im_reg[0][7]/D
+ 29  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_24_26/RAMA/CLK  u_sync/u_corr/u_corr/sr_im_reg[0][8]/D
+ 30  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_24_26/RAMB/CLK  u_sync/u_corr/u_corr/sr_im_reg[0][9]/D
+ 31  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_24_26/RAMC/CLK  u_sync/u_corr/u_corr/sr_im_reg[0][10]/D
+ 32  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_27_29/RAMA/CLK  u_sync/u_corr/u_corr/sr_im_reg[0][11]/D
+ 33  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_27_29/RAMB/CLK  u_sync/u_corr/u_corr/sr_im_reg[0][12]/D
+ 34  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_27_29/RAMC/CLK  u_sync/u_corr/u_corr/sr_im_reg[0][13]/D
+ 35  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_30_31/RAMA/CLK  u_sync/u_corr/u_corr/sr_im_reg[0][14]/D
+ 36  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_30_31/RAMB/CLK  u_sync/u_corr/u_corr/sr_im_reg[0][15]/D
+ 37  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_0_2/RAMA/CLK    u_sync/u_corr/u_corr/sr_re_reg[0][0]/D
+ 38  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_0_2/RAMB/CLK    u_sync/u_corr/u_corr/sr_re_reg[0][1]/D
+ 39  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_0_2/RAMC/CLK    u_sync/u_corr/u_corr/sr_re_reg[0][2]/D
+ 40  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_3_5/RAMA/CLK    u_sync/u_corr/u_corr/sr_re_reg[0][3]/D
+ 41  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_3_5/RAMB/CLK    u_sync/u_corr/u_corr/sr_re_reg[0][4]/D
+ 42  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_3_5/RAMC/CLK    u_sync/u_corr/u_corr/sr_re_reg[0][5]/D
+ 43  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_6_8/RAMA/CLK    u_sync/u_corr/u_corr/sr_re_reg[0][6]/D
+ 44  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_6_8/RAMB/CLK    u_sync/u_corr/u_corr/sr_re_reg[0][7]/D
+ 45  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_6_8/RAMC/CLK    u_sync/u_corr/u_corr/sr_re_reg[0][8]/D
+ 46  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_9_11/RAMA/CLK   u_sync/u_corr/u_corr/sr_re_reg[0][9]/D
+ 47  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_9_11/RAMB/CLK   u_sync/u_corr/u_corr/sr_re_reg[0][10]/D
+ 48  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_9_11/RAMC/CLK   u_sync/u_corr/u_corr/sr_re_reg[0][11]/D
+ 49  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_12_14/RAMA/CLK  u_sync/u_corr/u_corr/sr_re_reg[0][12]/D
+ 50  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_12_14/RAMB/CLK  u_sync/u_corr/u_corr/sr_re_reg[0][13]/D
+ 51  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_12_14/RAMC/CLK  u_sync/u_corr/u_corr/sr_re_reg[0][14]/D
+ 52  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_15_17/RAMA/CLK  u_sync/u_corr/u_corr/sr_re_reg[0][15]/D
+ 53  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_0_2/RAMA/CLK    u_sync/u_corr_rot/mem_reg_0/DIADI[0]
+ 54  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_0_2/RAMB/CLK    u_sync/u_corr_rot/mem_reg_0/DIADI[1]
+ 55  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_0_2/RAMC/CLK    u_sync/u_corr_rot/mem_reg_0/DIADI[2]
+ 56  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_3_5/RAMA/CLK    u_sync/u_corr_rot/mem_reg_0/DIADI[3]
+ 57  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_3_5/RAMB/CLK    u_sync/u_corr_rot/mem_reg_0/DIADI[4]
+ 58  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_3_5/RAMC/CLK    u_sync/u_corr_rot/mem_reg_0/DIADI[5]
+ 59  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_6_8/RAMA/CLK    u_sync/u_corr_rot/mem_reg_0/DIADI[6]
+ 60  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_6_8/RAMB/CLK    u_sync/u_corr_rot/mem_reg_0/DIADI[7]
+ 61  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_6_8/RAMC/CLK    u_sync/u_corr_rot/mem_reg_0/DIADI[8]
+ 62  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_9_11/RAMA/CLK   u_sync/u_corr_rot/mem_reg_0/DIADI[9]
+ 63  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_9_11/RAMB/CLK   u_sync/u_corr_rot/mem_reg_0/DIADI[10]
+ 64  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_9_11/RAMC/CLK   u_sync/u_corr_rot/mem_reg_0/DIADI[11]
+ 65  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_12_14/RAMA/CLK  u_sync/u_corr_rot/mem_reg_0/DIADI[12]
+ 66  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_12_14/RAMB/CLK  u_sync/u_corr_rot/mem_reg_0/DIADI[13]
+ 67  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_12_14/RAMC/CLK  u_sync/u_corr_rot/mem_reg_0/DIADI[14]
+ 68  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_15_17/RAMA/CLK  u_sync/u_corr_rot/mem_reg_0/DIADI[15]
+ 69  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_15_17/RAMB/CLK  u_sync/u_corr_rot/mem_reg_0/DIPADIP[0]
+ 70  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_15_17/RAMC/CLK  u_sync/u_corr_rot/mem_reg_0/DIPADIP[1]
+ 71  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_18_20/RAMA/CLK  u_sync/u_corr_rot/mem_reg_1/DIADI[0]
+ 72  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_18_20/RAMB/CLK  u_sync/u_corr_rot/mem_reg_1/DIADI[1]
+ 73  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_18_20/RAMC/CLK  u_sync/u_corr_rot/mem_reg_1/DIADI[2]
+ 74  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_21_23/RAMA/CLK  u_sync/u_corr_rot/mem_reg_1/DIADI[3]
+ 75  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_21_23/RAMB/CLK  u_sync/u_corr_rot/mem_reg_1/DIADI[4]
+ 76  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_21_23/RAMC/CLK  u_sync/u_corr_rot/mem_reg_1/DIADI[5]
+ 77  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_24_26/RAMA/CLK  u_sync/u_corr_rot/mem_reg_1/DIADI[6]
+ 78  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_24_26/RAMB/CLK  u_sync/u_corr_rot/mem_reg_1/DIADI[7]
+ 79  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_24_26/RAMC/CLK  u_sync/u_corr_rot/mem_reg_1/DIADI[8]
+ 80  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_27_29/RAMA/CLK  u_sync/u_corr_rot/mem_reg_1/DIADI[9]
+ 81  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_27_29/RAMB/CLK  u_sync/u_corr_rot/mem_reg_1/DIADI[10]
+ 82  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_27_29/RAMC/CLK  u_sync/u_corr_rot/mem_reg_1/DIADI[11]
+ 83  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_30_31/RAMA/CLK  u_sync/u_corr_rot/mem_reg_1/DIADI[12]
+ 84  CDC-13  Critical  1-bit CDC path on a non-FD primitive                        0  None       u_fifo/u_fifo/mem_reg_256_319_30_31/RAMB/CLK  u_sync/u_corr_rot/mem_reg_1/DIADI[13]
+ 85  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_15_17/RAMA/CLK  u_sync/u_est/u_ac/a_en_reg_psdsp/D
+ 86  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_12_14/RAMC/CLK  u_sync/u_est/u_ac/a_en_reg_psdsp_1/D
+ 87  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_3_5/RAMC/CLK    u_sync/u_est/u_ac/a_en_reg_psdsp_10/D
+ 88  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_3_5/RAMB/CLK    u_sync/u_est/u_ac/a_en_reg_psdsp_11/D
+ 89  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_3_5/RAMA/CLK    u_sync/u_est/u_ac/a_en_reg_psdsp_12/D
+ 90  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_0_2/RAMC/CLK    u_sync/u_est/u_ac/a_en_reg_psdsp_13/D
+ 91  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_0_2/RAMB/CLK    u_sync/u_est/u_ac/a_en_reg_psdsp_14/D
+ 92  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_0_2/RAMA/CLK    u_sync/u_est/u_ac/a_en_reg_psdsp_15/D
+ 93  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_12_14/RAMB/CLK  u_sync/u_est/u_ac/a_en_reg_psdsp_2/D
+ 94  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_12_14/RAMA/CLK  u_sync/u_est/u_ac/a_en_reg_psdsp_3/D
+ 95  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_9_11/RAMC/CLK   u_sync/u_est/u_ac/a_en_reg_psdsp_4/D
+ 96  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_9_11/RAMB/CLK   u_sync/u_est/u_ac/a_en_reg_psdsp_5/D
+ 97  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_9_11/RAMA/CLK   u_sync/u_est/u_ac/a_en_reg_psdsp_6/D
+ 98  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_6_8/RAMC/CLK    u_sync/u_est/u_ac/a_en_reg_psdsp_7/D
+ 99  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_6_8/RAMB/CLK    u_sync/u_est/u_ac/a_en_reg_psdsp_8/D
+100  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_6_8/RAMA/CLK    u_sync/u_est/u_ac/a_en_reg_psdsp_9/D
+101  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_15_17/RAMA/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp/D
+102  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_12_14/RAMC/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_1/D
+103  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_3_5/RAMC/CLK    u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_10/D
+104  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_3_5/RAMB/CLK    u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_11/D
+105  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_3_5/RAMA/CLK    u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_12/D
+106  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_0_2/RAMC/CLK    u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_13/D
+107  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_0_2/RAMB/CLK    u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_14/D
+108  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_0_2/RAMA/CLK    u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_15/D
+109  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_30_31/RAMB/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_16/D
+110  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_30_31/RAMA/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_17/D
+111  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_27_29/RAMC/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_18/D
+112  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_27_29/RAMB/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_19/D
+113  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_12_14/RAMB/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_2/D
+114  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_27_29/RAMA/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_20/D
+115  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_24_26/RAMC/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_21/D
+116  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_24_26/RAMB/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_22/D
+117  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_24_26/RAMA/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_23/D
+118  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_21_23/RAMC/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_24/D
+119  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_21_23/RAMB/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_25/D
+120  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_21_23/RAMA/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_26/D
+121  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_18_20/RAMC/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_27/D
+122  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_18_20/RAMB/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_28/D
+123  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_18_20/RAMA/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_29/D
+124  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_12_14/RAMA/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_3/D
+125  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_15_17/RAMC/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_30/D
+126  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_15_17/RAMB/CLK  u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_31/D
+127  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_9_11/RAMC/CLK   u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_4/D
+128  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_9_11/RAMB/CLK   u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_5/D
+129  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_9_11/RAMA/CLK   u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_6/D
+130  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_6_8/RAMC/CLK    u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_7/D
+131  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_6_8/RAMB/CLK    u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_8/D
+132  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_6_8/RAMA/CLK    u_sync/u_est/u_ac/r_q0_carry__9_i_1_psdsp_9/D
+133  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_30_31/RAMB/CLK  u_sync/u_est/u_ac/sr_reg[254][31]_psdsp/D
+134  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_30_31/RAMA/CLK  u_sync/u_est/u_ac/sr_reg[254][31]_psdsp_1/D
+135  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_21_23/RAMA/CLK  u_sync/u_est/u_ac/sr_reg[254][31]_psdsp_10/D
+136  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_18_20/RAMC/CLK  u_sync/u_est/u_ac/sr_reg[254][31]_psdsp_11/D
+137  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_18_20/RAMB/CLK  u_sync/u_est/u_ac/sr_reg[254][31]_psdsp_12/D
+138  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_18_20/RAMA/CLK  u_sync/u_est/u_ac/sr_reg[254][31]_psdsp_13/D
+139  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_15_17/RAMC/CLK  u_sync/u_est/u_ac/sr_reg[254][31]_psdsp_14/D
+140  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_15_17/RAMB/CLK  u_sync/u_est/u_ac/sr_reg[254][31]_psdsp_15/D
+141  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_27_29/RAMC/CLK  u_sync/u_est/u_ac/sr_reg[254][31]_psdsp_2/D
+142  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_27_29/RAMB/CLK  u_sync/u_est/u_ac/sr_reg[254][31]_psdsp_3/D
+143  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_27_29/RAMA/CLK  u_sync/u_est/u_ac/sr_reg[254][31]_psdsp_4/D
+144  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_24_26/RAMC/CLK  u_sync/u_est/u_ac/sr_reg[254][31]_psdsp_5/D
+145  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_24_26/RAMB/CLK  u_sync/u_est/u_ac/sr_reg[254][31]_psdsp_6/D
+146  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_24_26/RAMA/CLK  u_sync/u_est/u_ac/sr_reg[254][31]_psdsp_7/D
+147  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_21_23/RAMC/CLK  u_sync/u_est/u_ac/sr_reg[254][31]_psdsp_8/D
+148  CDC-15  Warning   Clock enable controlled CDC structure detected              0  None       u_fifo/u_fifo/mem_reg_256_319_21_23/RAMB/CLK  u_sync/u_est/u_ac/sr_reg[254][31]_psdsp_9/D
+
+Source Clock: aclk
+Destination Clock: l_clk
+CDC Type: No Common Primary Clock
+
+Row  ID     Severity  Description                                             Depth  Exception  Source (From)                              Destination (To)
+---  -----  --------  ------------------------------------------------------  -----  ---------  -----------------------------------------  ----------------------------------------
+  1  CDC-5  Warning   Multi-bit synchronized with missing ASYNC_REG property      2  None       u_fifo/u_fifo/rd_gray_reg[9:0]/C           u_fifo/u_fifo/rd_gray_wr1_reg[9:0]/D
+  2  CDC-2  Warning   1-bit synchronized with missing ASYNC_REG property          2  None       u_fifo/u_fifo/u_status/clear_tog_rd_reg/C  u_fifo/u_fifo/u_status/clr_sync_reg[0]/D
+  3  CDC-2  Warning   1-bit synchronized with missing ASYNC_REG property          2  None       u_fifo/u_fifo/u_status/req_tog_rd_reg/C    u_fifo/u_fifo/u_status/req_sync_reg[0]/D
+

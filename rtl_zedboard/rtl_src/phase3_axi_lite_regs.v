@@ -37,6 +37,8 @@
 //   0x60 IN_TVALID_CNT     [31:0] R, cycles s_axis_tvalid asserted (player presenting)
 //   0x64 IN_TREADY_CNT     [31:0] R, cycles s_axis_tready asserted (DUT ready)
 //                                  (cleared on !dut_aresetn or COUNTER_CLEAR, like INPUT_COUNT)
+//   0x68 OVERFLOW_STATUS   [0]    R=overflow_sticky_i; W1(bit0)=pulse overflow_clear_o
+//   0x6C DROP_COUNT        [15:0] R, async-FIFO saturating drop counter (drop_count_i)
 //   other: SLVERR
 //
 // Snapshot protocol:
@@ -110,6 +112,11 @@ module phase3_axi_lite_regs #(
     input  wire [DATA_WIDTH-1:0]   tlast_count_i,
     input  wire [3:0]              error_set_i,
 
+    // Async-FIFO overflow status plane (already CDC'd into aclk by status_cdc)
+    input  wire                    overflow_sticky_i,
+    input  wire [15:0]             drop_count_i,
+    output reg                     overflow_clear_o,   // 1-cycle pulse on W1 to OVERFLOW_STATUS[0]
+
     // Control outputs
     output reg                     enable_o,
     output reg                     soft_reset_pulse_o,
@@ -152,6 +159,8 @@ module phase3_axi_lite_regs #(
     localparam [ADDR_WIDTH-1:0] ADDR_CYC_TOTAL    = 7'h5C;   // CYC_TOTAL_CNT  (R, window denom)
     localparam [ADDR_WIDTH-1:0] ADDR_IN_TVALID    = 7'h60;   // IN_TVALID_CNT  (R)
     localparam [ADDR_WIDTH-1:0] ADDR_IN_TREADY    = 7'h64;   // IN_TREADY_CNT  (R)
+    localparam [ADDR_WIDTH-1:0] ADDR_OVERFLOW     = 7'h68;   // OVERFLOW_STATUS (bit0 R sticky, W1 clear)
+    localparam [ADDR_WIDTH-1:0] ADDR_DROP_COUNT   = 7'h6C;   // DROP_COUNT [15:0] R
 
     localparam [DATA_WIDTH-1:0] VERSION_VAL = 32'h00316001;
 
@@ -323,6 +332,20 @@ module phase3_axi_lite_regs #(
     wire write_ok_rst    = do_write && (eff_addr == ADDR_RESET_STATUS);
     wire write_ok_dbgctl = do_write && (eff_addr == ADDR_DEBUG_CTRL);
     wire write_ok_errflg = do_write && (eff_addr == ADDR_ERROR_FLAGS);
+    wire write_ok_ovf    = do_write && (eff_addr == ADDR_OVERFLOW);
+
+    // OVERFLOW_STATUS[0] is a W1 self-clearing bit: a write with bit0=1 emits a
+    // one-cycle overflow_clear_o pulse to the FIFO status plane (status_cdc
+    // crosses it back to the write domain). Read returns overflow_sticky_i.
+    always @(posedge aclk) begin
+        if (!aresetn)
+            overflow_clear_o <= 1'b0;
+        else begin
+            overflow_clear_o <= 1'b0;
+            if (write_ok_ovf && eff_wstrb[0] && eff_data[0])
+                overflow_clear_o <= 1'b1;
+        end
+    end
 
     always @(posedge aclk) begin
         if (!aresetn) begin
@@ -409,7 +432,9 @@ module phase3_axi_lite_regs #(
                             (a == ADDR_INPUT_PERIOD) ||
                             (a == ADDR_CYC_TOTAL)    ||
                             (a == ADDR_IN_TVALID)    ||
-                            (a == ADDR_IN_TREADY);
+                            (a == ADDR_IN_TREADY)    ||
+                            (a == ADDR_OVERFLOW)     ||
+                            (a == ADDR_DROP_COUNT);
         end
     endfunction
 
@@ -451,7 +476,8 @@ module phase3_axi_lite_regs #(
                                   (eff_addr == ADDR_RESET_STATUS) ||
                                   (eff_addr == ADDR_DEBUG_CTRL)   ||
                                   (eff_addr == ADDR_ERROR_FLAGS)  ||
-                                  (eff_addr == ADDR_INPUT_PERIOD)))
+                                  (eff_addr == ADDR_INPUT_PERIOD)  ||
+                                  (eff_addr == ADDR_OVERFLOW)))
                                  ? RESP_OKAY : RESP_SLVERR;
             end else if (s_axi_bvalid && s_axi_bready) begin
                 s_axi_bvalid <= 1'b0;
@@ -591,6 +617,10 @@ module phase3_axi_lite_regs #(
                             s_axi_rdata <= {{(DATA_WIDTH-4){1'b0}}, error_flags_r};
                         ADDR_INPUT_PERIOD:
                             s_axi_rdata <= {{(DATA_WIDTH-13){1'b0}}, input_period_o};
+                        ADDR_OVERFLOW:
+                            s_axi_rdata <= {{(DATA_WIDTH-1){1'b0}}, overflow_sticky_i};
+                        ADDR_DROP_COUNT:
+                            s_axi_rdata <= {{(DATA_WIDTH-16){1'b0}}, drop_count_i};
                         ADDR_CYC_TOTAL:
                             s_axi_rdata <= cyc_total_cnt_i;
                         ADDR_IN_TVALID:

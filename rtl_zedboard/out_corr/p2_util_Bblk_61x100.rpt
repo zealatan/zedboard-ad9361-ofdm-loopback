@@ -1,0 +1,47 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
+| Date         : Mon Nov 30 16:48:09 2026
+| Host         : LAPTOP-7G1FKVMC running 64-bit Ubuntu 20.04.6 LTS
+| Command      : report_utilization -hierarchical -hierarchical_depth 3 -file /home/zealatan/zed-isac-portfolio/rtl_zedboard/out_corr/p2_util_Bblk_61x100.rpt
+| Design       : cdc_top
+| Device       : xc7z020clg484-1
+| Speed File   : -1
+| Design State : Routed
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++----------------+----------------------+------------+------------+---------+------+-------+--------+--------+------------+
+|    Instance    |        Module        | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | DSP Blocks |
++----------------+----------------------+------------+------------+---------+------+-------+--------+--------+------------+
+| cdc_top        |                (top) |       6792 |       6378 |       0 |  414 | 12197 |      2 |      3 |          9 |
+|   (cdc_top)    |                (top) |          0 |          0 |       0 |    0 |     0 |      0 |      0 |          0 |
+|   u_fifo       |      axis_async_fifo |        109 |        109 |       0 |    0 |   212 |      0 |      1 |          0 |
+|     u_fifo     |           async_fifo |        109 |        109 |       0 |    0 |   212 |      0 |      1 |          0 |
+|       (u_fifo) |           async_fifo |         78 |         78 |       0 |    0 |   162 |      0 |      1 |          0 |
+|       u_rd_rst |           reset_sync |          1 |          1 |       0 |    0 |     2 |      0 |      0 |          0 |
+|       u_status |           status_cdc |         29 |         29 |       0 |    0 |    46 |      0 |      0 |          0 |
+|       u_wr_rst |         reset_sync_0 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |          0 |
+|   u_regs       | phase3_axi_lite_regs |        106 |        106 |       0 |    0 |   110 |      0 |      0 |          0 |
+|   u_sync       |          sync_top_l1 |       6577 |       6163 |       0 |  414 | 11875 |      2 |      2 |          9 |
+|     (u_sync)   |          sync_top_l1 |          0 |          0 |       0 |    0 |    37 |      0 |      0 |          0 |
+|     u_corr     |        corr_top_tern |       5021 |       4802 |       0 |  219 | 10089 |      0 |      0 |          0 |
+|       PD1.u_pd |        peak_detector |        131 |        131 |       0 |    0 |   102 |      0 |      0 |          0 |
+|       u_corr   |   preamble_corr_tern |       4890 |       4671 |       0 |  219 |  9987 |      0 |      0 |          0 |
+|     u_corr_rot |        cfo_corrector |        126 |        124 |       0 |    2 |   191 |      2 |      2 |          4 |
+|     u_est      |        cfo_estimator |       1431 |       1238 |       0 |  193 |  1558 |      0 |      0 |          5 |
+|       (u_est)  |        cfo_estimator |          0 |          0 |       0 |    0 |    82 |      0 |      0 |          0 |
+|       u_ac     |      cfo_cp_autocorr |        317 |        125 |       0 |  192 |   357 |      0 |      0 |          5 |
+|       u_cordic |         cordic_atan2 |       1114 |       1113 |       0 |    1 |  1119 |      0 |      0 |          0 |
++----------------+----------------------+------------+------------+---------+------+-------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

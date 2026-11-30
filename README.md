@@ -27,6 +27,22 @@ survive are marked **unverified** rather than deleted. Negative results
   verification (Verilator + xsim, gapped-valid included) —
   [`rtl_zedboard/out_corr/timing_sync_v3_p8.130.rpt`](rtl_zedboard/out_corr/timing_sync_v3_p8.130.rpt),
   [`rtl_zedboard/synth_results.md`](rtl_zedboard/synth_results.md) §12
+- **CDC: hand-written dual-clock async FIFO (gray pointers, 2FF, status-plane
+  crossings, selectable RAM_STYLE), closed on a real two-clock OOC top** — in
+  the recommended **block-RAM configuration**: 122.88↔100 MHz WNS +1.705 and 61.44↔100 MHz WNS +1.687 both MET,
+  FIFO = 1×RAMB18 / 0 LUTRAM (read latency 1 cycle, DOA/DOB_REG=0), and
+  report_cdc **0 Critical with no waiver needed** (the data crossing lives
+  inside the dual-clock BRAM). Verified by 20 bound SVA properties, a
+  1e6-word soak ×7 ratios ×3 seeds ×both variants, 17-mutant fault injection
+  (16/16 real bugs caught), a cross-domain address-collision margin check
+  (measured ≥16.3 ns vs 2·T_rd theory), and 4 P&R negative controls. The
+  distributed variant's numbers (WNS +0.191; 104-endpoint recorded waiver) are
+  in the evidence index and design note. Module default is "distributed"
+  (keeps all committed history the default build); the integration top selects
+  "block" — fewer LUTs, more margin, structurally cleaner report_cdc —
+  [`rtl_zedboard/rtl_src/async_fifo.v`](rtl_zedboard/rtl_src/async_fifo.v),
+  [`docs/cdc_async_fifo_design.md`](docs/cdc_async_fifo_design.md) §12,
+  `rtl_zedboard/out_corr/p2_*`
 - **Reported timing FAILs kept as results**: sync_top_l2 @123 MHz (WNS −0.994),
   ternary L2 @150 MHz —
   [`rtl_zedboard/out_corr/timing_syncl2_p8.130.rpt`](rtl_zedboard/out_corr/timing_syncl2_p8.130.rpt)
@@ -59,6 +75,11 @@ claimed during a session, evidence not preserved; **estimate** = calculation.
 | RTL functional correctness (bit-exact vs golden, incl. gapped valid) | measured | `rtl_zedboard/rtl_gapped_gates.py`, `rtl_cfo_gates.py`, vectors `rtl_zedboard/vectors/*.npz`, drivers `rtl_zedboard/tb/*.cpp` |
 | RTL timing closure: sync_top_l1 123 MHz met on xc7z020 | measured | `rtl_zedboard/out_corr/timing_sync_v3_p8.130.rpt` (WNS +0.232), narrative `rtl_zedboard/synth_results.md` §12 |
 | RTL timing misses (sync_top_l2 @123 MHz, ternary L2 @150 MHz) | measured (reported FAILs) | `out_corr/timing_syncl2_p8.130.rpt` (WNS −0.994), `out_corr/timing_tern_L2_p6.667.rpt` |
+| CDC FIFO — simulation evidence (20 SVA all exercised/0 violations; functional suite 126/126 both variants; 1e6 soak ×7 ratios ×3 seeds ×2 variants; 17 injected bugs: 16 real ones caught incl. 4 prefetch-specific, safe-direction M1 correctly not; cross-domain address-collision margin check) | measured | `rtl_zedboard/out_corr/{func_d,soak_s0,soak_s1,mutation_d}.log`, `out_corr/cdc_mutation.txt`, `tb/async_fifo_sva.sv` |
+| CDC FIFO — P&R evidence, block config (two-clock closure MET; 1×RAMB18; report_cdc 0 Critical, **no waiver needed**) | measured | `out_corr/p2_timing_Ablk_122x100.rpt` (+ Bblk run), `p2_cdc_Ablk_*.rpt`, `p2_util_Ablk_*.rpt` |
+| CDC FIFO — P&R evidence, distributed config (122.88/61.44↔100 WNS +0.191/+1.168 MET; report_cdc 0 Critical **after 104-endpoint recorded waiver**; bus-skew slack +7.1/+8.9 ns) | measured | `out_corr/p2_timing_A_122x100.rpt`, `p2_cdc_A/B_*.rpt` (Waived section), `p2_busskew_*`, constraints `rtl_zedboard/cdc_top.xdc` |
+| CDC negative controls (no-constraints, no-sync, 1-FF caught by report_cdc/methodology; **binary-pointer mutant NOT caught by any P&R report** — covered by SVA+mutation) | measured (incl. reported miss) | `out_corr/p2_cdc_C*_*.rpt`, design note §11.5 |
+| CDC unverified remainder: real metastability (MTBF is an estimate), I/O timing (no pinout), board port mode 2R2T vs 1R1T | **unverified** | design note §5, §11.6 |
 | radio PHY potential ~66 Mbps | estimate | arithmetic only |
 
 ## Scope and limits
@@ -69,13 +90,17 @@ This section is the line between "operated" and "designed".
   design** — a downloaded binary release, pinned by SHA-256
   (`logs/SHA256SUMS`, `artifacts/no-os-asset.json`) and gitignored. No custom
   PL logic has ever been loaded on the board.
-- **The custom RTL in `rtl_zedboard/` (Verilog-2001, ~16k lines) is
-  simulation- and P&R-proven only**: bit-exact golden-vector verification
-  (Verilator + xsim, including random/gapped-valid streaming), then
-  out-of-context synthesis + place&route on xc7z020 with ~100 committed
-  timing/utilization reports (`rtl_zedboard/out_corr/`,
-  narrative in `rtl_zedboard/synth_results.md`). It has **not** been
-  integrated into a block design or run on hardware.
+- **The custom RTL in `rtl_zedboard/` (Verilog-2001, ~16k lines + SV
+  testbenches/SVA) is simulation- and P&R-proven only**: bit-exact
+  golden-vector verification (Verilator + xsim, including random/gapped-valid
+  streaming), then out-of-context synthesis + place&route on xc7z020 with
+  committed timing/utilization reports (`rtl_zedboard/out_corr/`, narrative in
+  `rtl_zedboard/synth_results.md`). The sync chain itself is single-clock
+  (100 MHz); the **clock-domain boundary to the radio clock is handled by a
+  hand-written dual-clock async FIFO** (`rtl_src/async_fifo.v`) that is closed
+  on a two-clock OOC top with CDC constraints and report_cdc evidence
+  (`docs/cdc_async_fifo_design.md`). It has **not** been integrated into a
+  block design or run on hardware; I/O timing is unconstrained (no pinout).
 - **PS software is ADI's prebuilt bare-metal no-OS ELF**, JTAG-loaded. There
   is no Linux on the PS, and no PetaLinux / device-tree / FSBL work in this
   repo. Linux appears host-side only (docker-sandboxed tools).
