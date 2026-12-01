@@ -83,3 +83,4 @@ rtl_zedboard/tb/sync2_ep20.hex
 rtl_zedboard/tb/sync2_ep137.hex
 rtl_zedboard/tb/sync2_out_ep20.hex
 rtl_zedboard/tb/sync2_out_ep137.hex
+rtl_zedboard/obj_*/

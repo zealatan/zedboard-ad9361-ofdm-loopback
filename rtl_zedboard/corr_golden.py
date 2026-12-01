@@ -113,8 +113,17 @@ def run(xr, xi, taps, verbose=True, mag_shift=None):
 
 
 def load_real():
-    d = np.fromfile(os.path.join(REPO, "data/framed_empty_20261121_000753.iq"), dtype="<i2").astype(np.int64)
-    return d[0::2], d[1::2]
+    # Raw .iq (untracked, original host) when present; otherwise reconstruct the
+    # identical int16 stream from the committed .npz (values verified integral,
+    # within int16 range), so the real-capture gates run from the repo alone.
+    raw = os.path.join(REPO, "data/framed_empty_20261121_000753.iq")
+    if os.path.exists(raw):
+        d = np.fromfile(raw, dtype="<i2").astype(np.int64)
+        return d[0::2], d[1::2]
+    z = np.load(os.path.join(REPO, "data/framed_empty_20261121_000753.npz"))
+    iq = z["iq"]
+    return (np.round(iq.real).astype(np.int64),
+            np.round(iq.imag).astype(np.int64))
 
 
 def load_framed_int():

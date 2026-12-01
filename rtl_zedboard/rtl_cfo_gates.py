@@ -19,7 +19,10 @@ sys.path.insert(0, HERE)
 import cfo_golden
 import corr_golden
 
-VERI = os.path.expanduser("~/miniconda3/bin/verilator")
+VERI = os.environ.get("VERILATOR") or (
+    os.path.expanduser("~/miniconda3/bin/verilator")
+    if os.path.exists(os.path.expanduser("~/miniconda3/bin/verilator"))
+    else "verilator")
 P = 258 * 288
 M = 4
 WARN = "-Wno-WIDTH -Wno-UNOPTFLAT -Wno-CASEINCOMPLETE -Wno-CMPCONST -Wno-TIMESCALEMOD -Wno-fatal".split()
@@ -28,10 +31,33 @@ SRC = ["sync_top_l1.v", "corr_top_tern.v", "preamble_corr_tern.v", "peak_detecto
        "rtl_src/cordic_atan2.v"]
 
 
+
+
+def _verilate(cmd_no_build, mdir, top, exe):
+    """Run Verilator; use --build when supported (>=4.1xx), else fall back to
+    --cc --exe + make -C Mdir (works on distro 4.0xx packages too)."""
+    import re as _re
+    cmd = list(cmd_no_build)
+    for _ in range(6):  # drop warning flags this Verilator version doesn't know
+        r = subprocess.run(cmd[:3] + ["--build"] + cmd[3:],
+                           cwd=HERE, capture_output=True, text=True)
+        err = r.stderr + r.stdout
+        if r.returncode and "Invalid Option: --build" in err:
+            r = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True)
+            err = r.stderr + r.stdout
+            if r.returncode == 0:
+                return subprocess.run(["make", "-s", "-j", "-C", mdir, "-f", f"V{top}.mk", exe],
+                                      cwd=HERE, capture_output=True, text=True)
+        m = _re.search(r"Unknown warning specified: (-Wno-\w+)", err)
+        if r.returncode and m and m.group(1) in cmd:
+            cmd.remove(m.group(1)); continue
+        return r
+    return r
+
 def build(top, mdir, exe, extra=None, tb="tb/tb_sync.cpp", src=None):
-    cmd = [VERI, "--cc", "--exe", "--build", "--top-module", top, "--Mdir", mdir, "-o", exe,
+    cmd = [VERI, "--cc", "--exe", "--top-module", top, "--Mdir", mdir, "-o", exe,
            *WARN, "-I."] + (extra or []) + (src or SRC) + [tb]
-    r = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True)
+    r = _verilate(cmd, mdir, top, exe)
     if r.returncode:
         print("BUILD FAIL", r.stderr[-1500:]); sys.exit(1)
 

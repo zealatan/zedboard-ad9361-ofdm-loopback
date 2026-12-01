@@ -23,18 +23,24 @@ import numpy as np
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.join(REPO, "rtl_zedboard")
-PY_OFDM = os.environ.get("PY_OFDM_PATH")
-if not PY_OFDM:
-    sys.exit('PY_OFDM_PATH not set: point it at a PY_OFDM checkout (external dependency, not in this repo; see README "Reproducibility limits")')
-sys.path.insert(0, PY_OFDM)
-from py_ofdm_sim.config import OFDMConfig
-from py_ofdm_sim.sync import generate_sync_blocks
+def _load_py_ofdm():
+    """Lazy PY_OFDM import: only tap (re)generation needs it. Importing this
+    module (e.g. from corr_golden via the Verilator gates, which consume
+    committed vectors/mem files) must not require the external checkout."""
+    py_ofdm = os.environ.get("PY_OFDM_PATH")
+    if not py_ofdm:
+        sys.exit('PY_OFDM_PATH not set: point it at a PY_OFDM checkout (external dependency, not in this repo; see README "Reproducibility limits")')
+    sys.path.insert(0, py_ofdm)
+    from py_ofdm_sim.config import OFDMConfig
+    from py_ofdm_sim.sync import generate_sync_blocks
+    return OFDMConfig, generate_sync_blocks
 
 
 def get_taps(lcorr=64, wc=16, tap_offset=-1, ternary=False, tern_frac=0.33):
     """Return quantized taps + metadata. tap_offset=-1 -> energy-peak window.
     ternary=True quantizes each component to {-1,0,+1} with a per-set dead-zone at
     tern_frac*max(|Re|,|Im|) (config C of eval_l2_configs.py) — multiplier-free."""
+    OFDMConfig, generate_sync_blocks = _load_py_ofdm()
     c = OFDMConfig()
     mblk = generate_sync_blocks(c)[0]            # 288-sample m-preamble block, complex128
     P_pre = mblk.size

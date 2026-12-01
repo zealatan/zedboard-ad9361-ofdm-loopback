@@ -1,0 +1,38 @@
+name: rtl-gates
+
+# Verilator-runnable regression only. The xsim-based CDC FIFO gates
+# (rtl_zedboard/cdc_fifo_gates.py, axil_regs_gate.py) and all synthesis/P&R
+# flows need Vivado and are NOT run here — they stay local, as documented in
+# README "Backlog". Gates that regenerate vectors need the external PY_OFDM
+# checkout and are also excluded; the gates below consume committed vectors.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verilator-gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: rtl_zedboard
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Verilator + NumPy
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q verilator python3-numpy
+          verilator --version
+
+      - name: CFO chain gates (sync_top_l1, bit-exact vs golden)
+        run: python3 rtl_cfo_gates.py
+
+      - name: CFO L=2 chain gates (sync_top_l2)
+        run: python3 rtl_cfo_l2_gates.py
+
+      - name: Gapped-valid gates (random backpressure, bit-exact)
+        run: python3 rtl_gapped_gates.py
