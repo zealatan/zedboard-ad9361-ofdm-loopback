@@ -65,6 +65,12 @@ module cfo_cp_autocorr_l2 #(
     reg a_en0, a_en1;
     reg signed [ACC_W-1:0] a_rr0,a_ii0,a_ri0,a_ir0, a_rr1,a_ii1,a_ri1,a_ir1;
     reg a_last;
+    // S3a pairwise-sum registers (123 MHz fix: the old single-cycle emit
+    // (a_ri0+a_ri1)-(a_ir0+a_ir1) was an 11-CARRY4 fabric chain into the
+    // combine-DSP A input — the @123 critical path). Feedforward only; the
+    // accumulate loop (DSP P-regs) is untouched. r_valid moves 1 cycle later.
+    reg signed [ACC_W-1:0] p_rr,p_ii,p_ri,p_ir;
+    reg p_v;
 
     function [ACC_W-1:0] sx; input signed [2*WD-1:0] v; sx={{(ACC_W-2*WD){v[2*WD-1]}},v}; endfunction
 
@@ -76,6 +82,7 @@ module cfo_cp_autocorr_l2 #(
             m_dr0<=0;m_di0<=0;m_cr0<=0;m_ci0<=0; m_dr1<=0;m_di1<=0;m_cr1<=0;m_ci1<=0;
             prr0<=0;pii0<=0;pri0<=0;pir0<=0; prr1<=0;pii1<=0;pri1<=0;pir1<=0;
             a_rr0<=0;a_ii0<=0;a_ri0<=0;a_ir0<=0; a_rr1<=0;a_ii1<=0;a_ri1<=0;a_ir1<=0;
+            p_rr<=0;p_ii<=0;p_ri<=0;p_ir<=0; p_v<=1'b0;
             r_i<=0; r_q<=0; r_valid<=1'b0;
             for (k=0;k<DHALF;k=k+1) sr[k]<=0;
         end else begin
@@ -111,11 +118,18 @@ module cfo_cp_autocorr_l2 #(
                 if (cnt + a_en0 + a_en1 == M*CP_LEN) a_last <= 1'b1;
             end
 
-            // ---- S3: combine once + emit ----
-            r_valid <= 1'b0;
+            // ---- S3a: pairwise sums (registered) ----
+            p_v <= a_last;
             if (a_last) begin
-                r_i <= (a_rr0 + a_rr1) + (a_ii0 + a_ii1);
-                r_q <= (a_ri0 + a_ri1) - (a_ir0 + a_ir1);
+                p_rr <= a_rr0 + a_rr1;  p_ii <= a_ii0 + a_ii1;
+                p_ri <= a_ri0 + a_ri1;  p_ir <= a_ir0 + a_ir1;
+            end
+
+            // ---- S3b: final combine + emit (one add/sub each) ----
+            r_valid <= 1'b0;
+            if (p_v) begin
+                r_i <= p_rr + p_ii;
+                r_q <= p_ri - p_ir;
                 r_valid <= 1'b1;
             end
         end

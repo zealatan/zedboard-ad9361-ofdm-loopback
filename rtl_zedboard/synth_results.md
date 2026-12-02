@@ -1117,3 +1117,25 @@ doc commits, cross-checked against the tracked sibling reports of the same
 
 An empty stray `out_corr/ctstream.log` (0 bytes, no matching session —
 provenance unknown) was deleted rather than committed.
+
+### 13.2 `sync_top_l2` 123 MHz closure — emit-combine pipelined (**measured**)
+
+The §13.1 miss (−0.994 @8.130, 66 EP, all in `u_est/u_ac`: `a_ir0_reg → r_q_reg/A`,
+13 levels CARRY4×11 — the single-cycle emit `(a_ri0+a_ri1)−(a_ir0+a_ir1)` fabric
+chain into the combine-DSP A input) is fixed by splitting S3 into S3a (registered
+pairwise sums `p_rr/p_ii/p_ri/p_ir`) + S3b (one add/sub each into `r_i/r_q`).
+Feedforward only — the 8 MACC accumulate loops (DSP P-regs) are untouched;
+`r_valid` moves 1 cycle later (index-based downstream scheduling unaffected).
+
+**Iteration 1 of 3 (cap), re-measured (`l2fix1_p8.130`): 123 MHz MET, WNS +0.109 ns,
+0 failing endpoints** ("all user specified timing constraints are met").
+New top path (MET) moved off the CFO blocks back to the known ~125 MHz detector
+ceiling class: `u_corr/PD2.u_pd/s1_m0_reg → floor_reg`, 18 levels (CARRY4×14).
+Resources: LUT 11823 (22.2 %, +519 vs §13.1), FF 19819 (+33), **DSP 21** (+1:
+one S3a pairwise sum absorbed as a DSP PREG per the cell dump), BRAM unchanged.
+
+Bit-exact re-proof on the modified RTL (Verilator 5.044): `rtl_cfo_l2_gates.py`
+ALL PASS (real capture m_start=44097 / eps=−0.00157, both-lane saturating golden,
+6-seed determinism, reset re-lock) and `rtl_gapped_gates.py` (L1+L2) ALL PASS.
+At 2 samples/clock this makes the sync chain **246 MSPS @123 MHz — 시뮬레이션과
+OOC P&R로 보인 수치, 보드 실측 아님. AD9361 최대 61.44 MSPS.**
