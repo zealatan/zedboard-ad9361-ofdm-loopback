@@ -3,7 +3,8 @@
 Per `runtime_reconfig.md`: the sync chain runs at a **fixed 30.72 MSPS**; `rate_adapter` brings the
 input rate down to it. This block decouples the (variable) input rate from the (fixed) sync block,
 so `corr_top_tern`/`sync_top_l1`/`l2` stay a single verified, 0-DSP/123-MHz artifact. Spec + golden
-only this turn; RTL next turn. New files only — no existing module is modified.
+landed first; the RTL (`rate_adapter.v`, L=2 per the l2-path plan) is now built and gated — see §7.
+New files only — no existing module is modified.
 
 (The golden/vectors use the framed-TX sync-rate stream as the reference; "30.72 MSPS" is the
 architectural label, the numeric rate is whatever the sync block runs at.)
@@ -15,9 +16,28 @@ architectural label, the numeric rate is whatever the sync block runs at.)
   Farrow/rational resampler in the same AXIS slot; marked, not built.
 - **Input `L_in = 2` samples/clock** (e.g. 61.44 MSPS carried 2/clock), AXIS `{sample1,sample0}`,
   each `{Q,I}` S16, one `tvalid`/beat (lane0 = earlier).
-- **Output ≤ 1 sample/clock + `tvalid`.** The output valid *rate* falls with `D` (≈ `2/D` of clocks
-  carry a sample: D=2→1/clock, D=4→1/2, D=8→1/4). The downstream `sync_top_l1` consumes this as
-  **gapped `tvalid`** — already proven bit-exact under arbitrary gaps (`rtl_gapped_gates.py`).
+- **Output: L=2 beat, duty `1/D`** (l2-path plan delta 1 — replaces the original "≤ 1 sample/clock,
+  duty 2/D" packing). The pairing stage collects two consecutive output samples (even index → lane0,
+  odd → lane1; lane0 = earlier, same as input) and emits one full `{sample1,sample0}` beat; one
+  output beat consumes `D` input beats, so beat duty = `1/D`. `D=1` is a **pure beat passthrough**
+  (the old 2→1 serializer is deleted — it violated the ≥2-samples/clock principle and halved D=1
+  throughput). The downstream `sync_top_l2` consumes this as **gapped `tvalid`** — proven bit-exact
+  under arbitrary gaps (`rtl_gapped_gates.py`, L2 included).
+
+  Mode table at the closure target F = 123 MHz (input saturated at 1 beat/clk = 2F samp/s; 246 MSPS
+  figures are 시뮬레이션과 OOC P&R로 보인 수치, 보드 실측 아님 — AD9361 최대 61.44 MSPS):
+
+  | D | 입력 (samp/s) | 출력 (samp/s) | 출력 tvalid 듀티 (beat/clk) |
+  |---|---|---|---|
+  | 1 (bypass) | 246 MSPS | 246 MSPS | 1 |
+  | 2 | 246 MSPS | 123 MSPS | 1/2 |
+  | 4 | 246 MSPS | 61.5 MSPS | 1/4 |
+  | 8 | 246 MSPS | 30.75 MSPS | 1/8 |
+
+- **홀수 샘플 경계** (delta 2): beats are always 2 valid samples — the format has no per-lane valid.
+  A pending half-pair (lane0 written, lane1 not yet) is held, never emitted partially. On reset or
+  D-switch the pending half-pair is **discarded** and pairing restarts at lane0; the golden model
+  implements the same rule, so the discard is bit-exact testable (gate (D)).
 - `s_axis_tready` held high (no backpressure); `tvalid` ignored during reset; all valid/tag regs
   reset — same conventions as the sync blocks.
 
@@ -48,7 +68,9 @@ nonzero taps = **9 symmetric pairs → 9 multiplies/stage**; center 16384 = ×0.
 LUTs, 0 DSP**. Trade-off: **DSP path ≈ 9 DSP48/stage** (≤27 for D=8) vs **CSD ≈ 0 DSP, +~40 LUT
 adders/stage**. Recommend DSP48 (220 free — the sync core uses 0) unless DSP-starved; expose the
 choice as a build parameter. **Estimate: ≤27 DSP (D=8, DSP path) or 0 DSP (CSD) + ~1–2k LUT, BRAM 0**
-(the N=35 delay lines fit in SRL/LUTRAM; coefficients are constants).
+(the N=35 delay lines fit in SRL/LUTRAM; coefficients are constants). *Post-P&R correction: the
+estimate counted one real channel — I/Q doubles it. Measured (L=2 RTL, §7): 20 DSP48/stage
+(9 pairs × I/Q + 2 from tool splitting) = **60 DSP total**, LUT 792, FF 2459, BRAM 0.*
 
 ## 3. Fixed-point table (I verify these)
 
@@ -83,7 +105,17 @@ choice as a build parameter. **Estimate: ≤27 DSP (D=8, DSP path) or 0 DSP (CSD
   (a ≤ `3·17=51`-sample transient at the input rate); mark output `tvalid=0` during the flush; the
   sync block re-locks at the next frame boundary (its mod-P max-hold tolerates the gap — proven by
   the mid-stream-reset gate). Do **not** switch `D` mid-frame if the current lock must persist;
-  switch between frames.
+  switch between frames. **Delta 3 (l2 path):** the switch also clears the output pairing register,
+  and the first beat after a switch starts at an even output-sample index (lane0). Switching is
+  allowed **only in a quiesced window** (no valid input on the switch cycle): in the RTL the 1-cycle
+  flush asserts `clear` into every stage, so a beat driven concurrently with the `d_sel` change
+  would be silently lost — the driver/system must idle `tvalid` around the switch (the gate drives
+  idle → switch → idle and verifies the post-switch stream bit-exact from its first sample).
+- **m_start 매핑** (delta 4): all offset/group-delay formulas above stay in **sample** units,
+  unchanged. Output sample index `s` lives at beat `s >> 1`, lane `s & 1`; `sync_top_l2` is
+  parity-agnostic (even/odd fstart verified in `cfo_cp_autocorr_l2`), so m_start parity adds no new
+  constraint — but the gates check odd-m_start cases through the repacked path explicitly
+  (D2_D137 / D4_D5003 vectors).
 - **Reset / valid / tags:** identical to the sync blocks — all valid/tag/delay-line regs reset;
   samples presented during reset are ignored; `tready` high.
 
@@ -107,3 +139,38 @@ rate_*.npz` + `manifest_rate.json`. `rate_adapter_gates.py` — **ALL PASS**:
 - (3) out-of-band interferer (tone at 0.70/0.80/0.85·Nyquist of the D×-rate): **lock held**
   (peak/median 7.2–8.7, ≫ ×4 threshold), tone **suppressed 66–70 dB** by the stage response.
 - (4) D=1 bypass: output == input, **identity, zero added delay** (bit-exact).
+
+## 7. RTL (`rate_adapter.v`, L=2) & RTL gates
+
+Implementation: 3 chained `hb2_l2` halfband stages (polyphase onto the 2 lanes: even phase = 9
+symmetric-pair multiplies on the lane0 history, odd phase = center tap ×16384 on the delayed lane1),
+5-stage pipeline (pair-sum S17 → product S33 → 3-way partials → full sum S36 → round/sat S16),
+stage enables off `d_q` (1/2/3 stages for D=2/4/8), registered output mux, D=1 beat passthrough,
+1-cycle flush on `d_sel` change. FF delay lines with sync clear; DSP inference left to the tool
+(see ZZZ_DSP dump in the impl log).
+
+`rate_rtl_gates.py` (CI-runnable: numpy + scipy + Verilator, no PY_OFDM) — **ALL PASS**:
+- (A) all 9 manifest vectors at their D (D=1/2/4/8, odd-m_start D137/D5003, OOB): RTL **sample-exact**
+  vs the golden cascade. Streaming equivalence: RTL emits one output sample per input beat, so the
+  check is `RTL == golden(x + zero-pad)[:len(RTL)]` plus a coverage bound (len ≥ un-padded golden
+  length) — the driver pushes 256 zero beats so every real-data output flushes out.
+- (B) D=1 bypass identity (bit-exact, zero-pad tail all-zero).
+- (C) gapped input (random ~1/2, duty 1/4) == always-valid output, sample-exact.
+- (D) D-switch D=4→D=2 at an odd output count: pre-switch stream is a golden(seg1,D=4) prefix
+  (in-flight samples at the flush are discarded, as spec'd), pending half-pair discarded,
+  post-switch stream sample-exact vs golden(seg2,D=2) from its first sample.
+
+**What the gates caught** (recorded before fixing, per house rules): every odd output sample
+saturated (+32767/−32768) while even samples were exact. Cycle dump localized it to the full-sum
+stage: `s4 = t3… + ({{20{c3[15]}},c3} <<< 14)` — a **concatenation is always unsigned in Verilog**,
+so the whole sum went unsigned and the negative `t3` partials were zero-extended (`2^35 − |t3|`
+wrap). Fix: `$signed()` around the center-tap extension. Even outputs escaped because the impulse's
+even phase kept the center term's sign irrelevant on those cycles. Two gate-side defects were also
+found and fixed: the original length check demanded the convolution tail *beyond* the input (not
+producible by a streaming block — semantics changed to padded-golden prefix + coverage), and the
+original D-switch stimulus drove a beat on the `d_sel` change cycle, violating the quiesced-window
+rule above.
+
+OOC P&R @ 123 MHz (`impl_rate.tcl`, period 8.130 ns, xc7z020-1): **post-route WNS = +1.504 ns, MET
+(iteration 1)**. Utilization: **60 DSP48** (20/stage — see the §2 correction), 792 LUT, 2459 FF,
+0 BRAM. Reports: `out_corr/timing_rate_p8.130.rpt`, `util_rate_p8.130.rpt` (+ hier).

@@ -1,0 +1,33 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
+| Date         : Thu Dec  3 13:40:21 2026
+| Host         : LAPTOP-7G1FKVMC running 64-bit Ubuntu 20.04.6 LTS
+| Command      : report_utilization -hierarchical -hierarchical_depth 3 -file /home/zealatan/zed-isac-portfolio/rtl_zedboard/out_corr/util_rate_hier_p8.130.rpt
+| Design       : rate_adapter
+| Device       : xc7z020clg484-1
+| Speed File   : -1
+| Design State : Routed
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++------------------+----------+------------+------------+---------+------+------+--------+--------+------------+
+|     Instance     |  Module  | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
++------------------+----------+------------+------------+---------+------+------+--------+--------+------------+
+| rate_adapter     |    (top) |        792 |        693 |       0 |   99 | 2459 |      0 |      0 |         60 |
+|   (rate_adapter) |    (top) |          1 |          1 |       0 |    0 |   67 |      0 |      0 |          0 |
+|   u_s1           |   hb2_l2 |        309 |        276 |       0 |   33 |  800 |      0 |      0 |         20 |
+|   u_s2           | hb2_l2_0 |        242 |        209 |       0 |   33 |  796 |      0 |      0 |         20 |
+|   u_s3           | hb2_l2_1 |        241 |        208 |       0 |   33 |  796 |      0 |      0 |         20 |
++------------------+----------+------------+------------+---------+------+------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+
