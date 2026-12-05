@@ -1,0 +1,158 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
+| Date         : Sat Dec  5 19:41:37 2026
+| Host         : LAPTOP-7G1FKVMC running 64-bit Ubuntu 20.04.6 LTS
+| Command      : report_cdc -details -file /home/zealatan/zed-isac-portfolio/rtl_zedboard/out_corr/l2top_cdc_s3dist_p3.rpt
+| Design       : l2_top
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.12 2019-11-22
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+CDC Report
+
+ID      Severity  Count  Description
+------  --------  -----  ----------------------------------------------
+CDC-1   Critical     64  1-bit unknown CDC circuitry
+CDC-3   Info          5  1-bit synchronized with ASYNC_REG property
+CDC-6   Warning       2  Multi-bit synchronized with ASYNC_REG property
+CDC-15  Warning      48  Clock enable controlled CDC structure detected
+
+ID      Waived Endpoints  
+------  ----------------  
+CDC-13                82  
+
+Source Clock: wclk
+Destination Clock: pclk
+CDC Type: No Common Primary Clock
+
+Row  ID      Severity  Description                                     Depth  Exception                Source (From)                                 Destination (To)
+---  ------  --------  ----------------------------------------------  -----  -----------------------  --------------------------------------------  ----------------------------------------------
+  1  CDC-3   Info      1-bit synchronized with ASYNC_REG property          2  Max Delay Datapath Only  u_fifo/u_fifo/u_status/ack_tog_wr_reg/C       u_fifo/u_fifo/u_status/ack_sync_reg[0]/D
+  2  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[0]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[0]/D
+  3  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[1]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[1]/D
+  4  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[2]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[2]/D
+  5  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[3]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[3]/D
+  6  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[4]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[4]/D
+  7  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[5]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[5]/D
+  8  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[6]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[6]/D
+  9  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[7]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[7]/D
+ 10  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[8]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[8]/D
+ 11  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[9]/C       u_fifo/u_fifo/u_status/drop_count_rd_reg[9]/D
+ 12  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[10]/C      u_fifo/u_fifo/u_status/drop_count_rd_reg[10]/D
+ 13  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[11]/C      u_fifo/u_fifo/u_status/drop_count_rd_reg[11]/D
+ 14  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[12]/C      u_fifo/u_fifo/u_status/drop_count_rd_reg[12]/D
+ 15  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[13]/C      u_fifo/u_fifo/u_status/drop_count_rd_reg[13]/D
+ 16  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[14]/C      u_fifo/u_fifo/u_status/drop_count_rd_reg[14]/D
+ 17  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[15]/C      u_fifo/u_fifo/u_status/drop_count_rd_reg[15]/D
+ 18  CDC-3   Info      1-bit synchronized with ASYNC_REG property          2  Max Delay Datapath Only  u_fifo/u_fifo/sticky_reg/C                    u_fifo/u_fifo/u_status/sticky_sync_reg[0]/D
+ 19  CDC-6   Warning   Multi-bit synchronized with ASYNC_REG property      2  Max Delay Datapath Only  u_fifo/u_fifo/wr_gray_reg[8:0]/C              u_fifo/u_fifo/wr_gray_rd1_reg[8:0]/D
+ 20  CDC-3   Info      1-bit synchronized with ASYNC_REG property          2  Max Delay Datapath Only  u_fifo/u_fifo/wr_bin_reg[9]/C                 u_fifo/u_fifo/wr_gray_rd1_reg[9]/D
+ 21  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_0_2/RAMA/CLK    u_rate/m_axis_tdata_reg[0]/D
+ 22  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_0_2/RAMB/CLK    u_rate/m_axis_tdata_reg[1]/D
+ 23  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_0_2/RAMC/CLK    u_rate/m_axis_tdata_reg[2]/D
+ 24  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_3_5/RAMA/CLK    u_rate/m_axis_tdata_reg[3]/D
+ 25  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_3_5/RAMB/CLK    u_rate/m_axis_tdata_reg[4]/D
+ 26  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_3_5/RAMC/CLK    u_rate/m_axis_tdata_reg[5]/D
+ 27  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_6_8/RAMA/CLK    u_rate/m_axis_tdata_reg[6]/D
+ 28  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_6_8/RAMB/CLK    u_rate/m_axis_tdata_reg[7]/D
+ 29  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_6_8/RAMC/CLK    u_rate/m_axis_tdata_reg[8]/D
+ 30  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_9_11/RAMA/CLK   u_rate/m_axis_tdata_reg[9]/D
+ 31  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_9_11/RAMB/CLK   u_rate/m_axis_tdata_reg[10]/D
+ 32  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_9_11/RAMC/CLK   u_rate/m_axis_tdata_reg[11]/D
+ 33  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_12_14/RAMA/CLK  u_rate/m_axis_tdata_reg[12]/D
+ 34  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_12_14/RAMB/CLK  u_rate/m_axis_tdata_reg[13]/D
+ 35  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_12_14/RAMC/CLK  u_rate/m_axis_tdata_reg[14]/D
+ 36  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMA/CLK  u_rate/m_axis_tdata_reg[15]/D
+ 37  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMB/CLK  u_rate/m_axis_tdata_reg[16]/D
+ 38  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMC/CLK  u_rate/m_axis_tdata_reg[17]/D
+ 39  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_18_20/RAMA/CLK  u_rate/m_axis_tdata_reg[18]/D
+ 40  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_18_20/RAMB/CLK  u_rate/m_axis_tdata_reg[19]/D
+ 41  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_18_20/RAMC/CLK  u_rate/m_axis_tdata_reg[20]/D
+ 42  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_21_23/RAMA/CLK  u_rate/m_axis_tdata_reg[21]/D
+ 43  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_21_23/RAMB/CLK  u_rate/m_axis_tdata_reg[22]/D
+ 44  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_21_23/RAMC/CLK  u_rate/m_axis_tdata_reg[23]/D
+ 45  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_24_26/RAMA/CLK  u_rate/m_axis_tdata_reg[24]/D
+ 46  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_24_26/RAMB/CLK  u_rate/m_axis_tdata_reg[25]/D
+ 47  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_24_26/RAMC/CLK  u_rate/m_axis_tdata_reg[26]/D
+ 48  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_27_29/RAMA/CLK  u_rate/m_axis_tdata_reg[27]/D
+ 49  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_27_29/RAMB/CLK  u_rate/m_axis_tdata_reg[28]/D
+ 50  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_27_29/RAMC/CLK  u_rate/m_axis_tdata_reg[29]/D
+ 51  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_30_32/RAMA/CLK  u_rate/m_axis_tdata_reg[30]/D
+ 52  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_30_32/RAMB/CLK  u_rate/m_axis_tdata_reg[31]/D
+ 53  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_30_32/RAMC/CLK  u_rate/m_axis_tdata_reg[32]/D
+ 54  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_33_35/RAMA/CLK  u_rate/m_axis_tdata_reg[33]/D
+ 55  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_33_35/RAMB/CLK  u_rate/m_axis_tdata_reg[34]/D
+ 56  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_33_35/RAMC/CLK  u_rate/m_axis_tdata_reg[35]/D
+ 57  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_36_38/RAMA/CLK  u_rate/m_axis_tdata_reg[36]/D
+ 58  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_36_38/RAMB/CLK  u_rate/m_axis_tdata_reg[37]/D
+ 59  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_36_38/RAMC/CLK  u_rate/m_axis_tdata_reg[38]/D
+ 60  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_39_41/RAMA/CLK  u_rate/m_axis_tdata_reg[39]/D
+ 61  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_39_41/RAMB/CLK  u_rate/m_axis_tdata_reg[40]/D
+ 62  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_39_41/RAMC/CLK  u_rate/m_axis_tdata_reg[41]/D
+ 63  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_42_44/RAMA/CLK  u_rate/m_axis_tdata_reg[42]/D
+ 64  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_42_44/RAMB/CLK  u_rate/m_axis_tdata_reg[43]/D
+ 65  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_42_44/RAMC/CLK  u_rate/m_axis_tdata_reg[44]/D
+ 66  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_45_47/RAMA/CLK  u_rate/m_axis_tdata_reg[45]/D
+ 67  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_45_47/RAMB/CLK  u_rate/m_axis_tdata_reg[46]/D
+ 68  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_45_47/RAMC/CLK  u_rate/m_axis_tdata_reg[47]/D
+ 69  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_48_50/RAMA/CLK  u_rate/m_axis_tdata_reg[48]/D
+ 70  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_48_50/RAMB/CLK  u_rate/m_axis_tdata_reg[49]/D
+ 71  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_48_50/RAMC/CLK  u_rate/m_axis_tdata_reg[50]/D
+ 72  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_51_53/RAMA/CLK  u_rate/m_axis_tdata_reg[51]/D
+ 73  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_51_53/RAMB/CLK  u_rate/m_axis_tdata_reg[52]/D
+ 74  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_51_53/RAMC/CLK  u_rate/m_axis_tdata_reg[53]/D
+ 75  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_54_56/RAMA/CLK  u_rate/m_axis_tdata_reg[54]/D
+ 76  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_54_56/RAMB/CLK  u_rate/m_axis_tdata_reg[55]/D
+ 77  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_54_56/RAMC/CLK  u_rate/m_axis_tdata_reg[56]/D
+ 78  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_57_59/RAMA/CLK  u_rate/m_axis_tdata_reg[57]/D
+ 79  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_57_59/RAMB/CLK  u_rate/m_axis_tdata_reg[58]/D
+ 80  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_57_59/RAMC/CLK  u_rate/m_axis_tdata_reg[59]/D
+ 81  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_60_62/RAMA/CLK  u_rate/m_axis_tdata_reg[60]/D
+ 82  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_60_62/RAMB/CLK  u_rate/m_axis_tdata_reg[61]/D
+ 83  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_60_62/RAMC/CLK  u_rate/m_axis_tdata_reg[62]/D
+ 84  CDC-1   Critical  1-bit unknown CDC circuitry                         0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_63_63/DP/CLK    u_rate/m_axis_tdata_reg[63]/D
+ 85  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_0_2/RAMA/CLK    u_rate/u_s1/d0i_reg[0][0]/D
+ 86  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_0_2/RAMB/CLK    u_rate/u_s1/d0i_reg[0][1]/D
+ 87  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_0_2/RAMC/CLK    u_rate/u_s1/d0i_reg[0][2]/D
+ 88  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_3_5/RAMA/CLK    u_rate/u_s1/d0i_reg[0][3]/D
+ 89  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_3_5/RAMB/CLK    u_rate/u_s1/d0i_reg[0][4]/D
+ 90  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_3_5/RAMC/CLK    u_rate/u_s1/d0i_reg[0][5]/D
+ 91  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_6_8/RAMA/CLK    u_rate/u_s1/d0i_reg[0][6]/D
+ 92  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_6_8/RAMB/CLK    u_rate/u_s1/d0i_reg[0][7]/D
+ 93  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_6_8/RAMC/CLK    u_rate/u_s1/d0i_reg[0][8]/D
+ 94  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_9_11/RAMA/CLK   u_rate/u_s1/d0i_reg[0][9]/D
+ 95  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_9_11/RAMB/CLK   u_rate/u_s1/d0i_reg[0][10]/D
+ 96  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_9_11/RAMC/CLK   u_rate/u_s1/d0i_reg[0][11]/D
+ 97  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_12_14/RAMA/CLK  u_rate/u_s1/d0i_reg[0][12]/D
+ 98  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_12_14/RAMB/CLK  u_rate/u_s1/d0i_reg[0][13]/D
+ 99  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_12_14/RAMC/CLK  u_rate/u_s1/d0i_reg[0][14]/D
+100  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMA/CLK  u_rate/u_s1/d0i_reg[0][15]/D
+101  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMB/CLK  u_rate/u_s1/d0q_reg[0][0]/D
+102  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_15_17/RAMC/CLK  u_rate/u_s1/d0q_reg[0][1]/D
+103  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_18_20/RAMA/CLK  u_rate/u_s1/d0q_reg[0][2]/D
+104  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_18_20/RAMB/CLK  u_rate/u_s1/d0q_reg[0][3]/D
+105  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_18_20/RAMC/CLK  u_rate/u_s1/d0q_reg[0][4]/D
+106  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_21_23/RAMA/CLK  u_rate/u_s1/d0q_reg[0][5]/D
+107  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_21_23/RAMB/CLK  u_rate/u_s1/d0q_reg[0][6]/D
+108  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_21_23/RAMC/CLK  u_rate/u_s1/d0q_reg[0][7]/D
+109  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_24_26/RAMA/CLK  u_rate/u_s1/d0q_reg[0][8]/D
+110  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_24_26/RAMB/CLK  u_rate/u_s1/d0q_reg[0][9]/D
+111  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_24_26/RAMC/CLK  u_rate/u_s1/d0q_reg[0][10]/D
+112  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_27_29/RAMA/CLK  u_rate/u_s1/d0q_reg[0][11]/D
+113  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_27_29/RAMB/CLK  u_rate/u_s1/d0q_reg[0][12]/D
+114  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_27_29/RAMC/CLK  u_rate/u_s1/d0q_reg[0][13]/D
+115  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_30_32/RAMA/CLK  u_rate/u_s1/d0q_reg[0][14]/D
+116  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/mem_reg_256_319_30_32/RAMB/CLK  u_rate/u_s1/d0q_reg[0][15]/D
+
+Source Clock: pclk
+Destination Clock: wclk
+CDC Type: No Common Primary Clock
+
+Row  ID     Severity  Description                                     Depth  Exception                Source (From)                              Destination (To)
+---  -----  --------  ----------------------------------------------  -----  -----------------------  -----------------------------------------  ----------------------------------------
+  1  CDC-6  Warning   Multi-bit synchronized with ASYNC_REG property      2  Max Delay Datapath Only  u_fifo/u_fifo/rd_gray_reg[9:0]/C           u_fifo/u_fifo/rd_gray_wr1_reg[9:0]/D
+  2  CDC-3  Info      1-bit synchronized with ASYNC_REG property          2  Max Delay Datapath Only  u_fifo/u_fifo/u_status/clear_tog_rd_reg/C  u_fifo/u_fifo/u_status/clr_sync_reg[0]/D
+  3  CDC-3  Info      1-bit synchronized with ASYNC_REG property          2  Max Delay Datapath Only  u_fifo/u_fifo/u_status/req_tog_rd_reg/C    u_fifo/u_fifo/u_status/req_sync_reg[0]/D
+

@@ -1,0 +1,51 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
+| Date         : Sat Dec  5 19:20:48 2026
+| Host         : LAPTOP-7G1FKVMC running 64-bit Ubuntu 20.04.6 LTS
+| Command      : report_utilization -hierarchical -hierarchical_depth 3 -file /home/zealatan/zed-isac-portfolio/rtl_zedboard/out_corr/l2top_util_s3dist_p2.rpt
+| Design       : l2_top
+| Device       : xc7z020clg484-1
+| Speed File   : -1
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++----------------+------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+|    Instance    |            Module            | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | DSP Blocks |
++----------------+------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+| l2_top         |                        (top) |      13536 |      12199 |     688 |  649 | 22456 |      2 |      2 |         81 |
+|   u_fifo       |              axis_async_fifo |        919 |        231 |     688 |    0 |   176 |      0 |      0 |          0 |
+|     u_fifo     |                   async_fifo |        919 |        231 |     688 |    0 |   176 |      0 |      0 |          0 |
+|       (u_fifo) |                   async_fifo |        893 |        205 |     688 |    0 |   125 |      0 |      0 |          0 |
+|       u_rd_rst |   reset_sync__parameterized0 |          2 |          2 |       0 |    0 |     2 |      0 |      0 |          0 |
+|       u_status |                   status_cdc |         23 |         23 |       0 |    0 |    47 |      0 |      0 |          0 |
+|       u_wr_rst | reset_sync__parameterized0_2 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |          0 |
+|   u_rate       |                 rate_adapter |        793 |        694 |       0 |   99 |  2459 |      0 |      0 |         60 |
+|     (u_rate)   |                 rate_adapter |          2 |          2 |       0 |    0 |    67 |      0 |      0 |          0 |
+|     u_s1       |                       hb2_l2 |        309 |        276 |       0 |   33 |   800 |      0 |      0 |         20 |
+|     u_s2       |                     hb2_l2_0 |        242 |        209 |       0 |   33 |   796 |      0 |      0 |         20 |
+|     u_s3       |                     hb2_l2_1 |        241 |        208 |       0 |   33 |   796 |      0 |      0 |         20 |
+|   u_rsync      |                   reset_sync |          4 |          4 |       0 |    0 |     2 |      0 |      0 |          0 |
+|   u_sync       |                  sync_top_l2 |      11822 |      11272 |       0 |  550 | 19819 |      2 |      2 |         21 |
+|     (u_sync)   |                  sync_top_l2 |          0 |          0 |       0 |    0 |    37 |      0 |      0 |          0 |
+|     u_corr     |                corr_top_tern |       9809 |       9455 |       0 |  354 | 17860 |      0 |      0 |          0 |
+|       PD2.u_pd |               peak_detect_l2 |        323 |        323 |       0 |    0 |   249 |      0 |      0 |          0 |
+|       u_corr   |           preamble_corr_tern |       9486 |       9132 |       0 |  354 | 17611 |      0 |      0 |          0 |
+|     u_corr_rot |             cfo_corrector_l2 |        342 |        339 |       0 |    3 |   358 |      2 |      2 |          8 |
+|     u_est      |             cfo_estimator_l2 |       1671 |       1478 |       0 |  193 |  1564 |      0 |      0 |         13 |
+|       (u_est)  |             cfo_estimator_l2 |          0 |          0 |       0 |    0 |    82 |      0 |      0 |          0 |
+|       u_ac     |           cfo_cp_autocorr_l2 |        557 |        365 |       0 |  192 |   363 |      0 |      0 |         13 |
+|       u_cordic |                 cordic_atan2 |       1114 |       1113 |       0 |    1 |  1119 |      0 |      0 |          0 |
++----------------+------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

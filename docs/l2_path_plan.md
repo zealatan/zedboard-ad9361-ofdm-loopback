@@ -1,6 +1,23 @@
 # L=2 datapath plan — stage 0 (mode table + spec deltas)
 
-Status: **stage-0 approved (with the four review amendments below); stage 1 in progress.**
+Status: **all stages complete** (stage-3 results: FIFO 65-bit suite 144/144 +
+T2 soak 16/16 + T11 full-rate soak 2M words 0-overflow with occupancy
+distribution; E2E ALL PASS; `l2_top` two-clock closure — iteration record and
+the directive-dependence caveat in `rtl_zedboard/synth_results.md` §13.3).
+- Stage 1: `sync_top_l2` @123 MHz — WNS +0.109 MET, iteration 1 (commit a0d9091).
+- Stage 2: `rate_adapter` — RTL gates ALL PASS, OOC WNS +1.504 MET, iteration 1
+  (commit 98d95f7; see `rtl_zedboard/microarch_rate_adapter.md` §7).
+- Stage 3: FIFO 65-bit suite/soak + **E2E sim (amendment-1 gate): ALL PASS** —
+  `rtl_l2top_gates.py`, two-clock (8138/8130 ps) Verilator sim of
+  `l2_top` = FIFO → rate_adapter → sync_top_l2, D=1/2/4/8 × both RAM styles,
+  corrected output bit-exact vs the full golden composition, ε exact,
+  m_start == the §4 offset table (0/7/14/15); overflow-drop window (755 drops,
+  exactly accounted by the status CDC) followed by lock + bit-exact output on
+  the accepted stream. Defect the gate caught (recorded before fixing, house
+  rule): the first E2E driver streamed immediately on arst_n release, so the
+  FIFO's wr-domain reset sync silently ate the first 2 beats — every case
+  failed with m_start shifted −4 samples; fixed by an 8-wr-clock warmup
+  (the "tvalid ignored during reset" contract applies to the source too).
 
 ## Design principles (restated, binding for all stages)
 

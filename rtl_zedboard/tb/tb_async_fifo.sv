@@ -15,7 +15,7 @@
 
 module tb_async_fifo;
 
-    localparam integer DATA_W = 33;        // payload 32b + tlast
+    localparam integer DATA_W = 65;        // L=2 beat: payload 64b + tlast/sideband
     localparam integer ADDR_W = 9;
     localparam integer DEPTH  = (1<<ADDR_W);
     localparam integer PAY_W  = DATA_W-1;
@@ -177,6 +177,10 @@ module tb_async_fifo;
               "T8": begin wr_num=1; wr_den=4; rd_num=1; rd_den=1; end // latency
               "T9": begin mode=0; strm_always=1; rd_num=1; rd_den=16; end // streaming drops
               "T10":begin mode=0; strm_always=1; rd_num=1; rd_den=16; end // status CDC
+              "T11":begin mode=0; strm_always=1; rd_num=1; rd_den=1; end // full-rate soak:
+                    // writer pushes EVERY wr clock, reader always ready; for the
+                    // stage-3 primary case (wr 122.88 / rd 123) occupancy must
+                    // hover near empty and overflows must be exactly zero.
               default: begin end
             endcase
         end
@@ -202,7 +206,7 @@ module tb_async_fifo;
     reg present;
     initial begin : WRITER
         @(posedge arst_n); repeat (4) @(posedge s_aclk);
-        wpay = seed[PAY_W-1:0] | 32'h1; frame_cnt=0;
+        wpay = PAY_W'(seed) | {{(PAY_W-1){1'b0}}, 1'b1}; frame_cnt=0;
         while (sent < nwords) begin
             if (tb_quiesce) begin
                 s_tvalid <= 1'b0;
@@ -298,6 +302,17 @@ module tb_async_fifo;
             errors=errors+1;
             if (errors<=8) $display("  [%0t] T5 almost_full deasserted but sb_occ=%0d >> DEPTH-AFM (tol=%0d)", $time, sb.size(), tol_full);
         end
+    end
+
+    // ---- dedicated: T11 occupancy distribution (wr-domain count, every wr clk) ----
+    integer occ_hist [0:8];          // bins 0..7 and >=8
+    integer occ_max = 0, occ_n = 0, kk;
+    initial for (kk = 0; kk < 9; kk = kk + 1) occ_hist[kk] = 0;
+    always @(posedge s_aclk) if (arst_n && test=="T11" && !tb_quiesce) begin
+        automatic integer o = wr_count_s;
+        if (o > occ_max) occ_max = o;
+        occ_hist[(o > 7) ? 8 : o] = occ_hist[(o > 7) ? 8 : o] + 1;
+        occ_n = occ_n + 1;
     end
 
     // ---- dedicated: T8 FWFT latency measurement ----
@@ -402,6 +417,18 @@ module tb_async_fifo;
             end
             if (sticky_rd_s !== (exp_drops>0)) begin
                 errors=errors+1; $display("  T9 sticky_rd=%b", sticky_rd_s); end
+        end
+
+        if (test=="T11") begin
+            // amendment-2 primary case: ZERO overflows, occupancy recorded
+            if (exp_drops != 0) begin
+                errors=errors+1; $display("  T11 OVERFLOWS=%0d (must be 0)", exp_drops);
+            end
+            if (sticky_rd_s !== 1'b0) begin
+                errors=errors+1; $display("  T11 sticky set (must stay 0)"); end
+            $display("T11_OCC max=%0d samples=%0d hist(0..7,>=8)=%0d %0d %0d %0d %0d %0d %0d %0d %0d",
+                     occ_max, occ_n, occ_hist[0], occ_hist[1], occ_hist[2], occ_hist[3],
+                     occ_hist[4], occ_hist[5], occ_hist[6], occ_hist[7], occ_hist[8]);
         end
 
         if (test=="T8")

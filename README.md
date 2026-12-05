@@ -31,10 +31,23 @@ survive are marked **unverified** rather than deleted. Negative results
   top** — block-RAM config: 122.88↔100 MHz WNS +1.705 / 61.44↔100 MHz +1.687
   MET, report_cdc **0 Critical with no waiver**; verified by 20 bound SVA,
   1e6-word soak, 17-mutant injection (16/16 real bugs caught), P&R negative
-  controls — [`docs/cdc_async_fifo_design.md`](docs/cdc_async_fifo_design.md)
-- **Reported timing FAILs kept as results**: sync_top_l2 @123 MHz (WNS −0.994),
-  ternary L2 @150 MHz —
-  [`rtl_zedboard/out_corr/timing_syncl2_p8.130.rpt`](rtl_zedboard/out_corr/timing_syncl2_p8.130.rpt)
+  controls — [`docs/cdc_async_fifo_design.md`](docs/cdc_async_fifo_design.md).
+  Re-verified at the L=2 width/clock point (65-bit, read 123 MHz): full suite
+  144/144, soaks clean — see the design note §stage-3 addendum.
+- **L=2 datapath (2 samples/clock) end-to-end** — `axis_async_fifo(65b)` →
+  `rate_adapter` (halfband ÷2 cascade, D=1/2/4/8, bit-exact gates) →
+  `sync_top_l2` (123 MHz MET after one pipelining iteration, WNS +0.109).
+  Integration top `l2_top` closed **two-clock write 122.88 / proc 123 MHz**
+  (distributed +0.103 / block +0.049; directive sweep 0.065–0.105 — closure
+  is implementation-directive-dependent with tens-of-ps margin; iterations
+  1–2 FAILed at −0.013 and are kept as results; see `synth_results.md` §13.3)
+  and the E2E simulation is **bit-exact vs the golden composition** at the
+  real clock ratio, both RAM styles, D=1/2/4/8, including an overflow-drop
+  window with exact drop accounting. At D=1 this carries **246 MSPS @123 MHz
+  — 시뮬레이션과 OOC P&R로 보인 수치, 보드 실측 아님. AD9361 최대 61.44 MSPS.**
+- **Reported timing FAILs kept as results**: ternary L2 @150 MHz; l2_top
+  iterations 1–2 @123 MHz (WNS −0.013 before the directive recipe) —
+  [`rtl_zedboard/synth_results.md`](rtl_zedboard/synth_results.md)
 
 ![ISAC walking-human detection: Doppler margin vs the 4-static control](results/walking_detection.png)
 *Walking-human detection from real AD9361 captures: +15.9 dB margin at
@@ -63,7 +76,9 @@ claimed during a session, evidence not preserved; **estimate** = calculation.
 | ISAC: walking-human detection +15.9 dB (4-static control) | measured | `data/walk_brisk*.npz` + `isac_rd/analyze_walking.py` + `results/walking_detection.png`; re-run requires external `py_ofdm_sim` (below) |
 | RTL functional correctness (bit-exact vs golden, incl. gapped valid) | measured | `rtl_zedboard/rtl_gapped_gates.py`, `rtl_cfo_gates.py`, vectors `rtl_zedboard/vectors/*.npz`, drivers `rtl_zedboard/tb/*.cpp` |
 | RTL timing closure: sync_top_l1 123 MHz met on xc7z020 | measured | `rtl_zedboard/out_corr/timing_sync_v3_p8.130.rpt` (WNS +0.232), narrative `rtl_zedboard/synth_results.md` §12 |
-| RTL timing misses (sync_top_l2 @123 MHz, ternary L2 @150 MHz) | measured (reported FAILs) | `out_corr/timing_syncl2_p8.130.rpt` (WNS −0.994), `out_corr/timing_tern_L2_p6.667.rpt` |
+| RTL timing misses kept as results (ternary L2 @150 MHz; sync_top_l2 pre-fix −0.994; l2_top iterations 1–2 −0.013) | measured (reported FAILs) | `out_corr/timing_tern_L2_p6.667.rpt`, `out_corr/timing_syncl2_p8.130.rpt`, `synth_results.md` §13.2–13.3 |
+| L=2 path: sync_top_l2 123 MHz MET (+0.109); rate_adapter gates ALL PASS + OOC +1.504; l2_top two-clock 122.88/123 MET (dist +0.103 / blk +0.049, directive sweep 0.065–0.105) with E2E bit-exact sim (both RAM styles, D=1/2/4/8, drop-recovery) | measured | `out_corr/timing_syncl2_l2fix1_p8.130.rpt`, `out_corr/timing_rate_p8.130.rpt`, `out_corr/l2top_*_s3*.rpt`, `rtl_l2top_gates.py`, `rate_rtl_gates.py` |
+| CDC FIFO at the L=2 point (65-bit, read 123): suite 144/144, T2 soak 16/16, T11 full-rate 2M words 0-overflow + occupancy distribution (steady 4, max 4) | measured | `cdc_fifo_gates.py` (+R8 ratio, T11), design note §13 |
 | CDC FIFO — simulation evidence (20 SVA all exercised/0 violations; functional suite 126/126 both variants; 1e6 soak ×7 ratios ×3 seeds ×2 variants; 17 injected bugs: 16 real ones caught incl. 4 prefetch-specific, safe-direction M1 correctly not; cross-domain address-collision margin check) | measured | `rtl_zedboard/out_corr/{func_d,soak_s0,soak_s1,mutation_d}.log`, `out_corr/cdc_mutation.txt`, `tb/async_fifo_sva.sv` |
 | CDC FIFO — P&R evidence, block config (two-clock closure MET; 1×RAMB18; report_cdc 0 Critical, **no waiver needed**) | measured | `out_corr/p2_timing_Ablk_122x100.rpt` (+ Bblk run), `p2_cdc_Ablk_*.rpt`, `p2_util_Ablk_*.rpt` |
 | CDC FIFO — P&R evidence, distributed config (122.88/61.44↔100 WNS +0.191/+1.168 MET; report_cdc 0 Critical **after 104-endpoint recorded waiver**; bus-skew slack +7.1/+8.9 ns) | measured | `out_corr/p2_timing_A_122x100.rpt`, `p2_cdc_A/B_*.rpt` (Waived section), `p2_busskew_*`, constraints `rtl_zedboard/cdc_top.xdc` |
@@ -153,6 +168,8 @@ This section is the line between "operated" and "designed".
   (PS + `axi_ad9361` + DMA + `phase3_sync_axis_dma_wrapper`) and run it on
   hardware.
 - **Board needed**: PetaLinux (meta-adi) PS with a DMA capture path.
-- **CI**: move the Verilator-based regressions to GitHub Actions (Verilator is
-  not installed on the current machine; xsim-based CDC gates need Vivado and
-  stay local).
+- **Timing**: L=2 피크 검출기의 바닥값 갱신 루프(클럭당 2회 직렬 갱신)가 통합
+  top의 타이밍 한계. 루프 펼치기에는 골든 모델 재정의가 필요.
+  (`synth_results.md` §13.3 analysis)
+- ~~CI: move the Verilator-based regressions to GitHub Actions~~ — done; the
+  xsim-based CDC gates still need Vivado and stay local.

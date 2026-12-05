@@ -22,10 +22,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Verilator + NumPy
+      - name: Install Verilator + NumPy + SciPy
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q verilator python3-numpy
+          sudo apt-get install -y -q verilator python3-numpy python3-scipy
           verilator --version
 
       - name: CFO chain gates (sync_top_l1, bit-exact vs golden)
@@ -36,3 +36,9 @@ jobs:
 
       - name: Gapped-valid gates (random backpressure, bit-exact)
         run: python3 rtl_gapped_gates.py
+
+      - name: rate_adapter gates (halfband cascade, bit-exact vs golden)
+        run: python3 rate_rtl_gates.py
+
+      - name: l2_top E2E gates (FIFO -> rate_adapter -> sync, two-clock)
+        run: python3 rtl_l2top_gates.py

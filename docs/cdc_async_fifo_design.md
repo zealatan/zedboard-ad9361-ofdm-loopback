@@ -434,3 +434,31 @@ the frame-scale latencies of the sync chain. The module default remains
 "distributed" so every previously committed result remains the default-build
 behavior (no silent history rewrite); `cdc_top` selects block via
 `RAMSTYLE_BLOCK` (and the deployment BD should do the same).
+
+## 13. Stage-3 addendum — 65-bit / read-123 MHz re-verification (measured)
+
+The L=2 integration (`l2_top`) instantiates this FIFO at `DATA_W=65` (one
+L=2 beat = 64-bit `{q1,i1,q0,i0}` payload + 1 sideband bit) with the read
+side at 123 MHz. Width and clock both differ from the Phase-1/2 evidence
+(33-bit, read 100 MHz), so the suite was re-run at the new point rather than
+assumed to carry over; the TB payload path is width-generic, only the
+`DATA_W` localparam and one seed-init expression changed.
+
+- **Functional suite (`cdc_fifo_gates.py`)**: 9 tests × 8 ratios (the new
+  `R8_122.88x123` operating ratio added) × both RAM styles = **144/144 PASS,
+  0 SVA violations, all 20 properties fired**. One run in the main sweep died
+  without a summary when an unrelated process cleanup killed its xsim
+  (operational, not a design failure) and was re-run standalone: PASS.
+- **T2 soak, 65-bit**: 200k words × 8 ratios × both styles = 16/16 PASS,
+  0 SVA violations.
+- **T11 full-rate soak (stage-3 primary case, amendment 2)**: write 122.88 /
+  read 123 MHz, writer pushing one beat **every** write clock, 2,000,000
+  words per style: **0 overflows, 0 errors**, and the wr-domain occupancy
+  distribution was recorded: steady state sits at **4 words for 99.8 %** of
+  2M samples (occ=3: 3,446; occ=4: 1,996,553; max 4; occ≥5 never). The 4 is
+  the structural constant of FWFT prefetch + 2FF pointer-sync lag as seen
+  from the write domain — the 122.88-vs-123 ppm-class drift is absorbed
+  entirely inside it. **Depth-512 rationale, stated plainly: steady-state
+  demand is ~4 words; 512 is chosen for RAM granularity (65×512 = exactly one
+  RAMB36 in the block variant) and for tolerance of transient overload
+  windows under the overflow-drop policy, not for steady-state occupancy.**

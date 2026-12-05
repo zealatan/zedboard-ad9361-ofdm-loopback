@@ -1,0 +1,57 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
+| Date         : Sat Dec  5 20:09:06 2026
+| Host         : LAPTOP-7G1FKVMC running 64-bit Ubuntu 20.04.6 LTS
+| Command      : report_cdc -details -file /home/zealatan/zed-isac-portfolio/rtl_zedboard/out_corr/l2top_cdc_s3blk.rpt
+| Design       : l2_top
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.12 2019-11-22
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+CDC Report
+
+ID      Severity  Count  Description
+------  --------  -----  ----------------------------------------------
+CDC-3   Info          5  1-bit synchronized with ASYNC_REG property
+CDC-6   Warning       2  Multi-bit synchronized with ASYNC_REG property
+CDC-15  Warning      16  Clock enable controlled CDC structure detected
+
+Source Clock: wclk
+Destination Clock: pclk
+CDC Type: No Common Primary Clock
+
+Row  ID      Severity  Description                                     Depth  Exception                Source (From)                             Destination (To)
+---  ------  --------  ----------------------------------------------  -----  -----------------------  ----------------------------------------  ----------------------------------------------
+  1  CDC-3   Info      1-bit synchronized with ASYNC_REG property          2  Max Delay Datapath Only  u_fifo/u_fifo/u_status/ack_tog_wr_reg/C   u_fifo/u_fifo/u_status/ack_sync_reg[0]/D
+  2  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[0]/C   u_fifo/u_fifo/u_status/drop_count_rd_reg[0]/D
+  3  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[1]/C   u_fifo/u_fifo/u_status/drop_count_rd_reg[1]/D
+  4  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[2]/C   u_fifo/u_fifo/u_status/drop_count_rd_reg[2]/D
+  5  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[3]/C   u_fifo/u_fifo/u_status/drop_count_rd_reg[3]/D
+  6  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[4]/C   u_fifo/u_fifo/u_status/drop_count_rd_reg[4]/D
+  7  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[5]/C   u_fifo/u_fifo/u_status/drop_count_rd_reg[5]/D
+  8  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[6]/C   u_fifo/u_fifo/u_status/drop_count_rd_reg[6]/D
+  9  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[7]/C   u_fifo/u_fifo/u_status/drop_count_rd_reg[7]/D
+ 10  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[8]/C   u_fifo/u_fifo/u_status/drop_count_rd_reg[8]/D
+ 11  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[9]/C   u_fifo/u_fifo/u_status/drop_count_rd_reg[9]/D
+ 12  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[10]/C  u_fifo/u_fifo/u_status/drop_count_rd_reg[10]/D
+ 13  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[11]/C  u_fifo/u_fifo/u_status/drop_count_rd_reg[11]/D
+ 14  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[12]/C  u_fifo/u_fifo/u_status/drop_count_rd_reg[12]/D
+ 15  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[13]/C  u_fifo/u_fifo/u_status/drop_count_rd_reg[13]/D
+ 16  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[14]/C  u_fifo/u_fifo/u_status/drop_count_rd_reg[14]/D
+ 17  CDC-15  Warning   Clock enable controlled CDC structure detected      0  Max Delay Datapath Only  u_fifo/u_fifo/u_status/snap_wr_reg[15]/C  u_fifo/u_fifo/u_status/drop_count_rd_reg[15]/D
+ 18  CDC-3   Info      1-bit synchronized with ASYNC_REG property          2  Max Delay Datapath Only  u_fifo/u_fifo/sticky_reg/C                u_fifo/u_fifo/u_status/sticky_sync_reg[0]/D
+ 19  CDC-6   Warning   Multi-bit synchronized with ASYNC_REG property      2  Max Delay Datapath Only  u_fifo/u_fifo/wr_gray_reg[8:0]/C          u_fifo/u_fifo/wr_gray_rd1_reg[8:0]/D
+ 20  CDC-3   Info      1-bit synchronized with ASYNC_REG property          2  Max Delay Datapath Only  u_fifo/u_fifo/wr_bin_reg[9]/C             u_fifo/u_fifo/wr_gray_rd1_reg[9]/D
+
+Source Clock: pclk
+Destination Clock: wclk
+CDC Type: No Common Primary Clock
+
+Row  ID     Severity  Description                                     Depth  Exception                Source (From)                              Destination (To)
+---  -----  --------  ----------------------------------------------  -----  -----------------------  -----------------------------------------  ----------------------------------------
+  1  CDC-6  Warning   Multi-bit synchronized with ASYNC_REG property      2  Max Delay Datapath Only  u_fifo/u_fifo/rd_gray_reg[9:0]/C           u_fifo/u_fifo/rd_gray_wr1_reg[9:0]/D
+  2  CDC-3  Info      1-bit synchronized with ASYNC_REG property          2  Max Delay Datapath Only  u_fifo/u_fifo/u_status/clear_tog_rd_reg/C  u_fifo/u_fifo/u_status/clr_sync_reg[0]/D
+  3  CDC-3  Info      1-bit synchronized with ASYNC_REG property          2  Max Delay Datapath Only  u_fifo/u_fifo/u_status/req_tog_rd_reg/C    u_fifo/u_fifo/u_status/req_sync_reg[0]/D
+

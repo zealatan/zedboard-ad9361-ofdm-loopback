@@ -32,6 +32,7 @@ RATIOS = [  # name, WRP, RDP, RDPH (ns)
     ("R4_122.88x30.72", 8.138, 32.552, 0.0),
     ("R5_25x100", 40.000, 10.000, 0.0),
     ("R6_122.88x100ph", 8.138, 10.000, 1.7),
+    ("R8_122.88x123", 8.138, 8.130, 0.0),   # stage-3 l2_top operating point
 ]
 
 # functional suite (T2 soak is run separately via --soak)
@@ -85,7 +86,8 @@ def run_case(workdir, wrp, rdp, rdph, seed, nwords, test, style):
             if any(k in line for k in ("MISMATCH", "UNDERRUN", "TIMEOUT",
                                        "LEFTOVER", "T9", "T10", "T5")):
                 summary += "\n    " + line.strip()
-    extra = [l for l in out.splitlines() if "T8 FWFT" in l or "PF_MIN_MARGIN" in l]
+    extra = [l for l in out.splitlines()
+             if "T8 FWFT" in l or "PF_MIN_MARGIN" in l or "T11_OCC" in l]
     return passed, violations, covers, summary, extra
 
 

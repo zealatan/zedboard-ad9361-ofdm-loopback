@@ -1139,3 +1139,81 @@ ALL PASS (real capture m_start=44097 / eps=−0.00157, both-lane saturating gold
 6-seed determinism, reset re-lock) and `rtl_gapped_gates.py` (L1+L2) ALL PASS.
 At 2 samples/clock this makes the sync chain **246 MSPS @123 MHz — 시뮬레이션과
 OOC P&R로 보인 수치, 보드 실측 아님. AD9361 최대 61.44 MSPS.**
+
+### 13.3 `l2_top` two-clock closure (write 122.88 / proc 123 MHz) — stage 3 (**measured**)
+
+Integration top `l2_top` = `axis_async_fifo` (65-bit, streaming) →
+`rate_adapter` → `sync_top_l2`, OOC with `create_clock` 8.138/8.130 ns and the
+full Phase-2 CDC constraint/waiver set re-derived for the new read period
+(`impl_l2top.tcl`; report_cdc re-run, CDC-13 waived source-only as in §
+impl_cdc, WAIVER_OK).
+
+**Iteration history (cap 3, per the stage-1 rule):**
+
+| iter | recipe | post-route WNS (dist) | note |
+|---|---|---|---|
+| 1 | default `place/route` | **−0.013 FAIL** | worst path `u_sync/u_corr/PD2.u_pd/s1_m0_reg → floor_reg[24]`, 19 levels (CARRY4×15), logic 5.416 / route 2.705 ns |
+| 2 | + `phys_opt_design` (default) | **−0.013 FAIL** | no gain — the depth is structural, phys_opt cannot restructure a carry chain |
+| 3 | `place -directive ExtraTimingOpt` + `phys_opt -directive AggressiveExplore` + `route -directive Explore` | **+0.103 MET** | |
+
+**WNS distribution over placement directives (same RTL/constraints, dist):**
+
+| place directive | post-route WNS |
+|---|---|
+| ExtraTimingOpt | **+0.103 MET** (canonical reports: `out_corr/l2top_*_s3dist.rpt`) |
+| Explore | **+0.105 MET** (`l2top_*_s3dist_p2.rpt`) |
+| ExtraPostPlacementOpt | **+0.065 MET** (`l2top_*_s3dist_p3.rpt`) |
+
+All three MET within a 0.065–0.105 ns band — consistent with the
+tens-of-ps-margin characterization; no directive fails, none is comfortable.
+
+**통합 top의 123 MHz 클로저는 구현 디렉티브에 의존하며, 여유는 수십 ps
+수준이다.** The standalone `sync_top_l2` OOC run had +0.109 on the same clock
+(§13.2); integrating the FIFO + rate_adapter into one OOC netlist consumed
+that margin through placement context, and the default flow lands ~13 ps
+short. The directive recipe recovers it, but this is margin management, not
+headroom — recorded as such.
+
+**Critical-path analysis (why the RTL stays untouched).** The limiting path is
+the `peak_detect_l2` leaky-floor update: at L=2 the floor EMA must advance
+twice per clock, `fn0 = f + ((m0−f)>>>K)` then `fn1 = fn0 + ((m1−fn0)>>>K)`,
+and `floor <= fn1` — a **single-cycle recurrence** (floor feeds itself every
+cycle). A pipeline register cannot be inserted: any register inside the
+`f → fn0 → fn1 → f` loop changes which cycle's floor the next update reads,
+i.e. it changes the arithmetic sequence itself, not just its latency.
+Unrolling/flattening the two steps into parallel adders is not bit-exact
+either: the lane-1 step shifts the *already-updated* `fn0`
+(`(m1−fn0)>>>K`), and a flattened form must replace that with shifted sums
+(`>>>` of a sum ≠ sum of `>>>`s under truncation), so the golden model —
+which defines the floor as the sequential 2-step EMA — would have to be
+redefined and every downstream lock/threshold vector regenerated. Out of
+scope by decision; noted in the top-level README backlog.
+
+**Block-RAM FIFO variant (same ExtraTimingOpt recipe): +0.049 MET**
+(`l2top_*_s3blk.rpt`), RAMB=5 (the 65×512 FIFO = one RAMB36 + the sync
+chain's 4), LUTRAM=0.
+
+**report_cdc (both styles):** the FWFT RAM data path is the only flagged
+class. In the block variant the BRAM read is registered in-domain →
+**0 Critical with no data-path waiver needed**. In the distributed variant
+the same physical path (LUTRAM async read → first pclk capture) splits by
+destination primitive: plain-FDRE captures are rated **CDC-1 Critical ×64**
+and BRAM/DSP-input-pin captures **CDC-13 ×82** (in Phase 2's cdc_top only
+CDC-13 appeared). Both ids are waived source-only (`mem_reg*/CLK`) with the same
+recorded justification — gray-pointer handshake safety, bounded by
+set_max_delay -datapath_only, Phase-1 SVA + mutation evidence
+(`impl_l2top.tcl`); the final dist report shows the two ids in the Waived
+table and **0 unwaived Critical**. Remaining: CDC-3/CDC-6 Info/Warning
+(ASYNC_REG-proper synchronizers) and CDC-15 Warnings (snapshot bus, by
+design under the req/ack handshake).
+
+Simulation evidence for this top (same commit): `rtl_l2top_gates.py` ALL PASS
+— two-clock (8138/8130 ps) Verilator E2E, both RAM styles, D=1/2/4/8
+corrected-output bit-exact vs the golden composition, ε exact, m_start equal
+to the documented per-D offsets (0/7/14/15); overflow-drop window: 755 drops,
+driver count == `drop_count_rd` snapshot, post-drop stream bit-exact vs
+golden on the accepted samples. Defect the first E2E driver run caught
+(recorded before fixing): streaming started on the arst_n edge, so the FIFO's
+wr-domain reset sync silently dropped the first 2 beats (every case failed
+with m_start −4) — fixed with an 8-write-clock warmup; the "tvalid ignored
+during reset" contract binds the source as well.

@@ -1,0 +1,18 @@
+== build l2_top RAM_STYLE=distributed ==
+(A) E2E bit-exact, full-rate writer, RAM_STYLE=distributed:
+    rate_D1_clean.npz D=1      lock=1 arm_ms=0 ms=0 eps=+0.00002=g samp=exact(148856) drops=0/dc=0 -> PASS
+    rate_D2_clean.npz D=2      lock=1 arm_ms=7 ms=7 eps=-0.00060=g samp=exact(148856) drops=0/dc=0 -> PASS
+    rate_D4_clean.npz D=4      lock=1 arm_ms=14 ms=14 eps=+0.00044=g samp=exact(148762) drops=0/dc=0 -> PASS
+    rate_D8_clean.npz D=8      lock=1 arm_ms=15 ms=15 eps=+0.00023=g samp=exact(148702) drops=0/dc=0 -> PASS
+(B) overflow-drop recovery (D=1), RAM_STYLE=distributed:
+    drop[2000:4000) D=1        lock=1 arm_ms=0 ms=38589 eps=-0.49721=g samp=exact(147346) drops=755/dc=755 -> PASS
+== build l2_top RAM_STYLE=block ==
+(A) E2E bit-exact, full-rate writer, RAM_STYLE=block:
+    rate_D1_clean.npz D=1      lock=1 arm_ms=0 ms=0 eps=+0.00002=g samp=exact(148856) drops=0/dc=0 -> PASS
+    rate_D2_clean.npz D=2      lock=1 arm_ms=7 ms=7 eps=-0.00060=g samp=exact(148856) drops=0/dc=0 -> PASS
+    rate_D4_clean.npz D=4      lock=1 arm_ms=14 ms=14 eps=+0.00044=g samp=exact(148762) drops=0/dc=0 -> PASS
+    rate_D8_clean.npz D=8      lock=1 arm_ms=15 ms=15 eps=+0.00023=g samp=exact(148702) drops=0/dc=0 -> PASS
+(B) overflow-drop recovery (D=1), RAM_STYLE=block:
+    drop[2000:4000) D=1        lock=1 arm_ms=0 ms=38589 eps=-0.49721=g samp=exact(147346) drops=755/dc=755 -> PASS
+L2TOP E2E GATES: ALL PASS
+EXIT=0
