@@ -12,6 +12,9 @@ survive are marked **unverified** rather than deleted. Negative results
 
 ## Measured results (evidence-backed)
 
+- **L=2 multirate 수신 앞단**: `axis_async_fifo(65b)` → `rate_adapter`(÷2 캐스케이드, D=1/2/4/8) → `sync_top_l2`, 통합 top 2-클럭 122.88/123 MHz 클로저 — **block WNS +0.049 MET, report_cdc Critical 0 (waiver 없음)**, E2E 시뮬 bit-exact(양 RAM 스타일, 전 D, overflow-drop 복구 포함).
+  D=1에서 **246 MSPS @123 MHz — 시뮬레이션과 OOC P&R로 보인 수치, 보드 실측 아님. AD9361 최대 61.44 MSPS.**
+  클로저는 구현 디렉티브에 의존하며 여유는 수십 ps — [`rtl_zedboard/synth_results.md`](rtl_zedboard/synth_results.md) §13.3.
 - **JTAG-only bare-metal bring-up** of the Zynq PS + AD9361 no-OS app, with PL
   programming over JTAG — [`logs/boot-mode.txt`](logs/boot-mode.txt),
   [`logs/pl-sram-load.txt`](logs/pl-sram-load.txt),
@@ -34,20 +37,10 @@ survive are marked **unverified** rather than deleted. Negative results
   controls — [`docs/cdc_async_fifo_design.md`](docs/cdc_async_fifo_design.md).
   Re-verified at the L=2 width/clock point (65-bit, read 123 MHz): full suite
   144/144, soaks clean — see the design note §stage-3 addendum.
-- **L=2 datapath (2 samples/clock) end-to-end** — `axis_async_fifo(65b)` →
-  `rate_adapter` (halfband ÷2 cascade, D=1/2/4/8, bit-exact gates) →
-  `sync_top_l2` (123 MHz MET after one pipelining iteration, WNS +0.109).
-  Integration top `l2_top` closed **two-clock write 122.88 / proc 123 MHz**
-  (distributed +0.103 / block +0.049; directive sweep 0.065–0.105 — closure
-  is implementation-directive-dependent with tens-of-ps margin; iterations
-  1–2 FAILed at −0.013 and are kept as results; see `synth_results.md` §13.3)
-  and the E2E simulation is **bit-exact vs the golden composition** at the
-  real clock ratio, both RAM styles, D=1/2/4/8, including an overflow-drop
-  window with exact drop accounting. At D=1 this carries **246 MSPS @123 MHz
-  — 시뮬레이션과 OOC P&R로 보인 수치, 보드 실측 아님. AD9361 최대 61.44 MSPS.**
-- **Reported timing FAILs kept as results**: ternary L2 @150 MHz; l2_top
-  iterations 1–2 @123 MHz (WNS −0.013 before the directive recipe) —
-  [`rtl_zedboard/synth_results.md`](rtl_zedboard/synth_results.md)
+- **Reported timing FAILs kept as results**: ternary L2 @150 MHz (**FAIL
+  유지**); sync_top_l2 단독 @123 MHz −0.994 → **해결됨 (`a0d9091`,
+  +0.109 MET)**; 통합 top 반복 1–2회차 −0.013 → 이력 (3회차 디렉티브
+  레시피로 MET) — [`rtl_zedboard/synth_results.md`](rtl_zedboard/synth_results.md)
 
 ![ISAC walking-human detection: Doppler margin vs the 4-static control](results/walking_detection.png)
 *Walking-human detection from real AD9361 captures: +15.9 dB margin at
