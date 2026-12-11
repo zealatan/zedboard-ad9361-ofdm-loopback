@@ -15,5 +15,5 @@ rx refill 1 = 65536
 rbytes=65536 rs=0xad16ec37fe50
 RX wrote 65536 bytes to /bringup/logs/rx_ofdm_bw.bin
 [10:26:01] capture exit 0
--rw-r--r-- 1 root root 65536 11월 20 10:26 logs/rx_ofdm_bw.bin
+-rw-r--r-- 1 root root 65536 Nov 20 10:26 logs/rx_ofdm_bw.bin
 [10:26:01] DONE

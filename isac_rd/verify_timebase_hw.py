@@ -3,12 +3,12 @@
 Reproduces the offline STEP 2 equivalence on measured IQ, and checks the preamble
 did not break Range-Doppler.
 
-  1. (가) preamble correlator on the capture: does it LOCK? m_start, peak/med.
+  1. (PC) preamble correlator on the capture: does it LOCK? m_start, peak/med.
      Multiple preamble occurrences recur every period P=M*sym; check the intra-period
      position is CONSISTENT across them (jitter = preamble-SNR deficit signal).
   2. (A) frame_align (UNMODIFIED) on the same capture, per period -> integer offset.
-     PASS if (가) intra-position == (A) m_start (measured equivalence).
-  3. RD intact: slice DATA frames at the (가) offset -> reciprocal filtering ->
+     PASS if (PC) intra-position == (A) m_start (measured equivalence).
+  3. RD intact: slice DATA frames at the (PC) offset -> reciprocal filtering ->
      leakage sigma + 1st-order MTI residual floor; compare to the known empty-room
      (sigma=0.0058 rad, floor=-54.6 dB).
 
@@ -73,7 +73,7 @@ def main():
     print(f"HW TIMEBASE VERIFY  capture={name}  samples={iq.size} ({iq.size/sym:.0f} frames, "
           f"~{iq.size/P:.2f} TX periods of P={P})  fs={fs/1e6:.2f} MSPS")
 
-    # ---------- 1. (가) preamble correlator ----------
+    # ---------- 1. (PC) preamble correlator ----------
     m_block = generate_sync_blocks(c)[0]
     metric = sync_correlation_metric(iq, m_block)
     med = np.median(metric)
@@ -83,7 +83,7 @@ def main():
     intra = [pk % P for pk in peaks]
     pm_each = [metric[pk] / med for pk in peaks]
     intra_consistent = (max(intra) - min(intra)) if len(intra) > 1 else 0
-    print("\n--- 1. (가) preamble correlator ---")
+    print("\n--- 1. (PC) preamble correlator ---")
     print(f"  global m_start = {g_peak}  (intra-period {g_peak % P})")
     print(f"  peak/med = {g_pm:.1f}   [offline synth ~20; (A) full-buffer ~304-320]")
     print(f"  recurring preamble peaks (abs): {peaks}")
@@ -93,8 +93,8 @@ def main():
     print(f"  LOCK: {lock}  ({'stable argmax, consistent across periods' if lock else 'WEAK — preamble SNR deficit'})")
 
     # ---------- 2. (A) frame_align per period, equivalence ----------
-    print("\n--- 2. (A) full-buffer circular xcorr (per period) vs (가) ---")
-    print(f"  {'period':>6} | {'(A) off':>8} | {'(A) m_start':>11} | {'(가) intra':>10} | match")
+    print("\n--- 2. (A) full-buffer circular xcorr (per period) vs (PC) ---")
+    print(f"  {'period':>6} | {'(A) off':>8} | {'(A) m_start':>11} | {'(PC) intra':>10} | match")
     a_intra = []
     allmatch = True
     for k in range(min(n_per, 4)):
@@ -108,9 +108,9 @@ def main():
         print(f"  {k:>6} | {info['off']:>8} | {a_ms:>11} | {gi:>10} | {'PASS' if ok else 'off '+str(a_ms-gi)}")
     a_consistent = (max(a_intra) - min(a_intra)) if len(a_intra) > 1 else 0
     print(f"  (A) intra consistent across periods: spread {a_consistent} samp")
-    print(f"  (가)==(A) integer offset: {'ALL PASS' if allmatch else 'MISMATCH'}")
+    print(f"  (PC)==(A) integer offset: {'ALL PASS' if allmatch else 'MISMATCH'}")
 
-    # ---------- 3. RD intact at the (가) offset ----------
+    # ---------- 3. RD intact at the (PC) offset ----------
     print("\n--- 3. RD intact (preamble-driven slice -> data-only reciprocal filter) ---")
     data_grid = grid[:, ds:]; n_data = data_grid.shape[1]
     m0 = g_peak % P
@@ -146,11 +146,11 @@ def main():
     overall = lock and allmatch and verdict
     if overall:
         print("STEP 3 VERDICT: PASS -> timebase unification confirmed ON HARDWARE.")
-        print("  (가) locks on real IQ, (가)==(A) integer offset, RD not broken. A (crutch) retirable.")
+        print("  (PC) locks on real IQ, (PC)==(A) integer offset, RD not broken. A (crutch) retirable.")
     else:
         why = []
-        if not lock: why.append("(가) weak lock -> boost preamble power/length")
-        if not allmatch: why.append("(가)!=(A) -> investigate index shift")
+        if not lock: why.append("(PC) weak lock -> boost preamble power/length")
+        if not allmatch: why.append("(PC)!=(A) -> investigate index shift")
         if not verdict: why.append("RD degraded -> preamble disturbed leakage/MTI")
         print(f"STEP 3 VERDICT: HOLD -> {'; '.join(why)}. (A) preserved, rollback safe.")
     print("=" * 84)

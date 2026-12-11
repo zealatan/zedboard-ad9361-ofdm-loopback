@@ -1,17 +1,17 @@
-"""MAIN ISAC analysis on the preamble-framed waveform — (가)-based timebase (default).
+"""MAIN ISAC analysis on the preamble-framed waveform — (PC)-based timebase (default).
 
-Frame alignment uses the (가) PHY preamble correlator by default; pass
+Frame alignment uses the (PC) PHY preamble correlator by default; pass
 --use-legacy-align to use the (A) full-buffer circular correlator instead. Either way
-the OTHER method's offset is also computed and printed, so (가)==(A) equivalence is
+the OTHER method's offset is also computed and printed, so (PC)==(A) equivalence is
 reported every run.
 
 Modes:
   (default) real capture : python isac_rd/analyze_framed.py [data/framed_empty_*.npz]
                            -> leakage sigma, 1st-order MTI residual floor, RD.
-  --synth                : synthetic 2-target offset-0 regression through the (가) path
+  --synth                : synthetic 2-target offset-0 regression through the (PC) path
                            (leakage@0 sets the timebase; targets at 60 m/+120, 120 m/-240).
 
-  flags: --use-legacy-align   align with (A) instead of (가) (both offsets printed)
+  flags: --use-legacy-align   align with (A) instead of (PC) (both offsets printed)
 """
 import argparse
 import glob
@@ -41,16 +41,16 @@ def load_framed_artifacts():
 
 
 def align_and_slice(rx, art, use_legacy):
-    """Find m_start (가 default / A legacy), print BOTH for equivalence, slice data frames."""
+    """Find m_start (PC default / A legacy), print BOTH for equivalence, slice data frames."""
     M, sym, ds = art["M"], art["sym"], art["ds"]
     P = M * sym
     n_data = M - ds
     ms_g, pk_g = align.preamble_m_start(rx, M, sym)
     ms_a, pk_a = align.legacy_m_start(rx, art["framed"], art["grid"], M, sym)
-    print(f"  (가) m_start={ms_g} (peak/med {pk_g:.1f})  |  (A) m_start={ms_a} (peak/med {pk_a:.1f})  "
+    print(f"  (PC) m_start={ms_g} (peak/med {pk_g:.1f})  |  (A) m_start={ms_a} (peak/med {pk_a:.1f})  "
           f"|  equal={ms_g == ms_a}")
     use = ms_a if use_legacy else ms_g
-    chosen = "A(legacy)" if use_legacy else "가(preamble)"
+    chosen = "A(legacy)" if use_legacy else "PC(preamble)"
     rx_data, dstart = align.slice_data_frames(rx, use, sym, ds, n_data, P)
     print(f"  aligning with {chosen}: m_start={use} -> data_start={dstart}, {n_data} data frames")
     return rx_data, art["grid"][:, ds:], (ms_g == ms_a)
@@ -80,14 +80,14 @@ def run_real(path, art, use_legacy):
     print(f"  1st-order MTI residual floor = {met['floor']:.1f} dB   [prior empty -54.6]")
     sig_ok = met["sigma"] < 0.02; flr_ok = met["floor"] < -40
     ok = equal and sig_ok and flr_ok
-    print(f"\n  REGRESSION: (가)==(A)={equal}, sigma_ok={sig_ok} (<0.02), floor_ok={flr_ok} (<-40 dB)  "
+    print(f"\n  REGRESSION: (PC)==(A)={equal}, sigma_ok={sig_ok} (<0.02), floor_ok={flr_ok} (<-40 dB)  "
           f"-> {'PASS' if ok else 'FAIL'}")
     return ok
 
 
 def run_synth(art, use_legacy):
     fs = 30.72e6
-    print(f"== SYNTH 2-target offset-0 regression through the {'(A)' if use_legacy else '(가)'} path ==")
+    print(f"== SYNTH 2-target offset-0 regression through the {'(A)' if use_legacy else '(PC)'} path ==")
     # leakage@0 sets the timebase; two canonical targets as in run_demo
     tgts = [dict(range_m=0.0, velocity_ms=0.0, atten_db=0.0),
             dict(range_m=60.0, velocity_ms=120.0, atten_db=8.0),
@@ -113,7 +113,7 @@ def run_synth(art, use_legacy):
               f"{'0,0' if drb and dvb else 'OFF'}      | {'OK' if (v_ax[db]>0)==(V>0) else 'X'}")
     leak_ok = tuple(np.unravel_index(np.argmax(mag), mag.shape)) == (0, zc)   # global RD peak at range0/0-Doppler
     ok = equal and all(results) and leak_ok
-    print(f"\n  leakage@range0={leak_ok}, both targets offset-0={all(results)}, (가)==(A)={equal}  "
+    print(f"\n  leakage@range0={leak_ok}, both targets offset-0={all(results)}, (PC)==(A)={equal}  "
           f"-> {'PASS' if ok else 'FAIL'}")
     return ok
 
@@ -123,7 +123,7 @@ def main():
     ap.add_argument("capture", nargs="?", default=None)
     ap.add_argument("--synth", action="store_true")
     ap.add_argument("--use-legacy-align", action="store_true",
-                    help="align with (A) full-buffer xcorr instead of the default (가) preamble correlator")
+                    help="align with (A) full-buffer xcorr instead of the default (PC) preamble correlator")
     a = ap.parse_args()
     art = load_framed_artifacts()
     if a.synth:

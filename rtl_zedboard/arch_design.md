@@ -34,7 +34,7 @@ reserved blocks**, never editing the core datapath.
 Lock Mesh's **framed ISAC preamble** — the m-sequence sync block (SEQ_LEN = 127, BPSK
 on subcarriers 55..181 of a 256-subcarrier OFDM symbol, CP 32 → a 288-sample block)
 that `tx_framed.py` prepends — and output the **frame-0 sample index** so ISAC/comm can
-slice data frames from there. This is exactly what the SW **(가)** correlator did
+slice data frames from there. This is exactly what the SW **(PC)** correlator did
 yesterday (`py_ofdm_sim.sync.detect_sync_start_by_correlation`, which locked the real
 framed capture at sample 44097 with peak/med **18.9**). The PL block reproduces that in
 hardware.
@@ -48,7 +48,7 @@ path) is a *reserved RFSoC expansion*, not built now.
 
 ## 3. Lightweight core = parameterized matched-filter correlator
 
-The SW (가) metric is a sliding complex cross-correlation of rx against the known
+The SW (PC) metric is a sliding complex cross-correlation of rx against the known
 P_PRE-sample preamble block: `metric[k] = |Σ_n rx[n+k]·conj(ref[n])|`, argmax → m_start.
 In hardware that is a **complex FIR matched filter** (taps = `conj(ref)`) + a streaming
 peak detector. Chosen over the FFT-correlation structure because a time-domain FIR is
@@ -186,8 +186,8 @@ consistent with the earlier finding that LUT, not DSP, is the tight resource on 
 
 1. **Hardware lock (SW→PL parity).** On the ZedBoard PL, run `preamble_corr` on the
    **real framed capture** (`data/framed_empty_20261121_000753.npz`) and recover
-   `m_start` equal to the SW (가) result (**44097 mod period**) with **peak/med ≥ 4**
-   (expect ~9 at LCORR=64). I.e. do in PL what (가) did in SW yesterday.
+   `m_start` equal to the SW (PC) result (**44097 mod period**) with **peak/med ≥ 4**
+   (expect ~9 at LCORR=64). I.e. do in PL what (PC) did in SW yesterday.
 2. **Golden bit-match.** The PL fixed-point correlation metric matches a NumPy/C
    fixed-point golden of the same matched filter, **≤ 1–2 LSB**, over a stored stimulus
    vector (same discipline as the ZCU216 C↔NumPy↔RTL gates, but our own golden).

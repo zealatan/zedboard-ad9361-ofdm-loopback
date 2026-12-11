@@ -582,7 +582,7 @@ invariance.) Throughput (2.0 samples/clock) is as §10; not re-measured here. RT
 
 ## 11. Ternary (config C) correlator — `L`-parameterized L=1 / L=2, 0 DSP
 
-Config C from `ssr_design.md` ("xc7z020용 구성") built as RTL: a single `L`-parameterized
+Config C from `ssr_design.md` ("Configuration for xc7z020") built as RTL: a single `L`-parameterized
 correlator whose coefficients are ternary {−1, 0, +1}, so every tap product is a **sign-select**
 (`+x / 0 / −x`) summed in a registered adder tree — **no multipliers, 0 DSP**. `L=1` and `L=2`
 are the same module (`preamble_corr_tern.v`); only the lock detector differs.
@@ -1137,8 +1137,8 @@ one S3a pairwise sum absorbed as a DSP PREG per the cell dump), BRAM unchanged.
 Bit-exact re-proof on the modified RTL (Verilator 5.044): `rtl_cfo_l2_gates.py`
 ALL PASS (real capture m_start=44097 / eps=−0.00157, both-lane saturating golden,
 6-seed determinism, reset re-lock) and `rtl_gapped_gates.py` (L1+L2) ALL PASS.
-At 2 samples/clock this makes the sync chain **246 MSPS @123 MHz — 시뮬레이션과
-OOC P&R로 보인 수치, 보드 실측 아님. AD9361 최대 61.44 MSPS.**
+At 2 samples/clock this makes the sync chain **246 MSPS @123 MHz — a figure shown by simulation and
+OOC P&R, not a board measurement. AD9361 maximum is 61.44 MSPS.**
 
 ### 13.3 `l2_top` two-clock closure (write 122.88 / proc 123 MHz) — stage 3 (**measured**)
 
@@ -1167,8 +1167,7 @@ impl_cdc, WAIVER_OK).
 All three MET within a 0.065–0.105 ns band — consistent with the
 tens-of-ps-margin characterization; no directive fails, none is comfortable.
 
-**통합 top의 123 MHz 클로저는 구현 디렉티브에 의존하며, 여유는 수십 ps
-수준이다.** The standalone `sync_top_l2` OOC run had +0.109 on the same clock
+**The integrated top's 123 MHz closure depends on implementation directives, and the margin is on the order of tens of ps.** The standalone `sync_top_l2` OOC run had +0.109 on the same clock
 (§13.2); integrating the FIFO + rate_adapter into one OOC netlist consumed
 that margin through placement context, and the default flow lands ~13 ps
 short. The directive recipe recovers it, but this is margin management, not

@@ -25,16 +25,16 @@ architectural label, the numeric rate is whatever the sync block runs at.)
   under arbitrary gaps (`rtl_gapped_gates.py`, L2 included).
 
   Mode table at the closure target F = 123 MHz (input saturated at 1 beat/clk = 2F samp/s; 246 MSPS
-  figures are 시뮬레이션과 OOC P&R로 보인 수치, 보드 실측 아님 — AD9361 최대 61.44 MSPS):
+  figures are shown by simulation and OOC P&R, not measured on a board — AD9361 maximum is 61.44 MSPS):
 
-  | D | 입력 (samp/s) | 출력 (samp/s) | 출력 tvalid 듀티 (beat/clk) |
+  | D | input (samp/s) | output (samp/s) | output tvalid duty (beat/clk) |
   |---|---|---|---|
   | 1 (bypass) | 246 MSPS | 246 MSPS | 1 |
   | 2 | 246 MSPS | 123 MSPS | 1/2 |
   | 4 | 246 MSPS | 61.5 MSPS | 1/4 |
   | 8 | 246 MSPS | 30.75 MSPS | 1/8 |
 
-- **홀수 샘플 경계** (delta 2): beats are always 2 valid samples — the format has no per-lane valid.
+- **Odd-sample boundary** (delta 2): beats are always 2 valid samples — the format has no per-lane valid.
   A pending half-pair (lane0 written, lane1 not yet) is held, never emitted partially. On reset or
   D-switch the pending half-pair is **discarded** and pairing restarts at lane0; the golden model
   implements the same rule, so the discard is bit-exact testable (gate (D)).
@@ -111,7 +111,7 @@ estimate counted one real channel — I/Q doubles it. Measured (L=2 RTL, §7): 2
   flush asserts `clear` into every stage, so a beat driven concurrently with the `d_sel` change
   would be silently lost — the driver/system must idle `tvalid` around the switch (the gate drives
   idle → switch → idle and verifies the post-switch stream bit-exact from its first sample).
-- **m_start 매핑** (delta 4): all offset/group-delay formulas above stay in **sample** units,
+- **m_start mapping** (delta 4): all offset/group-delay formulas above stay in **sample** units,
   unchanged. Output sample index `s` lives at beat `s >> 1`, lane `s & 1`; `sync_top_l2` is
   parity-agnostic (even/odd fstart verified in `cfo_cp_autocorr_l2`), so m_start parity adds no new
   constraint — but the gates check odd-m_start cases through the repacked path explicitly

@@ -9,5 +9,5 @@ rx refill 1 = 131072
 rbytes=131072 rs=0xb6af87678e60
 RX wrote 131072 bytes to /bringup/logs/rx_img16.bin
 [11:00:44] capture exit 0
--rw-r--r-- 1 root root 131072 11월 20 11:00 logs/rx_img16.bin
+-rw-r--r-- 1 root root 131072 Nov 20 11:00 logs/rx_img16.bin
 [11:00:44] DONE

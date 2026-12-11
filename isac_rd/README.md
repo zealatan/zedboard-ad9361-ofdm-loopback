@@ -11,7 +11,7 @@
 > | **Range-Doppler** pipeline validated (synthetic, offset-0) | 20 MHz + 30.72 MSPS | [`34be38a`](https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/commit/34be38a) · [`5373b09`](https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/commit/5373b09) |
 > | **MTI** residual-floor characterization | −54.6 dB empty-room floor | [`6c53eb6`](https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/commit/6c53eb6) |
 > | **Real human detection** (brisk walk, control-validated) | **+15.9 dB** @ +1.6 m/s | [`82d42ae`](https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/commit/82d42ae) · [`e651372`](https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/commit/e651372) |
-> | **Timebase unified** on the (가) preamble correlator | HW (가)==(A) @ sample 44097 | [`a2131e3`](https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/commit/a2131e3) · [`fff7a08`](https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/commit/fff7a08) |
+> | **Timebase unified** on the (PC) preamble correlator | HW (PC)==(A) @ sample 44097 | [`a2131e3`](https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/commit/a2131e3) · [`fff7a08`](https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/commit/fff7a08) |
 
 **JTAG bring-up → OFDM RF loopback → ISAC human sensing.** The same communication
 OFDM waveform that gives the BER-0 loopback (see top-level `README.md`) is reused
@@ -188,7 +188,7 @@ the brisk walk gives +15.9 dB across multiple bins, cleared against a static con
 
 ## Timebase — unified on the communication preamble correlator
 
-ISAC now rides on **one** timebase: the same **(가) PHY preamble correlator** the
+ISAC now rides on **one** timebase: the same **(PC) PHY preamble correlator** the
 communication link uses for frame sync (m-sequence + gold-sequence blocks,
 `py_ofdm_sim.sync`, the verified port of the `RTL_SYNC_PHASE5/ref` C golden). The
 framed radar waveform (`artifacts/isac/tx_radar_framed.bin`, built by `tx_framed.py`)
@@ -200,20 +200,20 @@ matched the *entire* known TX — it needed no preamble, which is exactly why it
 before the waveform was framed: a **crutch** for the pre-framing era. It is **kept, not
 deleted**, behind `--use-legacy-align`, because it is the independent **equivalence
 reference**: both methods reduce to one integer `m_start`, so a regression simply checks
-`m_start_가 == m_start_A`.
+`m_start_PC == m_start_A`.
 
 Equivalence is verified end-to-end:
 - **Offline** (`verify_timebase.py`): for every circular shift the two correlators report
   the frame-0 sample identically; robust to 0 dB SNR.
 - **Hardware** (`verify_timebase_hw.py`, `analyze_framed.py`): on a real empty-room
-  capture (가) locks at **peak/med 18.9** (3 periods, 0-sample spread) and **(가)==(A) at
+  capture (PC) locks at **peak/med 18.9** (3 periods, 0-sample spread) and **(PC)==(A) at
   sample 44097**; the preamble does not disturb RD (leakage at 0 m/0 Hz, σ = 0.0053 rad,
   1st-order MTI floor −51.3 dB — same regime as the pre-framing empty room 0.0058 / −54.6).
 
-Run the main (가)-based analysis (add `--use-legacy-align` to cross-check against A,
+Run the main (PC)-based analysis (add `--use-legacy-align` to cross-check against A,
 `--synth` for the 2-target offset-0 regression):
 ```bash
-python isac_rd/analyze_framed.py data/framed_empty_*.npz      # (가) default
+python isac_rd/analyze_framed.py data/framed_empty_*.npz      # (PC) default
 python isac_rd/analyze_framed.py data/framed_empty_*.npz --use-legacy-align   # (A) reference
 python isac_rd/analyze_framed.py --synth                       # synthetic 2-target offset-0
 ```
@@ -233,7 +233,7 @@ The ISAC baseline above is **complete and frozen**; none of the following is req
 for it and **none is being pursued now** (the project is moving to the FPGA correlator
 track). Listed for the record:
 1. **Framed walking re-verification** — re-run the +15.9 dB human detection on the
-   preamble-framed waveform through the unified (가) timebase (baseline used the
+   preamble-framed waveform through the unified (PC) timebase (baseline used the
    legacy path; equivalence is already proven, so this is confirmation, not a gap).
 2. **NN-based interference cancellation** — learned self-interference / clutter removal
    to push the residual floor below the −54.6 dB static-SIC level.

@@ -1,6 +1,6 @@
 """STEP 2 — offline timebase-equivalence check (NO hardware).
 
-Question: on the SAME framed waveform, does the PHY preamble correlator (가) and
+Question: on the SAME framed waveform, does the PHY preamble correlator (PC) and
 the ISAC full-buffer circular correlator (A, frame_align, UNMODIFIED) point to the
 same integer sample as "frame-0 start"?
 
@@ -8,7 +8,7 @@ Hardware model: the no-OS TX loops tx_radar_framed.bin cyclically and the RX gra
 L contiguous samples at an arbitrary phase D -> rx = np.roll(framed, D) exactly.
 So a circular shift is the faithful capture model (no edge effects).
 
-  (가) detect_sync_start_by_correlation(rx, 'm')  -> m-block start index in rx
+  (PC) detect_sync_start_by_correlation(rx, 'm')  -> m-block start index in rx
   (A)  frame_align(rx, framed, grid, sym, M).off  -> circular lag;
        the m-block (tx sample 0) sits in rx at (L - off) % L.
 
@@ -37,7 +37,7 @@ if not PY_OFDM:
     sys.exit('PY_OFDM_PATH not set: point it at a PY_OFDM checkout (external dependency, not in this repo; see README "Reproducibility limits")')
 sys.path.insert(0, PY_OFDM)
 from py_ofdm_sim.config import OFDMConfig
-from py_ofdm_sim.sync import detect_sync_start_by_correlation   # (가), B = port of C golden
+from py_ofdm_sim.sync import detect_sync_start_by_correlation   # (PC), B = port of C golden
 
 FC = 2.4e9
 
@@ -57,14 +57,14 @@ def equivalence_gate(framed, grid, sym, M):
     delays = [0, 137, 288, 1000, 5003, 37000]      # frame-aligned + arbitrary phases
     print("=" * 84)
     print(f"EQUIVALENCE GATE  (L={L}, sym={sym}, M={M})")
-    print(f"{'D (true)':>9} | {'(가) m_start':>12} | {'(가) gold':>10} | {'(A) off':>9} | "
-          f"{'(A) m_start':>12} | {'A peak/med':>10} | {'(가) pk/med':>11} | match")
+    print(f"{'D (true)':>9} | {'(PC) m_start':>12} | {'(PC) gold':>10} | {'(A) off':>9} | "
+          f"{'(A) m_start':>12} | {'A peak/med':>10} | {'(PC) pk/med':>11} | match")
     allpass = True
     for D in delays:
         rx = np.roll(framed, D)
         m_start, m_pk = detect_sync_start_by_correlation(rx, c, which="m")
         g_start, _ = detect_sync_start_by_correlation(rx, c, which="gold")
-        # peak/median for (가) m-correlation, for a fair sharpness number vs A's 304
+        # peak/median for (PC) m-correlation, for a fair sharpness number vs A's 304
         from py_ofdm_sim.sync import sync_correlation_metric, generate_sync_blocks
         mmetric = sync_correlation_metric(rx, generate_sync_blocks(c)[0])
         ga_pm = mmetric.max() / np.median(mmetric)
@@ -82,7 +82,7 @@ def equivalence_gate(framed, grid, sym, M):
 def noise_robustness(framed, grid, sym, M):
     c = OFDMConfig(); L = framed.size; D = 5003
     print("\nNOISE ROBUSTNESS  (D=5003 fixed, AWGN added)")
-    print(f"{'SNR dB':>7} | {'(가) m_start':>12} | {'(A) m_start':>12} | match")
+    print(f"{'SNR dB':>7} | {'(PC) m_start':>12} | {'(A) m_start':>12} | match")
     rng = np.random.default_rng(0)
     for snr in (30, 20, 10, 0):
         rx = np.roll(framed, D)
@@ -96,7 +96,7 @@ def noise_robustness(framed, grid, sym, M):
 
 
 def rd_still_works(framed, grid, sym, M, ds):
-    """Unified flow: (가) detects preamble -> slice DATA frames -> RD on data only.
+    """Unified flow: (PC) detects preamble -> slice DATA frames -> RD on data only.
     Proves preamble prepend + data-only reciprocal filtering recovers the target."""
     c = OFDMConfig()
     cfg = run_demo.read_ofdm_config()
@@ -106,7 +106,7 @@ def rd_still_works(framed, grid, sym, M, ds):
 
     # Physically faithful radar scene: a strong DIRECT leakage path at range 0
     # (the TX->RX coupling that sets the timebase) + a weaker moving target at 60 m.
-    # (가) locks to the leakage preamble (earliest, strongest) -> timebase = reference;
+    # (PC) locks to the leakage preamble (earliest, strongest) -> timebase = reference;
     # the target then appears at its RELATIVE range/Doppler, exactly as on hardware.
     tgt = [dict(range_m=0.0, velocity_ms=0.0, atten_db=0.0),      # direct leakage
            dict(range_m=60.0, velocity_ms=120.0, atten_db=12.0)]  # moving target
@@ -120,7 +120,7 @@ def rd_still_works(framed, grid, sym, M, ds):
     rx_data = rx_data[: n_use * sym]
     data_grid = data_grid[:, :n_use]              # keep grid aligned to the sliced frames
     print("\nRD-STILL-WORKS  (preamble-driven timebase -> data-only RD)")
-    print(f"  (가) m_start={m_start} (expect 0, leakage sets timebase), "
+    print(f"  (PC) m_start={m_start} (expect 0, leakage sets timebase), "
           f"data_start={data_start}, sliced {n_use} data frames")
 
     rd = rdp.process_rd(rx_data, data_grid, nsc, cp, active_mask=cfg["active"])

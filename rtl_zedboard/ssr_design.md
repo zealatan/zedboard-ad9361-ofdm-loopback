@@ -118,34 +118,34 @@ L samples/clock (software interleave stands in for it during verification).
 *Scope: `rtl_zedboard/` only; ZCU216/ISAC untouched. Arithmetic, tap ROM, and ACC_W are
 shared verbatim with `preamble_corr_stream` (the single datapath source of truth).*
 
-## xc7z020용 구성 (L=2 tap configuration) — Python 평가
+## Configuration for xc7z020 (L=2 tap configuration) — Python evaluation
 
-`eval_l2_configs.py` (corr_golden.py 산술 그대로, 탭만 교체; RTL/golden 무수정).
-실캡처 `framed_empty` 전체 + `vectors/` 8개(AWGN 20/10/0dB 포함) + SNR 0→−9dB 스윕(시드 5개).
+`eval_l2_configs.py` (corr_golden.py arithmetic unchanged, only the taps replaced; RTL/golden untouched).
+The full real capture `framed_empty` + the 8 `vectors/` (including AWGN 20/10/0 dB) + an SNR sweep 0→−9 dB (5 seeds).
 
-| cfg | 탭 | real m_start | peak/med | vec m_start | lock-한계 SNR | ACC_W | **DSP (L=2)** | adder-tree LUT (추정) | fit? |
+| cfg | taps | real m_start | peak/med | vec m_start | lock-limit SNR | ACC_W | **DSP (L=2)** | adder-tree LUT (est.) | fit? |
 |---|---|---|---|---|---|---|---|---|---|
 | **A** | 64 × 16-bit | 44097 ✅ | **9.1** | 8/8 | **−6 dB** | 40 | **512** | ~4–6k (+DSP) | ❌ 512 DSP > 220 |
 | **B** | 64 sign {−1,+1} | 44097 ✅ | 7.2 | 8/8 | 0 dB | 24 | **0** | ~9–12k | ✅ |
 | **C** | 64 ternary {−1,0,+1} (69/128 nz) | 44097 ✅ | **8.4** | 8/8 | **−3 dB** | 24 | **0** | ~5–7k | ✅ |
 | **D** | 24 × 16-bit | 44097 ✅ | 6.0 | **7/8** | 0 dB | 39 | **192** | ~2–3k | ✅ |
 
-추정 근거: DSP = 4·LCORR·L (naive 복소, L=2). ACC_W = (16 or 2·16) + 1 + ⌈log₂LCORR⌉ + GUARD —
-B/C는 곱셈이 없어 항 폭이 16-bit(32 아님)라 ACC_W 40→24로 축소. Adder-tree LUT ≈
-(활성 탭 수 − 1) × ~20-bit × 2(re,im) × 2 lane (측정 아님, order-of-magnitude). LUT는 어느
-구성도 53.2k 한참 아래 → **결속 제약은 DSP**(A만 초과).
+Basis of the estimates: DSP = 4·LCORR·L (naive complex, L=2). ACC_W = (16 or 2·16) + 1 + ⌈log₂LCORR⌉ + GUARD —
+B/C have no multiplies, so the term width is 16-bit (not 32) and ACC_W shrinks from 40 to 24. Adder-tree LUT ≈
+(active taps − 1) × ~20-bit × 2 (re, im) × 2 lanes (not measured, order of magnitude). The LUT count is far
+below 53.2k for every configuration → **the binding constraint is DSP** (only A exceeds it).
 
-### 판정
-- **A**: 검출 최상(peak/med 9.1, −6 dB)이지만 **512 DSP로 L=2가 xc7z020에 안 들어감** → 제외.
-- **D (24-tap)**: 들어가지만(192 DSP) 검출 최약 — peak/med 6.0, **AWGN 벡터 1개 m_start 실패(7/8)**,
-  lock −0 dB. 짧은 상관 길이의 대가.
-- **B (sign)**: 0 DSP지만 peak/med 7.2 / 0 dB — 가장 큰 LUT(모든 128탭 가산) + 검출은 C보다 낮음.
-- **C (ternary)**: **fitting 구성 중 최고.** 0 DSP, 전장 64-tap, peak/med 8.4(A와 0.7 차),
-  8/8 벡터, **−3 dB까지 lock**(D·B의 0 dB 대비 2배 여유). deadzone이 작은(노이즈성) 계수를
-  죽여 **순수 sign(B)보다도 개선**. 활성 탭 69개 → B보다 가산 트리도 작음.
+### Verdict
+- **A**: best detection (peak/med 9.1, −6 dB), but **512 DSP means L=2 does not fit the xc7z020** → excluded.
+- **D (24-tap)**: fits (192 DSP) but has the weakest detection — peak/med 6.0, **one AWGN vector fails m_start (7/8)**,
+  lock at −0 dB. The price of the short correlation length.
+- **B (sign)**: 0 DSP, but peak/med 7.2 / 0 dB — the largest LUT cost (all 128 taps are summed) and detection below C.
+- **C (ternary)**: **best of the configurations that fit.** 0 DSP, full-length 64-tap, peak/med 8.4 (0.7 below A),
+  8/8 vectors, **locks down to −3 dB** (twice the margin of D and B at 0 dB). The deadzone zeroes the small
+  (noise-like) coefficients, which **improves on pure sign (B)**. 69 active taps → a smaller adder tree than B as well.
 
-### 권고: **구성 C (64-tap ternary {−1,0,+1})**
-근거: (1) **0 DSP** — 220 DSP 전량을 rate-adapter/multi-RAT 등 다른 블록에 남김(A는 초과, D는 87%
-점유); (2) **A 대비 검출 손실 최소**(peak/med 9.1→8.4, lock −6→−3 dB) — D(−0 dB, 7/8)보다 명백히 우수;
-(3) 전장 상관 유지. 다음 단계(별도 승인): C 탭 ROM 생성 + ternary-MAC(부호선택+가산트리) RTL,
-그 뒤 OOC synth로 LUT 실측. (이번 턴은 Python 평가만; RTL 없음.)
+### Recommendation: **configuration C (64-tap ternary {−1,0,+1})**
+Rationale: (1) **0 DSP** — leaves all 220 DSP to other blocks such as the rate adapter and multi-RAT (A exceeds the budget, D
+occupies 87%); (2) **smallest detection loss versus A** (peak/med 9.1→8.4, lock −6→−3 dB) — clearly better than D (−0 dB, 7/8);
+(3) keeps full-length correlation. Next steps (separately approved): generate the C tap ROM + ternary-MAC (sign select + adder tree) RTL,
+then measure LUTs with OOC synth. (This turn was a Python evaluation only; no RTL.)

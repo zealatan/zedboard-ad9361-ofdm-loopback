@@ -4,7 +4,7 @@ Core of the flexible sync correlator (`arch_design.md`, commit a870a53). Target
 instance: **L=1, LCORR=64 complex matched filter + streaming peak detector**, input =
 `axi_ad9361` 16-bit I/Q @ 30.72 MSPS 1 spc, reference = the m-sequence preamble
 (block 0 of the framed TX, SEQ_LEN 127 on active bins 55..181). Goal: reproduce in PL
-the correlation that SW **(가)** used to lock the real capture at sample **44097**
+the correlation that SW **(PC)** used to lock the real capture at sample **44097**
 (peak/med 18.9). RTL comes after this spec is approved. ZCU216 / ISAC code untouched.
 
 Notation: `Sn` = signed n-bit, `Un` = unsigned n-bit. `Wd`=input width, `Wc`=coeff
@@ -59,7 +59,7 @@ intermediate rounding inside the MAC** (full precision maintained through the su
 Two different comparisons — do not conflate:
 1. **RTL ⟷ fixed-point golden = BIT-EXACT (0 LSB).** Same integer ops (S16→S33→S40→
    α-max-β-min→shift). This is the real PASS gate.
-2. **Fixed-point golden ⟷ SW (가) float** — differs only by quantization. Guarantee:
+2. **Fixed-point golden ⟷ SW (PC) float** — differs only by quantization. Guarantee:
    **`m_start` identical (0 samples)**; the metric peak value agrees with the float
    correlation within the input/coeff quantization (~≤2 LSB at the 16-bit coeff level).
    The peak/med *ratio* is not bit-compared (PL uses a leaky-floor, not a true median —
@@ -99,7 +99,7 @@ on AXI-Lite status + an AXIS event beat on lock.
 ## 3. Tap ROM generation
 
 - **Script** `rtl_zedboard/gen_taps.py` (Python, to be written with the RTL): import the
-  **same** reference as SW (가) — `py_ofdm_sim.sync.generate_sync_blocks(cfg)[0]` (the
+  **same** reference as SW (PC) — `py_ofdm_sim.sync.generate_sync_blocks(cfg)[0]` (the
   m-block, SEQ_LEN=127, active bins 55..181, scaled √(NSC/SEQ_LEN)) — take an
   `LCORR`-sample window at `TAP_OFFSET` (default: the 64 highest-energy contiguous
   samples of the 288-sample block), form `conj(window)`, quantize:
@@ -124,7 +124,7 @@ on AXI-Lite status + an AXIS event beat on lock.
   median is only the algorithm reference for `m_start`.)
 - **Peak + debounce**: track the running max `pk` and its sample index over a sliding
   `WINDOW` (param, ≈ SYM_LEN). Declare a candidate when `metric ≥ THRESHOLD · floor`
-  (THRESHOLD param; (가)'s peak/med≥4 → threshold on the floor-ratio, calibrated on the
+  (THRESHOLD param; (PC)'s peak/med≥4 → threshold on the floor-ratio, calibrated on the
   golden). A `HIT_COUNT`/`WINDOW` confirm (like ZCU216's 10/25) debounces noise.
 - **Output**: on confirm, latch `m_start = sample_index mod P` (P = M·SYM_LEN =
   258·288 = **74304**) to an AXI-Lite status reg + raise `lock`. Streaming: state = {floor,
@@ -139,14 +139,14 @@ on AXI-Lite status + an AXIS event beat on lock.
   `MAG_SHIFT` → leaky-floor → threshold/debounce → `m_start`. No floats in the datapath.
 - **Test vectors**:
   1. **real**: `data/framed_empty_20261121_000753.npz` → expect `m_start = 44097 (mod P)`,
-     `lock=1` (the SW (가) result).
+     `lock=1` (the SW (PC) result).
   2. **synthetic framed**: clean + AWGN sweeps (reuse `isac_rd/verify_timebase.py`-style
      rolls) → expect `m_start = D (mod P)` for injected offset D.
 - **PASS**:
   1. RTL(xsim) metric stream + `m_start` + `lock` **== `corr_golden.py` bit-exact** on
      every vector.
-  2. `m_start` on the real capture **== 44097** (matches SW (가), 0-sample error).
-  3. Golden `m_start` == SW (가) `m_start` on all vectors (algorithm parity).
+  2. `m_start` on the real capture **== 44097** (matches SW (PC), 0-sample error).
+  3. Golden `m_start` == SW (PC) `m_start` on all vectors (algorithm parity).
 
 ---
 

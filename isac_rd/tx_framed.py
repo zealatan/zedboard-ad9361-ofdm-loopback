@@ -1,7 +1,7 @@
 """STEP 1 — framed ISAC TX generator (sits ALONGSIDE the proven tx_radar.bin).
 
 Builds tx_radar_framed.bin = [ m-seq block | gold-seq block | <the exact same
-256 data OFDM frames as tx_radar.bin> ] so the PHY preamble correlator (가)
+256 data OFDM frames as tx_radar.bin> ] so the PHY preamble correlator (PC)
 can lock on the SAME waveform the ISAC radar path uses.
 
 HARD RULES honored here:

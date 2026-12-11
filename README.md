@@ -12,9 +12,9 @@ survive are marked **unverified** rather than deleted. Negative results
 
 ## Measured results (evidence-backed)
 
-- **L=2 multirate 수신 앞단**: `axis_async_fifo(65b)` → `rate_adapter`(÷2 캐스케이드, D=1/2/4/8) → `sync_top_l2`, 통합 top 2-클럭 122.88/123 MHz 클로저 — **block WNS +0.049 MET, report_cdc Critical 0 (waiver 없음)**, E2E 시뮬 bit-exact(양 RAM 스타일, 전 D, overflow-drop 복구 포함).
-  D=1에서 **246 MSPS @123 MHz — 시뮬레이션과 OOC P&R로 보인 수치, 보드 실측 아님. AD9361 최대 61.44 MSPS.**
-  클로저는 구현 디렉티브에 의존하며 여유는 수십 ps — [`rtl_zedboard/synth_results.md`](rtl_zedboard/synth_results.md) §13.3.
+- **L=2 multirate receive front-end**: `axis_async_fifo(65b)` → `rate_adapter` (÷2 cascade, D=1/2/4/8) → `sync_top_l2`, integrated top closed on two clocks 122.88/123 MHz — **block WNS +0.049 MET, report_cdc 0 Critical (no waiver)**, E2E simulation bit-exact (both RAM styles, all D, including overflow-drop recovery).
+  At D=1, **246 MSPS @123 MHz — a figure shown by simulation and OOC P&R, not a board measurement. AD9361 maximum is 61.44 MSPS.**
+  Closure depends on implementation directives and the margin is tens of ps — [`rtl_zedboard/synth_results.md`](rtl_zedboard/synth_results.md) §13.3.
 - **JTAG-only bare-metal bring-up** of the Zynq PS + AD9361 no-OS app, with PL
   programming over JTAG — [`logs/boot-mode.txt`](logs/boot-mode.txt),
   [`logs/pl-sram-load.txt`](logs/pl-sram-load.txt),
@@ -38,9 +38,9 @@ survive are marked **unverified** rather than deleted. Negative results
   Re-verified at the L=2 width/clock point (65-bit, read 123 MHz): full suite
   144/144, soaks clean — see the design note §stage-3 addendum.
 - **Reported timing FAILs kept as results**: ternary L2 @150 MHz (**FAIL
-  유지**); sync_top_l2 단독 @123 MHz −0.994 → **해결됨 (`a0d9091`,
-  +0.109 MET)**; 통합 top 반복 1–2회차 −0.013 → 이력 (3회차 디렉티브
-  레시피로 MET) — [`rtl_zedboard/synth_results.md`](rtl_zedboard/synth_results.md)
+  kept**); sync_top_l2 standalone @123 MHz −0.994 → **resolved (`a0d9091`,
+  +0.109 MET)**; integrated top iterations 1–2 −0.013 → history (iteration 3 closed
+  with a directive recipe, MET) — [`rtl_zedboard/synth_results.md`](rtl_zedboard/synth_results.md)
 
 ![ISAC walking-human detection: Doppler margin vs the 4-static control](results/walking_detection.png)
 *Walking-human detection from real AD9361 captures: +15.9 dB margin at
@@ -161,8 +161,8 @@ This section is the line between "operated" and "designed".
   (PS + `axi_ad9361` + DMA + `phase3_sync_axis_dma_wrapper`) and run it on
   hardware.
 - **Board needed**: PetaLinux (meta-adi) PS with a DMA capture path.
-- **Timing**: L=2 피크 검출기의 바닥값 갱신 루프(클럭당 2회 직렬 갱신)가 통합
-  top의 타이밍 한계. 루프 펼치기에는 골든 모델 재정의가 필요.
+- **Timing**: the L=2 peak detector's floor-update loop (two serial updates per clock) is the timing
+  limit of the integrated top. Unrolling the loop requires redefining the golden model.
   (`synth_results.md` §13.3 analysis)
 - ~~CI: move the Verilator-based regressions to GitHub Actions~~ — done; the
   xsim-based CDC gates still need Vivado and stay local.

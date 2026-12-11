@@ -1,7 +1,7 @@
 """STEP 1 — tap-ROM generator for preamble_corr (micro-arch spec section 3).
 
 Builds the LCORR-tap complex matched-filter coefficients = conj of an energy-peak
-window of the SAME m-sequence preamble SW (가) uses
+window of the SAME m-sequence preamble SW (PC) uses
 (py_ofdm_sim.sync.generate_sync_blocks(cfg)[0]; SEQ_LEN 127, active bins 55..181,
 sqrt(NSC/SEQ_LEN) scale), quantized to S16 Q15 with one shared scale.
 

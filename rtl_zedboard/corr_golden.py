@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(REPO, "rtl_zedboard"))
 import gen_taps
 
 P_PERIOD = 258 * 288           # 74304, framed TX period
-EXPECT_REAL = 44097            # SW (가) m_start on the real capture
+EXPECT_REAL = 44097            # SW (PC) m_start on the real capture
 
 # --- spec parameters (mirrored in RTL) ---
 GUARD = 1
@@ -185,7 +185,7 @@ def main():
         ok_s = r["m_start_stream"] == EXPECT_REAL
         print("\n" + "=" * 64)
         print(f"GATE: argmax m_start == {EXPECT_REAL}? {ok_a}  |  streaming == {EXPECT_REAL}? {ok_s}")
-        print("  -> golden reproduces SW (가) lock" if ok_a else "  -> MISMATCH, do not proceed to RTL")
+        print("  -> golden reproduces SW (PC) lock" if ok_a else "  -> MISMATCH, do not proceed to RTL")
         print("=" * 64)
         sys.exit(0 if ok_a else 1)
 
